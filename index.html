@@ -54,15 +54,22 @@ button{border:0;border-radius:10px;padding:12px 13px;font:600 14px system-ui;cur
 .ddlist{overscroll-behavior:contain}
 input,button,select{font-size:16px}html{-webkit-text-size-adjust:100%}
 .warn{background:#fff3cd;border:1px solid #e6c866;color:#5c4400;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5}
+.chrow{display:flex;gap:8px;align-items:center}.chrow select{flex:1;min-width:0;padding:12px;border:1px solid #cbd8d2;border-radius:9px;background:#fff;font:inherit}.chrow span{font-size:13px;color:#60756d}
+.sum{background:#e6efeb;color:var(--green);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.7}.sum b{font-size:15px}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fbtns button{padding:9px 12px;font-size:13px}
+.busy{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;color:#fff;font:700 17px system-ui;z-index:20;text-align:center;padding:20px}.busy[hidden]{display:none}
 @media(min-width:600px){form{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body>
 <header><h1>Geo Bag Register(WRD,Jorhat)</h1><small>Offline launching record</small></header>
 <main>
+<datalist id="boatDL"></datalist>
 <div class="warn" id="warn" hidden></div>
+<div class="warn" id="bk" hidden></div>
 <div class="cards">
  <div class="card"><label>Today's Total Launching</label><strong id="todayTotal">0</strong></div>
- <div class="card"><label>Overall Total Launching</label><strong id="allTotal">0</strong></div>
+ <div class="card"><label>Overall Total Launching</label><strong id="allTotal">0</strong><small class="note" id="allNote"></small></div>
+ <div class="card" id="fCard" style="grid-column:1/-1" hidden><label>Filtered Total (your current filter)</label><strong id="fTotal">0</strong><small class="note" id="fNote"></small></div>
 </div>
 <section>
 <h2 id="formTitle">Add Launching Entry</h2>
@@ -71,7 +78,7 @@ input,button,select{font-size:16px}html{-webkit-text-size-adjust:100%}
 <div class="field"><label for="date">Date *</label><input id="date" type="date" required></div>
 <div class="field" id="boatField"><label for="boat">Boat No *</label><div class="combo"><input id="boat" required placeholder="e.g. Boat 01" autocomplete="off"><button type="button" class="dd" id="boatDD" aria-label="Previous boats">▼</button><div class="ddlist" id="boatList" hidden></div></div></div>
 <div class="field"><label for="launch">Launching (Nos) *</label><input id="launch" type="number" inputmode="numeric" min="0" step="1" required placeholder="0"></div>
-<div class="field" id="chainageField"><label for="chainage">Chainage *</label><div class="combo"><input id="chainage" required placeholder="e.g. 1+250" autocomplete="off"><button type="button" class="dd" id="chainDD" aria-label="Previous chainage">▼</button><div class="ddlist" id="chainList" hidden></div></div></div>
+<div class="field" id="chainageField"><label for="chainage">Chainage *</label><div class="combo"><input id="chainage" required placeholder="e.g. 30+60" autocomplete="off"><button type="button" class="dd" id="chainDD" aria-label="Previous chainage">▼</button><div class="ddlist" id="chainList" hidden></div></div></div>
 <div class="field wide"><div class="info" id="info"></div></div>
 <div class="field wide"><button class="primary" type="submit" id="saveBtn">Save Entry</button></div>
 </form>
@@ -80,74 +87,152 @@ input,button,select{font-size:16px}html{-webkit-text-size-adjust:100%}
 </section>
 <div class="acc"><button class="acchead" id="hdDaily" type="button"><span>Daily Totals</span><span id="arrowDaily">▶</span></button>
 <div class="accbody" id="bodyDaily" hidden>
-<div class="filters3"><div class="field wide"><label for="dDate">Filter date</label><input id="dDate" type="date"></div><div class="field"><label for="dBoat">Filter boat</label><input id="dBoat" placeholder="Boat number"></div><div class="field"><label for="dChain">Filter chainage</label><input id="dChain" placeholder="e.g. 30+60"></div></div>
+<div class="filters3"><div class="field"><label for="dDate">Filter date</label><input id="dDate" type="date"></div><div class="field"><label for="dDateTo">Up to date (for a range)</label><input id="dDateTo" type="date"></div><div class="field wide"><label for="dBoat">Filter boat</label><input id="dBoat" placeholder="Boat number" list="boatDL"></div><div class="field wide"><label>Filter chainage (30 m segments)</label><div class="chrow"><select id="dChF"></select><span>to</span><select id="dChT"></select></div></div></div>
+<div class="fbtns"><button class="secondary" type="button" id="dClear">Clear filters</button></div>
 <div id="listDaily"></div>
 <div class="actions"><button class="secondary" id="exportDaily" type="button">Export Day-wise Totals (Excel)</button></div>
 </div></div>
 <div class="acc"><button class="acchead" id="hdAll" type="button"><span>All Entries</span><span id="arrowAll">▶</span></button>
 <div class="accbody" id="bodyAll" hidden>
-<div class="filters3"><div class="field wide"><label for="aDate">Filter date</label><input id="aDate" type="date"></div><div class="field"><label for="aBoat">Filter boat</label><input id="aBoat" placeholder="Boat number"></div><div class="field"><label for="aChain">Filter chainage</label><input id="aChain" placeholder="e.g. 30+60"></div></div>
+<div class="filters3"><div class="field"><label for="aDate">Filter date</label><input id="aDate" type="date"></div><div class="field"><label for="aDateTo">Up to date (for a range)</label><input id="aDateTo" type="date"></div><div class="field wide"><label for="aBoat">Filter boat</label><input id="aBoat" placeholder="Boat number" list="boatDL"></div><div class="field wide"><label>Filter chainage (30 m segments)</label><div class="chrow"><select id="aChF"></select><span>to</span><select id="aChT"></select></div></div></div>
+<div class="fbtns"><button class="secondary" type="button" id="aClear">Clear filters</button></div>
 <div id="listAll"></div>
+<div class="actions"><button class="secondary" id="exportAll" type="button">Export Entries (Excel)</button></div>
 </div></div>
 </main>
+<div class="busy" id="busy" hidden>Please wait…</div>
 <script>
-const KEY="geoBagLaunchingRegister_v1";
-let records=[], editing=null;
+const KEY="geoBagLaunchingRegister_v1",KEY2="geoBagCompact_v2",BK="geoBagLastBackup",AUTH="geoBagLSAuth";
+let records=[],editing=null,ready=false,useIDB=false,idbFailed=false,idCtr=0,idx=null;
 const $=id=>document.getElementById(id);
 function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function normCh(s){return String(s||"").replace(/\s+/g,"")}
+const chCache=new Map();
+function parseCh(s){const k=String(s||"");let v=chCache.get(k);if(v!==undefined)return v;const m=normCh(k).match(/^(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)$/);v=m?{a:Math.min(+m[1],+m[2]),b:Math.max(+m[1],+m[2])}:null;if(chCache.size>5000)chCache.clear();chCache.set(k,v);return v}
+function chKey(s){const c=parseCh(s);return c?c.a*1e6+c.b:Infinity}
 function num(v){return Math.max(0,Math.floor(Number(v)||0))}
 function escape(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function clean(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.date&&r.boat).map(r=>({date:String(r.date),boat:String(r.boat).trim(),launch:num(r.launch),chainage:String(r.chainage||"").trim()}))}
+function newId(){return Date.now().toString(36)+(++idCtr).toString(36)+Math.random().toString(36).slice(2,6)}
+function clean(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.date&&r.boat).map(r=>({id:r.id||newId(),date:String(r.date),boat:String(r.boat).trim(),launch:num(r.launch),chainage:normCh(r.chainage)}))}
+function toTuples(){return records.map(r=>[r.date,r.boat,r.launch,r.chainage])}
+function fromTuples(a){return clean((Array.isArray(a)?a:[]).map(t=>({date:t[0],boat:t[1],launch:t[2],chainage:t[3]})))}
+function invalidate(){idx=null}
+function getIdx(){if(idx)return idx;const m=new Map();let tot=0;for(const r of records){let a=m.get(r.date);if(!a)m.set(r.date,a=[]);a.push(r);tot+=r.launch}idx={m,tot};return idx}
+function dayItems(d){return getIdx().m.get(d)||[]}
 $("date").value=today();
-try{records=clean(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){records=[]}
-const idb={
- open(){return new Promise((res,rej)=>{const q=indexedDB.open("geobag",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
- async set(v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,KEY);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
- async get(){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction("kv").objectStore("kv").get(KEY);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-};
 function showWarn(m){const w=$("warn");w.textContent=m;w.hidden=!m}
-const WARN="Warning: this phone is NOT saving your entries. Open the app from the Home Screen icon (not inside Safari, WhatsApp or Files) and export a CSV backup now.";
-function persist(){
- let lsOk=true;
- try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){lsOk=false}
- idb.set(records).then(()=>showWarn("")).catch(()=>{if(!lsOk)showWarn(WARN)});
- render();
-}
-if(location.protocol==="file:"&&!window.Android)showWarn("You opened this as a plain file, so the phone may not keep your entries. Install it to the Home Screen from the web link, and export CSV backups regularly.");
+const WARN="Warning: this phone is NOT saving your entries. Open the app from the Home Screen icon (not inside Safari, WhatsApp or Files) and export an Excel backup now.";
+const WARN_IDB="Warning: the phone's main storage failed, so entries are being kept in a smaller backup store. Export an Excel backup now, then close and reopen the app.";
+if(location.protocol==="file:"&&!window.Android)showWarn("You opened this as a plain file, so the phone may not keep your entries. Install it to the Home Screen from the web link, and export Excel backups regularly.");
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-idb.get().then(v=>{v=clean(v);if(v.length>records.length){records=v;try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){}render()}}).catch(()=>{});
+/* ---- Storage: IndexedDB, one record-chunk per month (fast saves, no 5 MB limit). localStorage only as fallback. ---- */
+let dbp=null;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no idb"));const q=indexedDB.open("geobag",1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();dbp=null};res(d)};q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error("blocked"))}).catch(e=>{dbp=null;throw e}))}
+function idbGet(key){return db().then(d=>new Promise((res,rej)=>{const q=d.transaction("kv").objectStore("kv").get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}
+function idbChunks(){return db().then(d=>new Promise((res,rej)=>{const recs=[],keys=[],q=d.transaction("kv").objectStore("kv").openCursor(IDBKeyRange.bound("chunk:","chunk:\uffff"));q.onsuccess=()=>{const c=q.result;if(c){keys.push(c.key);const v=c.value;for(let i=0;i<v.length;i++)recs.push(v[i]);c.continue()}else res({recs:clean(recs),keys})};q.onerror=()=>rej(q.error)}))}
+function idbWrite(puts,dels){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction("kv","readwrite"),st=t.objectStore("kv");puts.forEach(p=>st.put(p[1],p[0]));dels.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abort"))}))}
+const slim=r=>({id:r.id,date:r.date,boat:r.boat,launch:r.launch,chainage:r.chainage});
+async function writeAll(){const by=new Map();records.forEach(r=>{const k="chunk:"+r.date.slice(0,7);let a=by.get(k);if(!a)by.set(k,a=[]);a.push(slim(r))});
+ const old=(await idbChunks()).keys,puts=[...by.entries()],dels=old.filter(k=>!by.has(k));puts.push(["meta",{v:2,t:Date.now()}]);await idbWrite(puts,dels)}
+const dirty=new Set();let flushing=Promise.resolve();
+function mark(d){dirty.add("chunk:"+String(d).slice(0,7))}
+function saveLS(){try{localStorage.setItem(KEY2,JSON.stringify(toTuples()));showWarn(idbFailed?WARN_IDB:"")}catch(e){showWarn(WARN)}}
+function flush(){flushing=flushing.then(async()=>{if(!dirty.size)return;const keys=[...dirty];dirty.clear();
+ try{const puts=[],dels=[];keys.forEach(k=>{const m=k.slice(6),a=records.filter(r=>r.date.slice(0,7)===m).map(slim);a.length?puts.push([k,a]):dels.push(k)});await idbWrite(puts,dels);if(!idbFailed)showWarn("")}
+ catch(e){idbFailed=true;useIDB=false;try{localStorage.setItem(AUTH,"1")}catch(_){}saveLS();showWarn(WARN_IDB)}});return flushing}
+function persist(dates){invalidate();if(useIDB){(dates||[]).forEach(mark);flush()}else saveLS();render()}
+async function init(){
+ let ls=[],lsAuth=false;
+ try{lsAuth=localStorage.getItem(AUTH)==="1";const c=localStorage.getItem(KEY2);ls=c?fromTuples(JSON.parse(c)):clean(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){ls=[]}
+ try{
+  const meta=await idbGet("meta"),has=!!(meta&&meta.v===2);
+  if(has&&!(lsAuth&&ls.length)){records=(await idbChunks()).recs;useIDB=true}
+  else{let old=[];if(!has){try{old=clean(await idbGet(KEY))}catch(e){}}
+   records=(lsAuth||ls.length>=old.length)?ls:old;await writeAll();useIDB=true;try{localStorage.removeItem(AUTH)}catch(e){}}
+ }catch(e){useIDB=false;if(!records.length)records=ls}
+ try{if(!localStorage.getItem(BK)&&records.length)localStorage.setItem(BK,String(Date.now()))}catch(e){}
+ ready=true;invalidate();render()}
+function bkCheck(){const el=$("bk");let last=0;try{last=+localStorage.getItem(BK)||0}catch(e){}const days=last?Math.floor((Date.now()-last)/864e5):0;
+ if(records.length&&last&&days>=14){el.textContent="Backup reminder: "+records.length+" entries are stored only on this phone. Your last Excel backup was "+days+" days ago. Tap Export / Backup (Excel) and keep the file somewhere safe.";el.hidden=false}else el.hidden=true}
+function busyOn(m){const b=$("busy");b.textContent=m;b.hidden=false;return new Promise(r=>setTimeout(r,60))}
+function busyOff(){$("busy").hidden=true}
+async function withBusy(m,fn){await busyOn(m);try{return await fn()}finally{busyOff()}}
+window.addEventListener("error",e=>{try{showWarn("Something went wrong ("+(e.message||"error")+"). Please export an Excel backup, then close and reopen the app.")}catch(_){}});
 
 function groups(list){const g={};list.forEach(r=>{const d=g[r.date]||(g[r.date]={total:0,boats:{},items:[]});d.total+=r.launch;const k=r.boat.toLowerCase();const b=d.boats[k]||(d.boats[k]={name:r.boat,total:0});b.total+=r.launch;d.items.push(r)});return g}
-function totalFor(date,boat,skip){let t=0;const k=boat?boat.trim().toLowerCase():null;records.forEach((r,i)=>{if(i===skip||r.date!==date)return;if(k===null||r.boat.toLowerCase()===k)t+=r.launch});return t}
+function totalFor(date,boat,skip){let t=0;const k=boat?boat.trim().toLowerCase():null;for(const r of dayItems(date)){if(r.id===skip)continue;if(k===null||r.boat.toLowerCase()===k)t+=r.launch}return t}
 function updateInfo(){const d=$("date").value,b=$("boat").value.trim(),cur=num($("launch").value);if(!d){$("info").textContent="Choose a date.";return}
  const day=totalFor(d,null,editing)+cur;let t="Day total after this entry: <b>"+day+"</b>";if(b)t+=" &nbsp;|&nbsp; "+escape(b)+": <b>"+(totalFor(d,b,editing)+cur)+"</b>";$("info").innerHTML=t}
-function filt(p){let list=records.map((r,i)=>({...r,_i:i}));const fd=$(p+"Date").value,fb=$(p+"Boat").value.trim().toLowerCase(),fc=$(p+"Chain").value.trim().toLowerCase();if(fd)list=list.filter(r=>r.date===fd);if(fb)list=list.filter(r=>r.boat.toLowerCase().includes(fb));if(fc)list=list.filter(r=>r.chainage.toLowerCase().includes(fc));return list}
+function filt(p){const fd=$(p+"Date").value,fb=$(p+"Boat").value.trim().toLowerCase(),cf=$(p+"ChF").value,ct=$(p+"ChT").value;
+ const td=$(p+"DateTo").value;let list;
+ if(fd&&!td)list=dayItems(fd);
+ else if(fd||td){const sw=fd&&td&&fd>td,lo=sw?td:fd,hi=sw?fd:td;list=records.filter(r=>(!lo||r.date>=lo)&&(!hi||r.date<=hi))}
+ else list=records;
+ if(fb)list=list.filter(r=>r.boat.toLowerCase().includes(fb));
+ if(cf!==""||ct!==""){let lo=cf===""?null:Number(cf),hi=ct===""?null:Number(ct);if(lo!==null&&hi!==null&&lo>hi){const t=lo;lo=hi;hi=t}
+  list=list.filter(r=>{const c=parseCh(r.chainage);return !!c&&(lo===null||c.a>=lo)&&(hi===null||c.b<=hi)})}
+ return list}
+function filterActive(p){return !!($(p+"Date").value||$(p+"DateTo").value||$(p+"Boat").value.trim()||$(p+"ChF").value!==""||$(p+"ChT").value!=="")}
+function fillChainSelects(){const pts=new Set();records.forEach(r=>{const c=parseCh(r.chainage);if(c){pts.add(c.a);pts.add(c.b)}});const arr=[...pts].sort((x,y)=>x-y);
+ ["d","a"].forEach(p=>["ChF","ChT"].forEach(k=>{const el=$(p+k),cur=el.value;el.innerHTML='<option value="">'+(k==="ChF"?"From: any":"To: any")+'</option>'+arr.map(v=>'<option value="'+v+'">'+v+' m</option>').join("");if(cur!==""&&!pts.has(Number(cur))){el.insertAdjacentHTML("beforeend",'<option value="'+cur+'">'+cur+' m</option>')}el.value=cur}));
+ $("boatDL").innerHTML=allBoats().map(n=>'<option value="'+escape(n)+'">').join("")}
+function summaryHTML(list,active){if(!list.length)return"";const bt={},ds=new Set();let t=0;list.forEach(r=>{t+=r.launch;ds.add(r.date);const k=r.boat.toLowerCase();(bt[k]||(bt[k]={name:r.boat,total:0})).total+=r.launch});
+ const boats=Object.values(bt).sort((a,b)=>byBoat(a.name,b.name)).map(b=>escape(b.name)+": <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ");
+ return '<div class="sum">'+(active?"Filtered total of ALL days":"Total of ALL days")+": <b>"+t+"</b><br>"+ds.size+" days &nbsp;|&nbsp; "+list.length+" entries<br>Boat-wise (all days): "+boats+"</div>"}
 function boatLine(d){return Object.values(d.boats).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(b=>escape(b.name)+": <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ")}
 function dayHead(date,d){return `<div class="dayhead"><span>${escape(date)}</span><span>Day Total: ${d.total}</span></div><div class="boats">${boatLine(d)}</div>`}
-function renderDaily(){const g=groups(filt("d")),dates=Object.keys(g).sort().reverse();
- $("listDaily").innerHTML=dates.length?dates.map(date=>`<div class="day">${dayHead(date,g[date])}</div>`).join(""):'<div class="empty">No entries found.</div>'}
-function renderAll(){const g=groups(filt("a")),dates=Object.keys(g).sort().reverse();
- $("listAll").innerHTML=dates.length?dates.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d)}`+d.items.slice().sort((x,y)=>byBoat(x.boat,y.boat)||x._i-y._i).map(r=>`<div class="entry"><div class="entrytop"><span>${escape(r.boat)}</span><span>Launching: ${r.launch}</span></div><div class="meta">Chainage: ${escape(r.chainage||"—")}</div><div class="entrybuttons"><button class="secondary" onclick="editEntry(${r._i})">Edit</button><button class="danger" onclick="deleteEntry(${r._i})">Delete</button></div></div>`).join("")+`</div>`}).join(""):'<div class="empty">No entries found.</div>'}
+let pgD=31,pgA=7,lastF="d";
+function filterDesc(p){const a=[],d=$(p+"Date").value,t=$(p+"DateTo").value,b=$(p+"Boat").value.trim(),f=$(p+"ChF").value,c=$(p+"ChT").value;
+ if(d&&t)a.push(fmtDate(d)+" to "+fmtDate(t));else if(d)a.push(fmtDate(d));else if(t)a.push("up to "+fmtDate(t));
+ if(b)a.push("boat "+b);if(f!==""||c!=="")a.push("chainage "+(f===""?"start":f)+" to "+(c===""?"end":c)+" m");return a.join(", ")}
+function updateCards(){const ix=getIdx();$("allTotal").textContent=ix.tot;let last="";for(const k of ix.m.keys())if(k>last)last=k;
+ $("allNote").textContent=last?"all days till "+fmtDate(last)+" · "+records.length+" entries":"";
+ const o=lastF==="d"?"a":"d",p=filterActive(lastF)?lastF:(filterActive(o)?o:null),c=$("fCard");
+ if(!p){c.hidden=true;return}
+ const list=filt(p);let t=0;const ds=new Set();list.forEach(r=>{t+=r.launch;ds.add(r.date)});
+ c.hidden=false;$("fTotal").textContent=t;$("fNote").textContent=filterDesc(p)+" · "+list.length+" entries · "+ds.size+" days"}
+function moreBtn(k,left){return left>0?`<div class="note" style="margin-top:10px">Day cards below show the latest days only. The totals above already include all days.</div><div class="actions"><button class="secondary" type="button" onclick="moreDays('${k}')">Show more days (${left} more)</button></div>`:""}
+window.moreDays=k=>{if(k==="D"){pgD+=31;renderDaily(true)}else{pgA+=7;renderAll(true)}};
+function renderDaily(more){if(!more)pgD=31;
+ const list=filt("d"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgD);
+ $("listDaily").innerHTML=dates.length?summaryHTML(list,filterActive("d"))+show.map(date=>`<div class="day">${dayHead(date,g[date])}</div>`).join("")+moreBtn("D",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+function renderAll(more){if(!more)pgA=7;
+ const list=filt("a"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgA);
+ $("listAll").innerHTML=dates.length?summaryHTML(list,filterActive("a"))+show.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d)}`+d.items.slice().sort((x,y)=>byBoat(x.boat,y.boat)||chKey(x.chainage)-chKey(y.chainage)).map(r=>`<div class="entry"><div class="entrytop"><span>${escape(r.boat)}</span><span>Launching: ${r.launch}</span></div><div class="meta">Chainage: ${escape(r.chainage||"—")}</div><div class="entrybuttons"><button class="secondary" onclick="editEntry('${r.id}')">Edit</button><button class="danger" onclick="deleteEntry('${r.id}')">Delete</button></div></div>`).join("")+`</div>`}).join("")+moreBtn("A",dates.length-show.length):'<div class="empty">No entries found.</div>'}
 function render(){
  $("todayTotal").textContent=totalFor(today());
- $("allTotal").textContent=records.reduce((a,r)=>a+r.launch,0);
- renderDaily();renderAll();updateInfo();
+ updateCards();
+ fillChainSelects();
+ if(!$("bodyDaily").hidden)renderDaily(true);
+ if(!$("bodyAll").hidden)renderAll(true);
+ updateInfo();bkCheck();
 }
-function toggle(n){const b=$("body"+n),open=b.hidden;b.hidden=!open;$("arrow"+n).textContent=open?"▼":"▶"}
+function toggle(n){const b=$("body"+n),open=b.hidden;b.hidden=!open;$("arrow"+n).textContent=open?"▼":"▶";if(open){fillChainSelects();n==="Daily"?renderDaily():renderAll()}}
 $("hdDaily").onclick=()=>toggle("Daily");
 $("hdAll").onclick=()=>toggle("All");
-["Date","Boat","Chain"].forEach(k=>{["d","a"].forEach(p=>{const el=$(p+k),fn=p==="d"?renderDaily:renderAll;el.addEventListener("input",fn);el.addEventListener("change",fn)})});
+function clearFilters(p,fn){["Date","DateTo","Boat","ChF","ChT"].forEach(k=>$(p+k).value="");fn();updateCards()}
+$("dClear").onclick=()=>clearFilters("d",renderDaily);$("aClear").onclick=()=>clearFilters("a",renderAll);
+function debounce(f,ms){let t;return()=>{clearTimeout(t);t=setTimeout(f,ms)}}
+const rdD=debounce(()=>{lastF="d";renderDaily();updateCards()},250),rdA=debounce(()=>{lastF="a";renderAll();updateCards()},250);
+["Date","DateTo","Boat","ChF","ChT"].forEach(k=>{["d","a"].forEach(p=>{const el=$(p+k),fn=p==="d"?rdD:rdA;el.addEventListener("input",fn);el.addEventListener("change",fn)})});
 function missing(r,launchRaw){const m=[];if(!r.date)m.push("Date");if(!r.boat)m.push("Boat No");if(String(launchRaw).trim()==="")m.push("Launching (Nos)");if(!r.chainage)m.push("Chainage");return m}
 $("entryForm").addEventListener("submit",e=>{
- e.preventDefault();let r={date:$("date").value,boat:$("boat").value.trim(),launch:num($("launch").value),chainage:$("chainage").value.trim()};
+ e.preventDefault();if(!ready){alert("Still loading saved entries. Please try again in a moment.");return}let r={date:$("date").value,boat:$("boat").value.trim(),launch:num($("launch").value),chainage:$("chainage").value.trim()};
+ r.chainage=normCh(r.chainage);
  const m=missing(r,$("launch").value);
  if(m.length){alert("Please fill all four fields. Missing: "+m.join(", "));return}
- if(editing===null)records.push(r);else records[editing]=r;
- resetForm();persist();
+ const pc=parseCh(r.chainage);
+ if(!pc){if(!confirm("Chainage \""+r.chainage+"\" is not in the form 30+60, so the chainage filter will not find it. Save anyway?"))return}
+ else if(pc.b-pc.a!==30){if(!confirm("Chainage "+r.chainage+" is "+(pc.b-pc.a)+" m wide, not 30 m. Save anyway?"))return}
+ const dup=dayItems(r.date).some(x=>x.id!==editing&&x.date===r.date&&x.boat.toLowerCase()===r.boat.toLowerCase()&&x.chainage===r.chainage);
+ if(dup&&!confirm("An entry for this date, boat and chainage already exists. Save another one?"))return
+ const touched=[r.date];
+ if(editing===null){r.id=newId();records.push(r)}else{const i=records.findIndex(x=>x.id===editing);if(i>=0){touched.push(records[i].date);r.id=editing;records[i]=r}else{r.id=newId();records.push(r)}}
+ resetForm();persist(touched);
 });
 function resetForm(){const d=$("date").value;editing=null;$("entryForm").reset();$("date").value=d||today();$("formTitle").textContent="Add Launching Entry";$("saveBtn").textContent="Save Entry";$("cancelEdit").hidden=true;closeDD();updateInfo()}
-window.editEntry=i=>{let r=records[i];editing=i;$("date").value=r.date;$("boat").value=r.boat;$("launch").value=r.launch;$("chainage").value=r.chainage;$("formTitle").textContent="Edit Launching Entry";$("saveBtn").textContent="Update Entry";$("cancelEdit").hidden=false;updateInfo();window.scrollTo({top:0,behavior:"smooth"})};
-window.deleteEntry=i=>{if(confirm("Delete this entry?")){records.splice(i,1);if(editing===i)resetForm();persist()}};
+window.editEntry=id=>{let r=records.find(x=>x.id===id);if(!r)return;editing=id;$("date").value=r.date;$("boat").value=r.boat;$("launch").value=r.launch;$("chainage").value=r.chainage;$("formTitle").textContent="Edit Launching Entry";$("saveBtn").textContent="Update Entry";$("cancelEdit").hidden=false;updateInfo();window.scrollTo({top:0,behavior:"smooth"})};
+window.deleteEntry=id=>{if(confirm("Delete this entry?")){const i=records.findIndex(x=>x.id===id);if(i<0)return;const d=records[i].date;records.splice(i,1);if(editing===id)resetForm();persist([d])}};
 $("cancelEdit").onclick=resetForm;
 ["date","boat","launch"].forEach(id=>{$(id).addEventListener("input",updateInfo);$(id).addEventListener("change",updateInfo)});
 
@@ -164,10 +249,11 @@ function saveCSV(csv,name){
 }
 function fmtDate(d){const p=String(d).split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:d}
 function parseDate(x){x=String(x).trim();let m=x.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");return x}
-function byBoat(a,b){return a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})}
+const COL=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+function byBoat(a,b){return COL.compare(a,b)}
 /* merged=true: one row per boat per day (Day-wise Totals). merged=false: every entry, with Chainage (Backup). */
-function layoutCSV(merged){
- const g=groups(records),rows=[merged?["Date","Boat No","Launching (Nos)"]:["Date","Boat No","Launching (Nos)","Chainage"]];
+function layoutCSV(merged,list){
+ const g=groups(list||records),rows=[merged?["Date","Boat No","Launching (Nos)"]:["Date","Boat No","Launching (Nos)","Chainage"]];
  Object.keys(g).sort().forEach(date=>{
   const d=g[date];let list;
   if(merged)list=Object.values(d.boats).sort((a,b)=>byBoat(a.name,b.name)).map(b=>[b.name,b.total]);
@@ -184,65 +270,74 @@ function parseCSV(t){t=t.replace(/^\ufeff/,"");const rows=[];let row=[],f="",q=f
 /* ---------- Excel (.xlsx) writer and reader ---------- */
 const XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const XML_HEAD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-function xe(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function xe(s){s=String(s==null?"":s);return /[&<>"]/.test(s)?s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"):s}
 function colName(i){return String.fromCharCode(65+i)}
 function sCell(ref,st,t){return '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xe(t)+'</t></is></c>'}
 function nCell(ref,st,n){return '<c r="'+ref+'" s="'+st+'"><v>'+n+'</v></c>'}
 function fCell(ref,st,f,v){return '<c r="'+ref+'" s="'+st+'"><f>'+f+'</f><v>'+v+'</v></c>'}
 function eCell(ref,st){return '<c r="'+ref+'" s="'+st+'"/>'}
-function layoutModel(merged){const g=groups(records);return Object.keys(g).sort().map(date=>{const d=g[date];let list;
+function layoutModel(merged,list){const g=groups(list||records);return Object.keys(g).sort().map(date=>{const d=g[date];let list;
  if(merged)list=Object.values(d.boats).sort((a,b)=>byBoat(a.name,b.name)).map(b=>[b.name,b.total,""]);
- else list=d.items.map((r,i)=>({r,i})).sort((x,y)=>byBoat(x.r.boat,y.r.boat)||x.i-y.i).map(o=>[o.r.boat,o.r.launch,o.r.chainage]);
+ else list=d.items.map((r,i)=>({r,i})).sort((x,y)=>byBoat(x.r.boat,y.r.boat)||chKey(x.r.chainage)-chKey(y.r.chainage)||x.i-y.i).map(o=>[o.r.boat,o.r.launch,o.r.chainage]);
  return{date,total:d.total,list}})}
-function sheetXML(merged){
+function sheetXML(merged,srcList){
  const cols=merged?3:4,rows=[];let r=1;
  const heads=merged?["Date","Boat No","Launching (Nos)"]:["Date","Boat No","Launching (Nos)","Chainage"];
  rows.push('<row r="1">'+heads.map((h,i)=>sCell(colName(i)+"1",1,h)).join("")+'</row>');
- layoutModel(merged).forEach(d=>{
+ const model=layoutModel(merged,srcList);
+ model.forEach(d=>{
   r++;const first=r+1,lastR=r+d.list.length;
   let x=sCell("A"+r,2,fmtDate(d.date))+sCell("B"+r,2,"DAY TOTAL")+fCell("C"+r,3,"SUM(C"+first+":C"+lastR+")",d.total);
   if(!merged)x+=eCell("D"+r,2);
   rows.push('<row r="'+r+'">'+x+'</row>');
   d.list.forEach(it=>{r++;let y=sCell("B"+r,4,it[0])+nCell("C"+r,5,it[1]);if(!merged)y+=it[2]?sCell("D"+r,6,it[2]):eCell("D"+r,6);rows.push('<row r="'+r+'">'+y+'</row>')});
  });
- const model=layoutModel(merged);
  if(model.length){const lastData=r,gt=model.reduce((a,d)=>a+d.total,0);r+=2;
   let g=eCell("A"+r,7)+sCell("B"+r,7,"GRAND TOTAL")+fCell("C"+r,8,'SUMIF(B2:B'+lastData+',"DAY TOTAL",C2:C'+lastData+')',gt);if(!merged)g+=eCell("D"+r,7);
-  rows.push('<row r="'+r+'">'+g+'</row>')}
+  rows.push('<row r="'+r+'">'+g+'</row>');
+  const bt={};(srcList||records).forEach(x=>{const k=x.boat.toLowerCase();(bt[k]||(bt[k]={name:x.boat,total:0})).total+=x.launch});
+  r+=2;rows.push('<row r="'+r+'">'+sCell("A"+r,1,"")+sCell("B"+r,1,"BOAT-WISE TOTAL")+sCell("C"+r,1,"Launching (Nos)")+(merged?"":sCell("D"+r,1,""))+'</row>');
+  Object.values(bt).sort((a,b)=>byBoat(a.name,b.name)).forEach(b=>{r++;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+sCell("B"+r,4,b.name)+fCell("C"+r,5,"SUMPRODUCT(($B$2:$B$"+lastData+"=B"+r+")*$C$2:$C$"+lastData+")",b.total)+(merged?"":eCell("D"+r,6))+'</row>')})}
  return XML_HEAD+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+colName(cols-1)+r+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="30" customWidth="1"/><col min="3" max="3" width="18" customWidth="1"/>'+(merged?"":'<col min="4" max="4" width="14" customWidth="1"/>')+'</cols><sheetData>'+rows.join("")+'</sheetData><pageMargins left="0.75" right="0.75" top="1" bottom="1" header="0.5" footer="0.5"/></worksheet>';
 }
 const STYLES_XML=XML_HEAD+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font><font><b/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><i/><name val="Arial"/></font><font><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment indent="2"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
-function makeZip(files){
- const enc=new TextEncoder(),parts=[],cen=[];let off=0;
- files.forEach(f=>{const nb=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);
-  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,23928,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);
-  parts.push(new Uint8Array(lh.buffer),nb,d);
-  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,23928,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
-  cen.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+d.length});
+async function deflateRaw(u8){const cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+async function makeZip(files){
+ const enc=new TextEncoder(),parts=[],cen=[],canZ=typeof CompressionStream!=="undefined"&&typeof DecompressionStream!=="undefined";let off=0;
+ for(const f of files){const nb=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);let body=d,method=0;
+  if(canZ&&d.length>4000){try{const z=await deflateRaw(d);if(z.length<d.length){body=z;method=8}}catch(e){}}
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,method,true);lh.setUint16(12,23928,true);lh.setUint32(14,crc,true);lh.setUint32(18,body.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(lh.buffer),nb,body);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,method,true);ch.setUint16(14,23928,true);ch.setUint32(16,crc,true);ch.setUint32(20,body.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+  cen.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+body.length}
  let cs=0;cen.forEach(c=>cs+=c.length);
  const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
  const all=parts.concat(cen,[new Uint8Array(end.buffer)]);let n=0;all.forEach(p=>n+=p.length);const out=new Uint8Array(n);let o=0;all.forEach(p=>{out.set(p,o);o+=p.length});return out}
-function buildXlsx(merged){return makeZip([
+function buildXlsx(merged,srcList){return makeZip([
  {name:"[Content_Types].xml",text:XML_HEAD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
  {name:"_rels/.rels",text:XML_HEAD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
  {name:"xl/workbook.xml",text:XML_HEAD+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Launching Register" sheetId="1" r:id="rId1"/></sheets></workbook>'},
  {name:"xl/_rels/workbook.xml.rels",text:XML_HEAD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
  {name:"xl/styles.xml",text:STYLES_XML},
- {name:"xl/worksheets/sheet1.xml",text:sheetXML(merged)}])}
+ {name:"xl/worksheets/sheet1.xml",text:sheetXML(merged,srcList)}])}
 function toB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
-function saveXlsx(merged,name){
+async function saveXlsx(merged,name,srcList){
  const csvName=name.replace(/\.xlsx$/,".csv");
  try{
-  const u8=buildXlsx(merged);
+  const u8=await buildXlsx(merged,srcList);
   if(window.Android&&Android.saveFile){Android.saveFile(toB64(u8),name,XLSX_MIME);return}
-  if(window.Android){alert("Excel export needs the latest app version (MainActivity.java). Saving a CSV instead.");saveCSV(layoutCSV(merged),csvName);return}
+  if(window.Android){alert("Excel export needs the latest app version (MainActivity.java). Saving a CSV instead.");saveCSV(layoutCSV(merged,srcList),csvName);return}
   const blob=new Blob([u8],{type:XLSX_MIME});if(shareFile(blob,name,XLSX_MIME))return;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
- }catch(e){alert("Excel export failed. Saving a CSV instead.");saveCSV(layoutCSV(merged),csvName)}
+ }catch(e){alert("Excel export failed. Saving a CSV instead.");saveCSV(layoutCSV(merged,srcList),csvName)}
 }
-$("exportBtn").onclick=()=>saveXlsx(false,"Geo_Bag_Launching_Register.xlsx");
-$("exportDaily").onclick=()=>saveXlsx(true,"Geo_Bag_Daywise_Totals.xlsx");
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+function exportFiltered(p,merged,base){const list=filt(p);if(!list.length){alert("No entries match the current filter.");return}
+ withBusy("Preparing Excel…",()=>saveXlsx(merged,base+(filterActive(p)?"_Filtered":"")+"_"+stamp()+".xlsx",list))}
+$("exportBtn").onclick=()=>withBusy("Preparing Excel backup…",async()=>{await saveXlsx(false,"Geo_Bag_Launching_Register_"+stamp()+".xlsx");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}bkCheck()});
+$("exportDaily").onclick=()=>exportFiltered("d",true,"Geo_Bag_Daywise_Totals");
+$("exportAll").onclick=()=>exportFiltered("a",false,"Geo_Bag_Entries");
 async function inflateRaw(u8){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
 async function unzipFiles(buf){
  const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder(),files={};let e=u.length-22;
@@ -272,8 +367,8 @@ function importGrid(rows){
  const h=rows[0].map(x=>x.trim().toLowerCase());
  const di=h.findIndex(x=>x.includes("date")),bi=h.findIndex(x=>x.includes("boat")),li=h.findIndex(x=>x.includes("launch")),ci=h.findIndex(x=>x.includes("chainage"));
  if(di<0||bi<0||li<0)return null;
- let last="";const out=[];
- rows.slice(1).forEach(r=>{let d=(r[di]||"").trim();
+ let last="",stop=false;const out=[];
+ rows.slice(1).forEach(r=>{if(stop)return;if(/^boat[\s-]*wise\s*total$/i.test((r[bi]||"").trim())){stop=true;return}let d=(r[di]||"").trim();
   if(/^\d{5}(\.\d+)?$/.test(d)){const t=new Date(Math.round((parseFloat(d)-25569)*864e5));d=t.getUTCFullYear()+"-"+String(t.getUTCMonth()+1).padStart(2,"0")+"-"+String(t.getUTCDate()).padStart(2,"0")}
   if(d)last=parseDate(d);const boat=(r[bi]||"").trim();
   if(!boat||/^(day|grand|all)\s*total$/i.test(boat)||!last)return;
@@ -283,14 +378,18 @@ function importRows(text){return importGrid(parseCSV(text))}
 function readAs(file,how){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);how==="buf"?fr.readAsArrayBuffer(file):fr.readAsText(file)})}
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
+ await busyOn("Reading file…");
  try{let data;
   if(/\.xlsx$/i.test(file.name)||/spreadsheetml/.test(file.type)){
    if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please import a CSV backup instead.");return}
    data=importGrid(gridFromXlsx(await unzipFiles(await readAs(file,"buf"))));
   }else data=importRows(String(await readAs(file,"text")));
   if(!data||!data.length){alert("No valid entries found. Please choose the Export / Backup file.");return}
-  if(confirm("Import "+data.length+" entries? They will be added to your existing "+records.length+" entries.")){records=records.concat(data);persist();alert("Imported "+data.length+" entries.")}
- }catch(err){alert("Could not read this file.")}};
+  const pool=new Map();records.forEach(r=>{const k=r.date+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage;pool.set(k,(pool.get(k)||0)+1)});data.forEach(r=>r.chainage=normCh(r.chainage));
+  const fresh=data.filter(r=>{const k=r.date+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage,c=pool.get(k);if(c>0){pool.set(k,c-1);return false}return true}),skipped=data.length-fresh.length;
+  if(!fresh.length){alert("All "+data.length+" entries in this file are already in the app. Nothing imported.");return}
+  if(confirm("Import "+fresh.length+" new entries"+(skipped?" ("+skipped+" identical entries already in the app will be skipped)":"")+"? Your app has "+records.length+" entries now.")){fresh.forEach(r=>{r.id=newId();records.push(r)});persist(fresh.map(r=>r.date));alert("Imported "+fresh.length+" entries.")}
+ }catch(err){alert("Could not read this file.")}finally{busyOff()}};
 
 
 /* ---------- Previous-entry list (hidden until you tap the arrow) ---------- */
@@ -381,5 +480,5 @@ $("micBtn").onclick=()=>{
   $("voiceStatus").textContent="Listening…";rec.start()}catch(e){onVoiceError("Voice input failed. Please type instead.")}
 };
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-render();
+init();
 </script></body></html>
