@@ -16,12 +16,13 @@ header{background:var(--green);color:white;padding:19px 16px 16px;position:stick
 h1{font-size:20px;margin:0 0 5px}header small{opacity:.8}
 main{max-width:760px;margin:auto;padding:13px}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
-.card{background:white;border-radius:13px;padding:12px 9px;border:1px solid var(--line);text-align:center}
+.card{background:white;border-radius:13px;padding:10px 9px;border:1px solid var(--line);text-align:center}.today-card{cursor:pointer;position:relative;text-align:left;padding:10px 12px}.today-card .cardtop{display:flex;align-items:center;justify-content:space-between;gap:6px}.today-card .cardtop label{font-size:12px}.today-card .expandmark{font-size:13px;background:#e6efeb;color:var(--green);border-radius:7px;padding:3px 8px;font-weight:800}.today-card strong{font-size:23px}.reach-breakdown{border-top:1px solid var(--line);margin-top:7px;padding-top:6px;font-size:12px;line-height:1.65;color:#40564e}.reach-breakdown[hidden]{display:none}.reach-breakdown div{display:flex;justify-content:space-between;gap:8px}
+.card.c-launch{border-top:4px solid #1d6654}.card.c-toe{border-top:4px solid #b7791f}.card.c-slope{border-top:4px solid #2b6cb0}
 .card label{display:block;font-size:12px;color:#60756d}.card strong{font-size:26px;display:block;margin-top:4px}
 section{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 h2{font-size:17px;margin:0 0 12px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{display:flex;flex-direction:column;gap:5px}.field.wide{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field:has(.ddlist:not([hidden])){position:relative;z-index:18}.field.wide{grid-column:1/-1}
 label{font-size:13px;font-weight:600;color:#40564e}
 input{width:100%;padding:12px;border:1px solid #cbd8d2;border-radius:9px;font:inherit;background:#fff}
 button{border:0;border-radius:10px;padding:12px 13px;font:600 14px system-ui;cursor:pointer}
@@ -40,13 +41,14 @@ button{border:0;border-radius:10px;padding:12px 13px;font:600 14px system-ui;cur
 .acc{background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .acchead{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--green);color:white;border-radius:0;padding:15px 14px;font-size:16px;text-align:left}
 .accbody{padding:12px}
-.filters3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.filters3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.filters3 input,.filters3 select,.filters3 .chrow input{min-width:0;padding:7px 9px;border:1px solid #cbd8d2;border-radius:8px;font:inherit;font-size:13px}.filters3 .field.wide{grid-column:1/-1}.filters3 .chrow{gap:6px}.filters3 .chrow input{width:0;flex:1}
+.filters3 .filter-combo{min-width:0;width:100%}.filters3 .filter-combo input{box-sizing:border-box;width:100%;padding:7px 42px 7px 9px;min-height:36px;font-size:13px}.filters3 .filter-combo .dd{top:3px;bottom:3px;right:3px;width:30px;font-size:12px}.filters3 .filter-chain-row .combo{flex:1;min-width:0}.filters3 .filter-chain-row .combo input{width:100%}.filters3 .filter-chain-row>span{flex:0 0 auto}
 .mic{background:#fff;border:2px solid var(--green2);color:var(--green2);width:100%}
 .combo{position:relative}.combo input{padding-right:50px}
 .dd{position:absolute;right:5px;top:5px;bottom:5px;width:40px;padding:0;background:#e6efeb;color:var(--green);border-radius:7px;font-size:14px}
-.ddlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:4;background:#fff;border:1px solid #b9ccc4;border-radius:10px;max-height:230px;overflow-y:auto;box-shadow:0 8px 22px #0003;-webkit-overflow-scrolling:touch}
+.combo.dd-open{z-index:25}.ddlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid #b9ccc4;border-radius:10px;max-height:145px;overflow-y:auto;box-shadow:0 8px 22px #0003;-webkit-overflow-scrolling:touch}
 .ddlist[hidden]{display:none}
-.ddi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 13px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}.ddi:last-child{border-bottom:0}.ddi:active{background:#e6efeb}.ddi.none{color:#71847b;font-size:13px;font-weight:400}
+.ddi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}.ddi:last-child{border-bottom:0}.ddi:active{background:#e6efeb}.ddi.none{color:#71847b;font-size:13px;font-weight:400}
 .ddi small{font-weight:400;font-size:12px;color:#6a7f76;white-space:nowrap}
 .ddt{position:sticky;top:0;background:#e6efeb;color:var(--green);font-size:12px;font-weight:700;padding:8px 13px;border-bottom:1px solid var(--line)}
 .ddh{padding:6px 13px;font-size:11px;font-weight:700;color:#60756d;background:#f6f9f7;text-transform:uppercase;letter-spacing:.04em}
@@ -54,104 +56,540 @@ button{border:0;border-radius:10px;padding:12px 13px;font:600 14px system-ui;cur
 .ddlist{overscroll-behavior:contain}
 input,button,select{font-size:16px}html{-webkit-text-size-adjust:100%}
 .warn{background:#fff3cd;border:1px solid #e6c866;color:#5c4400;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5}
-.chrow{display:flex;gap:8px;align-items:center}.chrow select{flex:1;min-width:0;padding:12px;border:1px solid #cbd8d2;border-radius:9px;background:#fff;font:inherit}.chrow span{font-size:13px;color:#60756d}
-.sum{background:#e6efeb;color:var(--green);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.7}.sum b{font-size:15px}
-.fbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fbtns button{padding:9px 12px;font-size:13px}
+.chrow{display:flex;gap:8px;align-items:center}.chrow select,.chrow input{flex:1;min-width:0;width:100%;padding:12px;border:1px solid #cbd8d2;border-radius:9px;background:#fff;font:inherit}.chrow span{font-size:13px;color:#60756d}
+.sum{background:#e6efeb;color:var(--green);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.7}.sum b{font-size:15px}.reachwork{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reachwork select,.filters3 select{width:100%;padding:12px;border:1px solid #cbd8d2;border-radius:9px;background:#fff;font:inherit}
+.reach-select-row{display:flex;gap:5px;align-items:center}.reach-select-row select{flex:1;min-width:0}.reach-delete{padding:9px 10px;font-size:12px;white-space:nowrap}.fbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fbtns button{padding:9px 12px;font-size:13px}
 .busy{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;color:#fff;font:700 17px system-ui;z-index:20;text-align:center;padding:20px}.busy[hidden]{display:none}
 @media(min-width:600px){form{grid-template-columns:repeat(2,1fr)}}
+
+/* Mobile-first compact dashboard and keyboard-safe save action */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.card{padding:7px 6px;border-radius:10px;min-width:0}
+.today-card{padding:7px 7px;min-height:72px}
+.today-card .cardtop label{font-size:10px;line-height:1.15}
+.today-card .expandmark{font-size:11px;padding:2px 6px;border-radius:6px}
+.today-card strong{font-size:19px;line-height:1.1}
+.today-card .note{font-size:10px}
+.reach-breakdown{font-size:11px;line-height:1.4;text-align:left;margin-top:5px;padding-top:5px}
+.reach-breakdown .party-row{display:block;border-top:1px dashed #cbd8d2;padding:4px 0}
+.reach-breakdown .party-head{display:flex;justify-content:space-between;gap:5px;font-weight:700}
+.reach-breakdown .trip-row{display:flex;justify-content:space-between;gap:5px;padding-left:7px;font-size:10px;color:#60756d}
+section{padding:10px;margin-bottom:9px}
+form{gap:7px}
+input{padding:9px}
+.mic{padding:8px 10px}
+.ddlist{max-height:105px;z-index:70}
+.ddi{padding:6px 8px;font-size:12px}
+.save-field .primary{width:100%;padding:10px 12px;min-height:44px}
+.keyboard-open .save-field{position:fixed;left:13px;right:13px;bottom:var(--kb-bottom,8px);z-index:80;max-width:734px;margin:0 auto;filter:drop-shadow(0 3px 8px #0004)}
+@media(max-width:380px){.cards{gap:4px}.today-card .cardtop label{font-size:9px}.today-card strong{font-size:17px}}
+
+
+/* Compact reach tabs and first-screen dashboard */
+.reach-picker{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:3px 0 6px;margin:0 0 5px;scrollbar-width:none}
+.reach-picker::-webkit-scrollbar{display:none}
+.reach-chip{flex:0 0 auto;max-width:145px;overflow:hidden;text-overflow:ellipsis;padding:6px 10px;border:1px solid #cbd8d2;border-radius:8px;background:#fff;color:var(--green);font-size:12px;font-weight:750;line-height:1.1;white-space:nowrap}
+.reach-chip.active{background:var(--green);border-color:var(--green);color:#fff}.reach-chip:focus-visible{outline:2px solid #d69e2e;outline-offset:2px}
+.reach-chip.add{background:#e6efeb;border-style:dashed}
+.reach-picker .reach-delete{flex:0 0 auto;padding:6px 8px;font-size:11px}
+.today-reach-panel{padding:7px 9px;margin-bottom:7px}
+.cumulative-heading{font-size:13px;font-weight:800;margin:7px 0 5px;color:var(--green);text-align:left}
+#todayHeading{font-size:14px;font-weight:800;color:var(--green);line-height:1.35}
+.today-reach-panel .cards{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 7px;gap:5px}
+.today-reach-panel .today-card{min-height:53px;padding:5px 6px}
+.today-reach-panel .today-card strong{font-size:16px;margin-top:2px}
+.today-reach-panel .today-card .cardtop label{font-size:9px}
+.today-reach-panel .today-card .expandmark{font-size:10px;padding:1px 5px}
+.today-reach-panel .today-card .note{font-size:9px;line-height:1.15}
+.today-reach-panel .reach-breakdown{font-size:10px}
+.today-reach-panel .reach-breakdown .trip-row{font-size:9px}
+#reach{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.reachwork{grid-template-columns:1fr}
+.reachwork>.field:first-child label{display:none}
+.reachwork .reach-select-row{display:none}
+@media(max-height:780px) and (max-width:600px){header{padding:10px 14px 9px}main{padding:7px}.today-reach-panel{padding:5px 7px}.today-reach-panel .today-card{min-height:47px}section{padding:9px;margin-bottom:7px}h2{margin-bottom:7px}form{gap:6px}.mic{padding:6px 8px}.note#voiceStatus{font-size:10px;line-height:1.25}}
+
+
+/* Final layout refinements: compact totals, static cumulative cards, and first-screen form */
+.today-reach-panel .card{min-width:0;overflow:hidden}
+.today-reach-panel .today-card strong,.today-reach-panel .cumulative-card strong{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-align:center;font-variant-numeric:tabular-nums}
+.cumulative-card{min-width:0;overflow:hidden;padding:6px 5px;text-align:center}
+.cumulative-card .cardtop label{font-size:9px;line-height:1.15;min-height:21px}
+.cumulative-card .note{display:block;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+.today-card .cardtop label{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){#todayHeading{font-size:14px;margin:5px 0 4px}main{padding:6px}.today-reach-panel{padding:5px 6px;margin-bottom:5px}.reach-picker{padding:1px 0 3px;margin-bottom:2px}.reach-chip{padding:5px 9px;font-size:12px}.cumulative-heading{font-size:12px;margin:3px 0 2px}.today-reach-panel .cards{margin:3px 0 4px;gap:4px}.today-reach-panel .today-card{min-height:45px;padding:4px 5px}.today-reach-panel .today-card strong,.today-reach-panel .cumulative-card strong{font-size:15px;line-height:1.05}.today-reach-panel .today-card .note{font-size:9px;line-height:1.1}section{padding:7px;margin-bottom:5px}#formTitle{margin:0 0 4px;font-size:16px}form{gap:4px}.field{gap:3px}label{font-size:12px}input{padding:7px 9px}.reachwork select,.filters3 select{padding:7px 8px}.mic{padding:5px 7px}.voiceStatus,.note#voiceStatus{font-size:10px;line-height:1.15;margin:0}.info{padding:5px 7px;font-size:11px}.save-field .primary{min-height:40px;padding:7px 10px}}
+
+
+/* Keep party names and per-party totals inside the expanded Today card. */
+.today-reach-panel .reach-breakdown .party-head{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;min-width:0;max-width:100%;}
+.today-reach-panel .reach-breakdown .party-head span,.today-reach-panel .reach-breakdown .party-head b{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
+
+
+/* User-requested compact accordions and first-screen entry form */
+.today-reach-panel .today-card{min-height:40px;padding:4px 5px;align-self:start;height:auto} .today-reach-panel .cards{align-items:start} .today-reach-panel .today-card .reach-breakdown[hidden]{display:none}
+.today-reach-panel .today-card .reach-breakdown{margin-top:4px;padding-top:4px}
+.dayhead{width:100%;border:0;border-radius:0;cursor:pointer;text-align:left;font:700 14px system-ui;padding:9px 11px}
+.dayhead span:last-child{white-space:nowrap}
+.day-content[hidden],.boats[hidden]{display:none}
+.day-content{background:#fff}
+.day-content .boats{font-size:11px;line-height:1.45;padding:7px 10px}
+.day-content .entry{padding:7px 10px}
+.day-content .entrytop{font-size:13px}
+.day-content .meta{font-size:11px;line-height:1.35}
+.sum{padding:6px 9px;margin-bottom:7px;font-size:11px;line-height:1.45}
+.sum b{font-size:13px}
+@media(max-width:600px){
+ header{padding:8px 12px 7px}
+ h1{font-size:17px}
+ header small{font-size:11px}
+ main{padding:5px}
+ .today-reach-panel{padding:4px 5px;margin-bottom:4px}
+ .reach-picker{padding:0 0 2px;margin-bottom:1px}
+ .cumulative-heading{font-size:11px;margin:2px 0}
+ .today-reach-panel .cards{margin:2px 0 3px;gap:3px}
+ .today-reach-panel .today-card{min-height:34px;padding:3px 4px;align-self:start;height:auto}
+ .today-reach-panel .today-card .cardtop label{font-size:8px}
+ .today-reach-panel .today-card strong{font-size:13px;margin-top:1px}
+ .today-reach-panel .today-card .note{font-size:8px}
+ .today-reach-panel .cumulative-card{padding:3px}
+ .today-reach-panel .cumulative-card .cardtop label{font-size:8px;min-height:16px}
+ .today-reach-panel .cumulative-card strong{font-size:13px}
+ .today-reach-panel .cumulative-card .note{font-size:8px}
+ section{padding:6px;margin-bottom:4px}
+ #formTitle{font-size:15px;margin-bottom:3px}
+ form{gap:3px}
+ .field{gap:2px}
+ label{font-size:11px}
+ input{padding:5px 8px}
+ .mic{padding:4px 6px;font-size:13px}
+ .note#voiceStatus{font-size:9px;line-height:1.1}
+ .info{padding:4px 6px;font-size:10px}
+ .save-field .primary{min-height:36px;padding:5px 8px}
+ .actions{margin-top:5px;gap:5px}
+ .actions button{padding:6px 8px;font-size:11px}
+}
+
+.reach-breakdown{max-height:52vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.party-head span{color:#168044;font-weight:800}.party-row .party-head span{color:#168044;font-weight:800}.party-row .party-head span{color:#168044;font-weight:800}.party-row .party-head span{color:#168044;font-weight:800}.issue-section{padding:5px 7px;margin:5px 0}
+.issue-toggle{border:1px dashed #9aafa5;background:#eef5f1;color:var(--green);border-radius:8px;padding:6px 9px;font-size:11px;font-weight:700}
+#issuePanel{position:fixed;z-index:1800;left:0;top:7dvh;width:min(92vw,420px);height:auto;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;padding:12px 12px 14px;box-shadow:5px 0 24px #0003;border-right:1px solid var(--line);border-radius:0 14px 14px 0;transform:translateX(-105%);visibility:hidden;pointer-events:none;touch-action:pan-y;transition:transform .32s cubic-bezier(.22,.75,.25,1),visibility .32s}
+#issuePanel[hidden]{display:block!important}
+#issuePanel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+.issue-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.issue-panel-head strong{font-size:16px;color:var(--green)}
+.issue-panel-close{border:0;border-radius:7px;background:#b83232;color:#fff;padding:6px 10px;font-weight:800}
+.issue-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.issue-form .wide{grid-column:1/-1}
+.issue-form input,.issue-form select{width:100%;min-width:0}
+.issue-balance{border:1px solid #d6e0da;border-radius:8px;padding:8px 9px;margin:6px 0;font-size:12px;line-height:1.5;color:#111;background:#fff}.issue-balance.mismatch{border:1px solid #d6e0da;background:#fff}.issue-balance.match{border:1px solid #b9ddc5;background:#fff}.issue-party-name{display:inline-block;color:#168044;font-size:14px;font-weight:800}.issue-count{color:#111;font-size:13px;font-weight:800}.issue-status{font-weight:800;margin:6px 0 3px;font-size:12px}.issue-status.mismatch-line{color:#c62828}.issue-status.match-line{color:#168044}.issue-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.issue-actions button{border-radius:6px;padding:5px 8px;font-size:10px}.party-history{margin-top:8px;padding:8px;border:1px solid #cbd8d2;border-radius:8px;background:#f7faf8}.party-history-row{padding:8px 2px;border-top:1px solid #dce6e1}.party-history-row:first-of-type{margin-top:5px}.party-history-row.history-issue{border-left:3px solid #1d6654;padding-left:7px}.party-history-row.history-transfer{border-left:3px solid #2b6cb0;padding-left:7px}.shift-in-btn{background:#e8f2ff;color:#17558b;border:1px solid #b6d2ef}.shift-out-btn{background:#e5f7e9;color:#176b35;border:1px solid #b8e2c3}.return-btn{background:#fff2d9;color:#9b5500;border:1px solid #f1d19a}
+.issue-balance b{color:#111}.issue-balance .issue-party-name{color:#168044}
+#issuePartyList .ddi{font-size:11px;padding:6px 8px}#issuePartyList .ddi small{font-size:9px}
+.issue-balance .issue-del{float:right;border:0;background:#fff0f0;color:#9d2929;border-radius:6px;padding:3px 7px;font-size:10px}
+.issue-empty{font-size:11px;color:#687a72;padding:7px 2px}
+@keyframes issueBackdropIn{from{opacity:0}to{opacity:1}}@keyframes issueCardIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.issue-section{padding:4px 6px;margin:4px 0}.issue-toggle{padding:5px 8px;font-size:10px}.issue-form{gap:4px}.issue-form label{font-size:11px}.issue-form input,.issue-form select{padding:6px 8px}.issue-balance{font-size:11px;padding:7px 8px}.issue-party-name{font-size:13px}.issue-count{font-size:12px}}
+.issue-subhead{font-size:11px;font-weight:800;color:var(--green);margin:8px 0 4px;padding-top:5px;border-top:1px solid #d8e2dc}
+
+.calc-launch-wrap{position:fixed;right:8px;bottom:12px;z-index:2100;touch-action:none}.calc-launch{border-radius:50%;width:38px;height:38px;padding:0;touch-action:none;cursor:move;background:#eaf2ed;color:#174b39;border:1px solid #9ab6a7;font-size:18px;box-shadow:0 2px 8px #0002}
+.calc-float{position:fixed;z-index:2000;right:12px;left:auto;top:32%;width:224px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #91a99c;border-radius:11px;box-shadow:0 6px 24px #0004;padding:8px;touch-action:pan-y;transform:translateX(115%);visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.22,.75,.25,1),visibility .32s}
+.calc-float[hidden]{display:block!important}.calc-float.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}.calc-head{display:flex;align-items:center;justify-content:space-between;background:#e8f1ec;border-radius:7px;padding:6px 8px;font-size:13px;cursor:move;touch-action:none}.calc-head button{border:0;border-radius:5px;background:#b83232;color:white;padding:4px 8px;font-weight:bold}
+.calc-display{display:block;width:100%;box-sizing:border-box;margin:7px 0;padding:8px;text-align:right;font-family:inherit;font-size:21px;line-height:1.3;font-weight:700;border:1px solid #d2ddd6;border-radius:6px;background:#f7faf8;color:#193b2e;white-space:pre;overflow-wrap:normal;word-break:normal;min-height:62px;max-height:112px;overflow:auto;resize:none;max-width:100%;-webkit-overflow-scrolling:touch}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.calc-grid button{padding:14px 2px;min-height:48px;min-width:0;border:1px solid #d6e0da;border-radius:8px;background:#f2f6f3;color:#193b2e;font-size:18px;font-weight:700;touch-action:manipulation}.calc-grid button[data-calc="="]{background:#dcece2}.calc-grid button[data-calc="C"],.calc-grid button[data-calc="⌫"]{font-size:13px}
+@media(max-width:380px){.calc-float{width:224px}.calc-grid{gap:6px}.calc-grid button{padding:12px 1px;min-height:46px}}
+ .daily-party-name{color:#168044;font-weight:800}
+
+.issue-action-modal{position:fixed;inset:0;z-index:3000;background:transparent;display:block;padding:0;overflow:visible;pointer-events:none}.issue-action-modal[hidden]{display:none!important}.issue-action-card{position:fixed;left:8px;top:8px;width:min(320px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #9eb5a8;border-radius:12px;padding:10px;box-shadow:0 8px 24px #0005;display:grid;gap:8px;pointer-events:auto;animation:issueCardIn .18s ease-out;-webkit-overflow-scrolling:touch;contain:layout paint}.issue-action-card .issue-action-buttons{position:sticky;bottom:-10px;background:#fff;padding:6px 0 0;z-index:2}.issue-action-card .issue-action-buttons button{min-height:42px}.issue-action-card .issue-action-head{position:sticky;top:-10px;background:#fff;padding:2px 0 6px;z-index:2}.issue-action-head{display:flex;align-items:center;justify-content:space-between;color:var(--green);font-size:15px}.issue-action-head button{border:0;background:#f3e8e8;color:#8c2525;border-radius:7px;padding:5px 9px;font-weight:800}.issue-action-card .field{min-width:0}.issue-action-card #issueActionPartyWrap[hidden]{display:none!important}.issue-action-card input:disabled{background:#f0f3f1;color:#52645b;opacity:1;border-style:dashed}.issue-action-card .field label{font-weight:800;color:#274b3b;font-size:12px}.issue-action-card input{width:100%;box-sizing:border-box;min-height:40px;font-size:15px;padding:7px 10px;border:1px solid #a9bdb1;border-radius:8px}.issue-action-card input#issueActionParty{color:#16813d;font-weight:700}.issue-action-card input#issueActionQty{color:#111;font-weight:700}.issue-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.issue-edit-grid[hidden]{display:none!important}.issue-edit-grid label{display:block;font-size:11px;font-weight:800;color:#274b3b}.issue-edit-grid input,.issue-edit-grid select{width:100%;min-width:0;box-sizing:border-box;min-height:38px;border:1px solid #a9bdb1;border-radius:7px;padding:6px;font-size:13px}.party-history{margin-top:7px;padding:8px;border:1px solid #d8e2dc;border-radius:8px;background:#f8fbf9}.party-history-row{padding:6px 0;border-bottom:1px solid #e1e9e4;font-size:11px}.party-history-row:last-child{border-bottom:0}.party-view-btn{background:#edf5ef;color:#185d39;border:1px solid #bdd5c5;border-radius:6px;padding:5px 9px;font-size:10px;font-weight:800}.issue-action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;min-width:0}.issue-action-buttons button{box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;padding:8px 5px;min-height:40px;font-size:13px;white-space:normal}.issue-action-card button,.issue-action-card input,.issue-action-card select{max-width:100%;box-sizing:border-box}.issue-action-card .issue-edit-grid>*{min-width:0}.issue-action-card .issue-edit-grid input,.issue-action-card .issue-edit-grid select{width:100%}.issue-action-card .ddlist{z-index:3002;max-height:130px;overflow:auto}.issue-action-card .ddi{font-size:12px;padding:7px 9px;color:#16813d;font-weight:700}.issue-action-card .combo .dd{min-width:34px;padding:4px 7px}
+.issue-balance.all-party-total{border:2px solid #8ca99a;background:#f4faf6}.issue-balance.all-party-total b{color:#155c3d}
+/* Issue popup and party suggestion layout fixes */
+.issue-action-card{grid-template-columns:minmax(0,1fr)!important;width:min(360px,calc(100% - 16px));max-width:calc(100% - 16px);min-width:0;}
+.issue-action-card>*{min-width:0;max-width:100%;}
+.issue-action-card .issue-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;}
+.issue-action-card .issue-edit-grid>div{min-width:0;}
+.issue-action-card .edit-party-combo{width:100%;min-width:0;}
+.issue-action-card .edit-party-combo input{width:100%;min-width:0;padding-right:42px;}
+.issue-action-card .edit-party-combo .ddlist{left:0;right:0;width:100%;max-height:150px;}
+.issue-action-card .issue-action-buttons{grid-template-columns:repeat(2,minmax(0,1fr));}
+.issue-direction{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin:0 3px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.3px;vertical-align:middle;}
+.issue-direction.in{background:#d9f4e2;color:#126b38;border:1px solid #9bd4ae;}
+.issue-direction.out{background:#e1efff;color:#155c9a;border:1px solid #a9c9ef;}
+.issue-direction.return{background:#fff0d2;color:#925300;border:1px solid #edce8c;}
+.issue-history-party-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px;}
+
+.party-frozen{background:#eef2f1!important;color:#334b45!important;opacity:1!important;cursor:not-allowed!important;}
+
+/* Compact All Entries: same party/trip hierarchy as Today's Work. */
+.all-party-list{padding:2px 7px 5px}
+.all-party-card{border-top:1px solid #b8d8c6;padding:5px 2px 3px;margin:0}
+.all-party-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 4px;color:#176b36;font-size:12px;line-height:1.2}
+.all-party-head .daily-party-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.all-party-head>b{color:#14532d;white-space:nowrap;font-size:14px;font-weight:900}
+.all-trip-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px;border-top:1px dashed #d5e5dc}
+.all-trip-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;font-size:11px;line-height:1.25}
+.all-trip-info>b{font-size:11px;color:#14532d;font-weight:800}
+.all-trip-info>span{overflow-wrap:anywhere}
+.all-trip-actions{display:flex;flex:0 0 auto;gap:4px}
+.all-trip-actions button{padding:4px 7px;min-height:27px;font-size:10px;line-height:1.1}
+@media(max-width:600px){.all-party-list{padding:1px 5px 4px}.all-party-card{padding:4px 1px 2px}.all-party-head{font-size:11px;padding:2px 1px 3px}.all-party-head>b{font-size:13px}.all-trip-row{gap:4px;padding:3px 1px}.all-trip-info,.all-trip-info>b{font-size:10px;line-height:1.2}.all-party-head>b{font-size:13px}.all-trip-actions{gap:3px}.all-trip-actions button{padding:3px 5px;min-height:24px;font-size:9px}}
+
 </style></head>
 <body>
-<header><h1>Geo Bag Register(WRD,Jorhat)</h1><small>Offline launching record</small></header>
+<header><h1>Geo Bag Register(WRD,Jorhat)</h1><small>Offline geo-bag work register</small></header>
 <main>
-<datalist id="boatDL"></datalist>
+<datalist id="boatDL"></datalist><datalist id="chDL"></datalist>
 <div class="warn" id="warn" hidden></div>
 <div class="warn" id="bk" hidden></div>
-<div class="cards">
- <div class="card"><label>Today's Total Launching</label><strong id="todayTotal">0</strong></div>
- <div class="card"><label>Overall Total Launching</label><strong id="allTotal">0</strong><small class="note" id="allNote"></small></div>
- <div class="card" id="fCard" style="grid-column:1/-1" hidden><label>Filtered Total (your current filter)</label><strong id="fTotal">0</strong><small class="note" id="fNote"></small></div>
-</div>
+<section class="today-reach-panel">
+ <div class="reach-picker" id="reachPicker" aria-label="Select reach"></div>
+ <h2 class="cumulative-heading" id="todayHeading">Today's Work — Reach A</h2>
+ <div class="cards">
+  <div class="card c-launch today-card" id="todayLaunchCard" role="button" tabindex="0" aria-expanded="false"><div class="cardtop"><label>Today's Launching</label><span class="expandmark">＋</span></div><strong id="todayTotal">0</strong><small class="note" id="todayNote"></small><div class="reach-breakdown" id="todayLaunchReach" hidden></div></div>
+  <div class="card c-toe today-card" id="todayToeCard" role="button" tabindex="0" aria-expanded="false"><div class="cardtop"><label>Today's Toe Key</label><span class="expandmark">＋</span></div><strong id="todayToe">0</strong><small class="note" id="todayToeNote"></small><div class="reach-breakdown" id="todayToeReach" hidden></div></div>
+  <div class="card c-slope today-card" id="todaySlopeCard" role="button" tabindex="0" aria-expanded="false"><div class="cardtop"><label>Today's Slope Pitching</label><span class="expandmark">＋</span></div><strong id="todaySlope">0</strong><small class="note" id="todaySlopeNote"></small><div class="reach-breakdown" id="todaySlopeReach" hidden></div></div>
+ </div>
+ <h2 class="cumulative-heading">All-Time Cumulative — <span id="cumulativeReach">Reach A</span></h2>
+ <div class="cards">
+  <div class="card c-launch cumulative-card" id="cumLaunchCard"><div class="cardtop"><label>Cumulative Launching</label></div><strong id="cumLaunch">0</strong><small class="note" id="cumLaunchNote"></small></div>
+  <div class="card c-toe cumulative-card" id="cumToeCard"><div class="cardtop"><label>Cumulative Toe Key</label></div><strong id="cumToe">0</strong><small class="note" id="cumToeNote"></small></div>
+  <div class="card c-slope cumulative-card" id="cumSlopeCard"><div class="cardtop"><label>Cumulative Slope Pitching</label></div><strong id="cumSlope">0</strong><small class="note" id="cumSlopeNote"></small></div>
+ </div>
+</section>
 <section>
-<h2 id="formTitle">Add Launching Entry</h2>
+<h2 id="formTitle">Add Entry</h2>
 <form id="entryForm" novalidate>
-<div class="field wide"><button type="button" class="mic" id="micBtn">🎤 Speak Entry (or type below)</button><div class="note" id="voiceStatus">Say: "Boat zero one Bindaban, launching 45, chainage 30 plus 60". Then check the boxes and tap Save Entry.</div></div>
+ <div class="field wide reachwork"><div class="field"><label for="reach">Reach *</label><div class="reach-select-row"><select id="reach" required></select></div></div><div class="field"><label for="work">Work *</label><select id="work" required><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div></div>
+ <div class="field wide"><button type="button" class="mic" id="micBtn">🎤 Speak Entry (or type below)</button><div class="note" id="voiceStatus">Say: "Party name Bindaban, launching 45, chainage 30 plus 60". Then check the boxes and tap Save Entry.</div></div>
 <div class="field"><label for="date">Date *</label><input id="date" type="date" required></div>
-<div class="field" id="boatField"><label for="boat">Boat No *</label><div class="combo"><input id="boat" required placeholder="e.g. Boat 01" autocomplete="off"><button type="button" class="dd" id="boatDD" aria-label="Previous boats">▼</button><div class="ddlist" id="boatList" hidden></div></div></div>
-<div class="field"><label for="launch">Launching (Nos) *</label><input id="launch" type="number" inputmode="numeric" min="0" step="1" required placeholder="0"></div>
+<div class="field" id="boatField"><label for="boat">Party Name *</label><div class="combo"><input id="boat" required placeholder="e.g. Bindaban" autocomplete="off"><button type="button" class="dd" id="boatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="boatList" hidden></div></div></div>
+<div class="field"><label for="launch">Quantity (Nos) *</label><input id="launch" type="number" inputmode="numeric" min="0" step="1" required placeholder="0"></div>
 <div class="field" id="chainageField"><label for="chainage">Chainage *</label><div class="combo"><input id="chainage" required placeholder="e.g. 30+60" autocomplete="off"><button type="button" class="dd" id="chainDD" aria-label="Previous chainage">▼</button><div class="ddlist" id="chainList" hidden></div></div></div>
 <div class="field wide"><div class="info" id="info"></div></div>
-<div class="field wide"><button class="primary" type="submit" id="saveBtn">Save Entry</button></div>
+<div class="field wide save-field"><button class="primary" type="submit" id="saveBtn">Save Entry</button></div>
 </form>
 <div class="actions"><button class="secondary" id="cancelEdit" hidden>Cancel Edit</button><button class="secondary" id="exportBtn">Export / Backup (Excel)</button><button class="secondary" id="importBtn">Import (Excel / CSV)</button><input type="file" id="importFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
-<p class="note">You can add launching entries any time during the day. All four boxes must be filled. Each day's total is added up automatically; tap Daily Totals or All Entries below to open them. Entries are stored on this phone, so export a CSV backup regularly.</p>
+<p class="note">You can add work entries any time during the day. Fill Reach, Work, Date, Party Name, Quantity and Chainage. Daily totals are added automatically; tap Daily Totals or All Entries below to open them. Entries are stored on this phone, so export an Excel backup regularly.</p>
+</section>
+
+
+<section class="issue-section">
+ <button type="button" class="issue-toggle" id="issueToggle" aria-expanded="false">＋ Geo Bag Issue (Optional)</button>
+ <div id="issuePanel" hidden>
+  <div class="issue-panel-head"><strong>Geo Bag Issue</strong><button type="button" class="issue-panel-close" id="issueClose" aria-label="Close Geo Bag Issue">✕ Close</button></div>
+  <p class="note">Record bags issued to a party. Shift In and Shift Out are linked automatically; Return sends bags back to Godown. <b>Daily-only balance:</b> Issue, Shift In, Shift Out, Return and actual work are matched only for the same date. Nothing carries forward to another day.</p>
+  <form id="issueForm" class="issue-form" novalidate>
+   <div class="field"><label for="issueDate">Issue Date *</label><input id="issueDate" type="date" required></div>
+   <div class="field"><label for="issueReach">Reach *</label><select id="issueReach" required></select></div>
+   <div class="field"><label for="issueWork">Work Type *</label><select id="issueWork" required><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div>
+   <div class="field"><label for="issueParty">Party Name *</label><div class="combo"><input id="issueParty" required placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="issuePartyDD" aria-label="Previous party names">▼</button><div class="ddlist" id="issuePartyList" hidden></div></div></div>
+   <div class="field wide"><label for="issueQty">Bags Issued (Nos) *</label><input id="issueQty" type="number" min="1" step="1" inputmode="numeric" required placeholder="Enter quantity"></div>
+   <div class="field wide"><button class="primary" type="submit">Save Bag Issue</button></div>
+  </form>
+  <div id="issueBalances"></div>
+  <div id="issueActionModal" class="issue-action-modal" hidden>
+   <form id="issueActionForm" class="issue-action-card" novalidate>
+    <div class="issue-action-head"><strong id="issueActionTitle">Shift</strong><button type="button" id="issueActionClose" aria-label="Close">✕</button></div>
+    <div class="field" id="issueActionPartyWrap"><label for="issueActionParty" id="issueActionPartyLabel">Party Name *</label><div class="combo"><input id="issueActionParty" autocomplete="off" placeholder="Type or select party name" required><button type="button" class="dd" id="issueActionPartyDD" aria-label="Show party suggestions">▼</button><div class="ddlist" id="issueActionPartyList" hidden></div></div></div>
+    <div class="issue-edit-grid" id="issueShiftEditFields" hidden>
+     <div><label for="shiftEditDate">Date</label><input id="shiftEditDate" type="date"></div>
+     <div><label for="shiftEditReach">Reach</label><select id="shiftEditReach"></select></div>
+     <div><label for="shiftEditWork">Work</label><select id="shiftEditWork"><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div>
+     <div><label for="shiftEditFrom">Shift Out Party</label><div class="combo edit-party-combo"><input id="shiftEditFrom" autocomplete="off" placeholder="Type or select party"><button type="button" class="dd" id="shiftEditFromDD" aria-label="Show sending party suggestions">▼</button><div class="ddlist" id="shiftEditFromList" hidden></div></div></div>
+     <div><label for="shiftEditTo">Shift In Party</label><div class="combo edit-party-combo"><input id="shiftEditTo" autocomplete="off" placeholder="Type or select party"><button type="button" class="dd" id="shiftEditToDD" aria-label="Show receiving party suggestions">▼</button><div class="ddlist" id="shiftEditToList" hidden></div></div></div>
+    </div>
+    <div class="field"><label for="issueActionQty" id="issueActionQtyLabel">Bag Count *</label><input id="issueActionQty" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="Enter bag count"></div>
+    <div class="issue-action-buttons"><button type="submit" class="primary" id="issueActionSave">Save</button><button type="button" class="secondary" id="issueActionCancel">Cancel</button></div>
+   </form>
+  </div>
+  <div class="actions"><button type="button" class="secondary" id="importIssues">Import Issue Excel (.xlsx)</button><input type="file" id="importIssueFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button type="button" class="secondary" id="exportIssues">Export Geo Bag Issue (Excel)</button></div>
+ </div>
 </section>
 <div class="acc"><button class="acchead" id="hdDaily" type="button"><span>Daily Totals</span><span id="arrowDaily">▶</span></button>
 <div class="accbody" id="bodyDaily" hidden>
-<div class="filters3"><div class="field"><label for="dDate">Filter date</label><input id="dDate" type="date"></div><div class="field"><label for="dDateTo">Up to date (for a range)</label><input id="dDateTo" type="date"></div><div class="field wide"><label for="dBoat">Filter boat</label><input id="dBoat" placeholder="Boat number" list="boatDL"></div><div class="field wide"><label>Filter chainage (30 m segments)</label><div class="chrow"><select id="dChF"></select><span>to</span><select id="dChT"></select></div></div></div>
+<div class="filters3"><div class="field"><label for="dDate">Filter date</label><input id="dDate" type="date"></div><div class="field"><label for="dDateTo">Up to date (for a range)</label><input id="dDateTo" type="date"></div><div class="field"><label for="dBoat">Filter party name</label><div class="combo filter-combo"><input id="dBoat" placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="dBoatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="dBoatList" hidden></div></div></div><div class="field"><label for="dReach">Filter reach</label><select id="dReach"><option value="">All reaches</option></select></div><div class="field"><label for="dWork">Filter work</label><select id="dWork"><option value="">All works</option><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div><div class="field wide"><label>Filter chainage in metres (any value, no limit)</label><div class="chrow filter-chain-row"><div class="combo filter-combo"><input id="dChF" type="number" inputmode="decimal" min="0" step="any" placeholder="From (m)"><button type="button" class="dd" id="dChFDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="dChFList" hidden></div></div><span>to</span><div class="combo filter-combo"><input id="dChT" type="number" inputmode="decimal" min="0" step="any" placeholder="To (m)"><button type="button" class="dd" id="dChTDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="dChTList" hidden></div></div></div></div></div>
 <div class="fbtns"><button class="secondary" type="button" id="dClear">Clear filters</button></div>
 <div id="listDaily"></div>
 <div class="actions"><button class="secondary" id="exportDaily" type="button">Export Day-wise Totals (Excel)</button></div>
 </div></div>
 <div class="acc"><button class="acchead" id="hdAll" type="button"><span>All Entries</span><span id="arrowAll">▶</span></button>
 <div class="accbody" id="bodyAll" hidden>
-<div class="filters3"><div class="field"><label for="aDate">Filter date</label><input id="aDate" type="date"></div><div class="field"><label for="aDateTo">Up to date (for a range)</label><input id="aDateTo" type="date"></div><div class="field wide"><label for="aBoat">Filter boat</label><input id="aBoat" placeholder="Boat number" list="boatDL"></div><div class="field wide"><label>Filter chainage (30 m segments)</label><div class="chrow"><select id="aChF"></select><span>to</span><select id="aChT"></select></div></div></div>
+<div class="filters3"><div class="field"><label for="aDate">Filter date</label><input id="aDate" type="date"></div><div class="field"><label for="aDateTo">Up to date (for a range)</label><input id="aDateTo" type="date"></div><div class="field"><label for="aBoat">Filter party name</label><div class="combo filter-combo"><input id="aBoat" placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="aBoatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="aBoatList" hidden></div></div></div><div class="field"><label for="aReach">Filter reach</label><select id="aReach"><option value="">All reaches</option></select></div><div class="field"><label for="aWork">Filter work</label><select id="aWork"><option value="">All works</option><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div><div class="field wide"><label>Filter chainage in metres (any value, no limit)</label><div class="chrow filter-chain-row"><div class="combo filter-combo"><input id="aChF" type="number" inputmode="decimal" min="0" step="any" placeholder="From (m)"><button type="button" class="dd" id="aChFDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="aChFList" hidden></div></div><span>to</span><div class="combo filter-combo"><input id="aChT" type="number" inputmode="decimal" min="0" step="any" placeholder="To (m)"><button type="button" class="dd" id="aChTDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="aChTList" hidden></div></div></div></div></div>
 <div class="fbtns"><button class="secondary" type="button" id="aClear">Clear filters</button></div>
 <div id="listAll"></div>
 <div class="actions"><button class="secondary" id="exportAll" type="button">Export Entries (Excel)</button></div>
 </div></div>
 </main>
+<div id="calcFloat" class="calc-float" hidden aria-label="Calculator">
+ <div id="calcDrag" class="calc-head"><b>Calculator</b><button type="button" id="calcClose" aria-label="Close calculator">✕</button></div>
+ <textarea id="calcDisplay" class="calc-display" rows="2" readonly wrap="off" aria-label="Calculator display">0</textarea>
+ <div class="calc-grid"><button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="÷">÷</button><button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="×">×</button><button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button><button type="button" data-calc="−">−</button><button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button><button type="button" data-calc="=">=</button><button type="button" data-calc="+">+</button><button type="button" data-calc="C">C</button><button type="button" data-calc="⌫">⌫</button></div></div>
+<div class="calc-launch-wrap"><button type="button" id="calcOpen" class="calc-launch">▦</button></div>
 <div class="busy" id="busy" hidden>Please wait…</div>
 <script>
+const $=id=>document.getElementById(id);
 const KEY="geoBagLaunchingRegister_v1",KEY2="geoBagCompact_v2",BK="geoBagLastBackup",AUTH="geoBagLSAuth";
 let records=[],editing=null,ready=false,useIDB=false,idbFailed=false,idCtr=0,idx=null;
-const $=id=>document.getElementById(id);
+
+const ISSUE_KEY="geoBagIssueRegister_v1",SHIFT_KEY="geoBagShiftRegister_v1";let issueRecords=[],shiftRecords=[],issueEditingId=null;
+function loadIssues(){try{const a=JSON.parse(localStorage.getItem(ISSUE_KEY)||"[]");issueRecords=Array.isArray(a)?a.filter(x=>x&&x.id&&x.reach&&x.work&&x.party&&Number(x.qty)>0):[]}catch(e){issueRecords=[]}try{const b=JSON.parse(localStorage.getItem(SHIFT_KEY)||"[]");shiftRecords=Array.isArray(b)?b.filter(x=>x&&x.id&&x.from&&x.to&&Number(x.qty)>0):[]}catch(e){shiftRecords=[]}}
+let issueSaveQueue=Promise.resolve();
+function saveIssues(){let ticket=String(Date.now());try{localStorage.setItem(ISSUE_KEY,JSON.stringify(issueRecords));localStorage.setItem(SHIFT_KEY,JSON.stringify(shiftRecords));localStorage.setItem("geoBagIssuePending",ticket)}catch(e){showWarn(WARN_IDB)}if(useIDB){const issues=issueRecords.slice(),shifts=shiftRecords.slice();issueSaveQueue=issueSaveQueue.then(()=>writeStores([["issues",issues],["shifts",shifts]])).then(()=>{try{if(localStorage.getItem("geoBagIssuePending")===ticket)localStorage.removeItem("geoBagIssuePending")}catch(e){}}).catch(e=>{showWarn(WARN_IDB);console.error("Issue database save failed",e)})}}
+function issueKey(x){return [x.date,normReach(x.reach),normWork(x.work),String(x.party||"").trim().toLowerCase()].join("||")}
+function partyBalance(date,reach,work,party){const key=[date,normReach(reach),normWork(work)].join("||"),n=String(party||"").trim().toLowerCase();let v=issueRecords.filter(x=>issueKey(x)===[date,normReach(reach),normWork(work),n].join("||")).reduce((a,x)=>a+(Number(x.qty)||0),0);for(const t of shiftRecords){if([t.date,normReach(t.reach),normWork(t.work)].join("||")!==key)continue;if(String(t.from).trim().toLowerCase()===n)v-=Number(t.qty)||0;if(t.kind!=="return"&&String(t.to).trim().toLowerCase()===n)v+=Number(t.qty)||0;}return v}
+function issuePartyMarkup(name){return `<span class="issue-party-name">${escape(name||"")}</span>`;}
+function partyHistoryMarkup(reach,work,party,date){
+ const key=String(party||"").trim().toLowerCase(),selectedDate=date||$("issueDate")?.value||today(),items=[];
+ issueRecords.filter(x=>x.date===selectedDate&&String(x.party||"").trim().toLowerCase()===key).forEach(x=>items.push({id:x.id,date:x.date,kind:"Issue added",party:x.party,reach:x.reach,work:x.work,qty:x.qty,type:"issue"}));
+ shiftRecords.filter(x=>x.date===selectedDate).forEach(x=>{
+  if(String(x.from||"").trim().toLowerCase()===key)items.push({id:x.id,date:x.date,kind:x.kind==="return"?"Return to Godown":"Shift Out",party:x.from,reach:x.reach,work:x.work,qty:x.qty,other:x.to,type:"shift"});
+  if(x.kind!=="return"&&String(x.to||"").trim().toLowerCase()===key)items.push({id:x.id,date:x.date,kind:"Shift In",party:x.to,reach:x.reach,work:x.work,qty:x.qty,other:x.from,type:"shift"});
+ });
+ items.sort((a,b)=>b.date.localeCompare(a.date));
+ return items.length?items.map(x=>{const dir=x.kind==="Shift In"?'<span class="issue-direction in">IN</span>':x.kind==="Shift Out"?'<span class="issue-direction out">OUT</span>':x.kind==="Return to Godown"?'<span class="issue-direction return">RETURN</span>':"",id=String(x.id).replace(/[^a-zA-Z0-9_-]/g,"");const edit=x.type==="issue"?`openEditIssue('${id}',this)`:`openEditShift('${id}',this,'${x.kind}')`,del=x.type==="issue"?`deleteIssue('${id}')`:`deleteShift('${id}')`;return `<div class="party-history-row ${x.type==="issue"?"history-issue":"history-transfer"}"><b>${escape(fmtDate(x.date))}</b> · ${escape(x.kind)} ${dir} · <b>${escape(x.qty)} bags</b><div class="issue-history-party-line">Party: ${issuePartyMarkup(x.party)}${x.other?(x.kind==="Shift In"?' · from ':x.kind==="Shift Out"?' · to ':' · ')+issuePartyMarkup(x.other):""}</div><div>${escape(x.reach)} · ${escape(x.work)}</div><div class="issue-actions"><button class="secondary" type="button" onclick="${edit}">Edit</button><button class="danger" type="button" onclick="${del}">Delete</button></div></div>`}).join(""):'<div class="issue-empty">No Issue, Shift In, Shift Out or Return history for this party.</div>';
+}
+window.viewPartyHistory=(reach,work,party,source)=>{
+ const key=String(party||"").trim().toLowerCase();
+ const card=source?.closest(".issue-balance")||[...document.querySelectorAll(".issue-balance[data-party-key]")].find(el=>el.dataset.partyKey===key&&normReach(el.dataset.reach)===normReach(reach)&&normWork(el.dataset.work)===normWork(work));
+ if(!card){console.warn("Party history panel not found",{reach,work,party});return;}
+ const old=card.querySelector(":scope > .party-history");if(old){old.remove();return;}
+ const box=document.createElement("div");box.className="party-history";box.innerHTML='<b>History for '+escape(fmtDate($("issueDate")?.value||today()))+'</b>'+partyHistoryMarkup(reach,work,party,$("issueDate")?.value||today());card.appendChild(box);
+ requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"nearest"}));
+};
+window.openPartyIssueHistory=(reach,work,party,source)=>{
+ const key=String(party||"").trim().toLowerCase();
+ const card=source?.closest(".issue-balance")||[...document.querySelectorAll(".issue-balance[data-party-key]")].find(el=>el.dataset.partyKey===key&&normReach(el.dataset.reach)===normReach(reach)&&normWork(el.dataset.work)===normWork(work));
+ if(!card)return;
+ let box=card.querySelector(":scope > .party-history");
+ if(!box){box=document.createElement("div");box.className="party-history";box.innerHTML='<b>History for '+escape(fmtDate($("issueDate")?.value||today()))+' — edit Issue records below</b>'+partyHistoryMarkup(reach,work,party,$("issueDate")?.value||today());card.appendChild(box);}
+ const first=box.querySelector('.party-history-row button[onclick^="openEditIssue"]')||box;
+ requestAnimationFrame(()=>{box.scrollIntoView({behavior:"smooth",block:"nearest"});first.scrollIntoView({behavior:"smooth",block:"nearest"});});
+};
+
+function renderIssueBalances(){
+ const host=$("issueBalances");if(!host)return;
+ const selectedDate=$("issueDate")?.value||today();
+ const dayIssues=issueRecords.filter(x=>x.date===selectedDate);
+ const dayShifts=shiftRecords.filter(x=>x.date===selectedDate);
+ const dayWork=records.filter(r=>r.date===selectedDate);
+ if(!dayIssues.length&&!dayShifts.length&&!dayWork.length){host.innerHTML='<div class="issue-empty">No Issue, transfer, return or main-register work records for this date.</div>';return;}
+ const normParty=v=>String(v||"").trim().toLowerCase();
+ const groups=new Map();
+ const ensure=(date,reach,work,party)=>{
+  const nr=normReach(reach),nw=normWork(work),np=normParty(party),k=[date,nr,nw,np].join("||");
+  let g=groups.get(k);if(!g){g={date,reach:nr,work:nw,party:String(party||"").trim(),issued:0,shiftIn:0,shiftOut:0,returned:0,actual:0};groups.set(k,g);}return g;
+ };
+ dayIssues.forEach(x=>{ensure(x.date,x.reach,x.work,x.party).issued+=Number(x.qty)||0;});
+ dayWork.forEach(r=>{ensure(r.date,r.reach,r.work,r.boat).actual+=Number(r.launch)||0;});
+ dayShifts.forEach(t=>{const from=ensure(t.date,t.reach,t.work,t.from);if(t.kind==="return")from.returned+=Number(t.qty)||0;else{from.shiftOut+=Number(t.qty)||0;ensure(t.date,t.reach,t.work,t.to).shiftIn+=Number(t.qty)||0;}});
+ const groupRows=[...groups.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.party,b.party));
+ const rows=groupRows.map(g=>{
+  const expected=g.issued+g.shiftIn-g.shiftOut-g.returned,difference=expected-g.actual,matched=difference===0;
+  const esc=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  const args=[g.date,g.reach,g.work,g.party].map(v=>"'"+esc(v)+"'").join(",");
+  return `<div class="issue-balance ${matched?"match":"mismatch"}" data-party-key="${escape(normParty(g.party))}" data-reach="${escape(g.reach)}" data-work="${escape(g.work)}">
+   <b>${escape(fmtDate(g.date))} · ${escape(g.reach)} · ${escape(g.work)}</b><br>
+   Party: <span class="issue-party-name">${escape(g.party)}</span><br>
+   Total Issue: <span class="issue-count">${g.issued}</span><br>
+   Transfer In: <span class="issue-count">${g.shiftIn}</span> · Transfer Out: <span class="issue-count">${g.shiftOut}</span> · Return to Godown: <span class="issue-count">${g.returned}</span><br>
+   Expected work bags: <span class="issue-count">${expected}</span><br>
+   Actual ${escape(g.work)} in main register: <span class="issue-count">${g.actual}</span><br>
+   Difference: <span class="issue-count">${difference>0?"Excess available: "+difference:difference<0?"Short: "+Math.abs(difference):"0"}</span>
+   <div class="issue-status ${matched?"match-line":"mismatch-line"}">${matched?"✓ MATCHED":"⚠ MISMATCH — CHECK QUANTITY"}</div>
+   <div class="issue-actions">
+    <button class="party-view-btn" type="button" onclick="viewPartyHistory('${esc(g.reach)}','${esc(g.work)}','${esc(g.party)}',this)">View History</button>
+    <button class="secondary" type="button" onclick="openPartyIssueHistory('${esc(g.reach)}','${esc(g.work)}','${esc(g.party)}',this)">Edit Issue</button>
+    <button class="shift-in-btn" type="button" onclick="issueShift(${args},'in',this)">Transfer In</button>
+    <button class="shift-out-btn" type="button" onclick="issueShift(${args},'out',this)">Transfer Out</button>
+    <button class="return-btn" type="button" onclick="issueReturn(${args},this)">Return</button>
+   </div>
+  </div>`;
+ }).join("");
+ const totals=new Map();
+ const ensureTotal=(reach,work)=>{const nr=normReach(reach),nw=normWork(work),k=nr+"||"+nw;let t=totals.get(k);if(!t){t={reach:nr,work:nw,issued:0,shiftIn:0,shiftOut:0,returned:0,actual:0};totals.set(k,t);}return t;};
+ groupRows.forEach(g=>{const t=ensureTotal(g.reach,g.work);t.issued+=g.issued;t.shiftIn+=g.shiftIn;t.shiftOut+=g.shiftOut;t.returned+=g.returned;t.actual+=g.actual;});
+ const combined=[...totals.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||WORKS.indexOf(a.work)-WORKS.indexOf(b.work)).map(t=>{
+  const expected=t.issued+t.shiftIn-t.shiftOut-t.returned,difference=expected-t.actual,ok=difference===0;
+  return `<div class="issue-balance all-party-total ${ok?"match":"mismatch"}"><b>ALL PARTIES · ${escape(t.reach)} · ${escape(t.work)}</b><br>
+   Total Issue: <span class="issue-count">${t.issued}</span><br>
+   Transfer In: <span class="issue-count">${t.shiftIn}</span> · Transfer Out: <span class="issue-count">${t.shiftOut}</span> · Return: <span class="issue-count">${t.returned}</span><br>
+   Expected ${escape(t.work)}: <span class="issue-count">${expected}</span><br>Actual ${escape(t.work)} in main register: <span class="issue-count">${t.actual}</span><br>
+   Difference: <span class="issue-count">${difference}</span><div class="issue-status ${ok?"match-line":"mismatch-line"}">${ok?"✓ ALL PARTIES MATCHED":"⚠ ALL-PARTY MISMATCH"}</div></div>`;
+ }).join("");
+ const escId=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+ const transferRows=dayShifts.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
+  const label=t.kind==="return"?`<span class="issue-direction return">RETURN</span> Return to Godown · ${issuePartyMarkup(t.from)}`:`<span class="issue-direction out">OUT</span> ${issuePartyMarkup(t.from)} → <span class="issue-direction in">IN</span> ${issuePartyMarkup(t.to)}`;
+  return `<div class="issue-balance"><b>${escape(fmtDate(t.date))} · ${escape(t.reach)} · ${escape(t.work)}</b><br>${label}<br>Quantity: <span class="issue-count">${Number(t.qty)||0}</span><div class="issue-actions"><button class="secondary" type="button" onclick="openEditShift('${escId(t.id)}',this)">Edit</button><button class="danger" type="button" onclick="deleteShift('${escId(t.id)}')">Delete</button></div></div>`;
+ }).join("");
+ host.innerHTML='<div class="issue-subhead">Party-wise Issue and matching · '+escape(fmtDate(selectedDate))+'</div>'+(rows||'<div class="issue-empty">No party records for this date.</div>')+'<div class="issue-subhead">Combined total — all parties for this day</div>'+(combined||'<div class="issue-empty">No combined totals available.</div>')+'<div class="issue-subhead">Transfer and Return transactions</div>'+(transferRows||'<div class="issue-empty">No transfers or returns for this date.</div>');
+}
+let issueActionContext=null;
+// Keep the floating action form outside the sliding Issue panel so fixed coordinates
+// are measured against the phone viewport, then constrain it to the visible panel.
+const issueActionModalNode=$("issueActionModal");
+if(issueActionModalNode && issueActionModalNode.parentElement!==document.body) document.body.appendChild(issueActionModalNode);
+function adjustIssueActionViewport(){
+ const modal=$("issueActionModal"),card=modal?.querySelector(".issue-action-card"),panel=$("issuePanel");
+ if(!modal||modal.hidden||!card||!panel)return;
+ const vv=window.visualViewport,vw=Math.max(240,Math.round(vv?.width||document.documentElement.clientWidth||window.innerWidth||240)),vh=Math.max(220,Math.round(vv?.height||document.documentElement.clientHeight||window.innerHeight||220)),vx=Math.max(0,Math.round(vv?.offsetLeft||0)),vy=Math.max(0,Math.round(vv?.offsetTop||0));
+ const pr=panel.getBoundingClientRect(),pad=8,gap=7,bounds={left:Math.max(vx,pr.left+pad),top:Math.max(vy,pr.top+pad),right:Math.min(vx+vw,pr.right-pad),bottom:Math.min(vy+vh,pr.bottom-pad)};
+ const bw=Math.max(170,bounds.right-bounds.left),bh=Math.max(110,bounds.bottom-bounds.top);
+ card.style.width=Math.max(170,Math.min(360,bw))+"px";card.style.maxWidth=Math.max(170,bw)+"px";card.style.maxHeight=Math.max(110,bh)+"px";card.style.left=Math.round(bounds.left)+"px";card.style.top=Math.round(bounds.top)+"px";
+ const cw=Math.min(card.offsetWidth,bw),ch=Math.min(card.offsetHeight,bh),target=issueActionContext?.anchor;let left=bounds.left,top=bounds.top;
+ if(target&&target.isConnected){const r=target.getBoundingClientRect(),rightSpace=bounds.right-r.right-gap,leftSpace=r.left-bounds.left-gap;if(rightSpace>=Math.min(cw,190))left=r.right+gap;else if(leftSpace>=Math.min(cw,190))left=r.left-cw-gap;else left=Math.max(bounds.left,Math.min(r.left,bounds.right-cw));const below=bounds.bottom-r.bottom-gap,above=r.top-bounds.top-gap;if(below>=Math.min(ch,170))top=r.bottom+gap;else if(above>=Math.min(ch,170))top=r.top-ch-gap;else top=Math.max(bounds.top,Math.min(r.top,bounds.bottom-ch));}
+ left=Math.max(bounds.left,Math.min(left,bounds.right-cw));top=Math.max(bounds.top,Math.min(top,bounds.bottom-ch));card.style.left=Math.round(left)+"px";card.style.top=Math.round(top)+"px";
+}
+
+if(window.visualViewport){visualViewport.addEventListener("resize",adjustIssueActionViewport);visualViewport.addEventListener("scroll",adjustIssueActionViewport)}window.addEventListener("resize",adjustIssueActionViewport,{passive:true});window.addEventListener("orientationchange",()=>setTimeout(adjustIssueActionViewport,80));const issuePanelForPopup=$("issuePanel");if(issuePanelForPopup){issuePanelForPopup.addEventListener("scroll",()=>{if(!$("issueActionModal").hidden)adjustIssueActionViewport()},{passive:true});} window.addEventListener("scroll",()=>{if(!$("issueActionModal").hidden)adjustIssueActionViewport()},{passive:true});
+$("issueDate").addEventListener("change",renderIssueBalances);
+function closeIssueAction(){["shiftEditReach","shiftEditWork"].forEach(id=>{const el=$(id);if(el)el.disabled=false;});["shiftEditFrom","shiftEditTo"].forEach(id=>{const el=$(id);if(el){el.readOnly=false;el.classList.remove("party-frozen");}});["shiftEditFromDD","shiftEditToDD"].forEach(id=>{const el=$(id);if(el)el.hidden=false;});const m=$("issueActionModal");if(m){m.hidden=true;m.style.height="";m.style.top="";}$("issueShiftEditFields").hidden=true;$("shiftEditFrom").closest(".combo").parentElement.hidden=false;$("shiftEditTo").closest(".combo").parentElement.hidden=false;$("issueActionPartyWrap").hidden=false;issueActionContext=null;const l=$("issueActionPartyList");if(l)l.hidden=true;["shiftEditFromList","shiftEditToList"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});}
+function openIssueAction(date,reach,work,party,kind,source){
+ const anchor=source||[...document.querySelectorAll(".issue-balance[data-party-key]")].find(el=>el.dataset.partyKey===String(party||"").trim().toLowerCase()&&el.dataset.reach===reach&&el.dataset.work===work)||null;
+ issueActionContext={date,reach,work,party,kind,anchor};
+ const isReturn=kind==="return",isOut=kind==="out";
+ $("issueActionTitle").textContent=isReturn?"Return to Godown":(isOut?"Shift Out":"Shift In");
+ $("issueActionPartyLabel").textContent=isReturn?"Party Name *":(isOut?"Receiving Party Name *":"Sending Party Name *");
+ $("issueActionQtyLabel").textContent=isReturn?"Return Count (Bags) *":"Bag Count *";
+ $("issueActionSave").textContent=isReturn?"Save Return":(isOut?"Save Shift Out":"Save Shift In");
+ $("issueShiftEditFields").hidden=true;$("issueActionPartyWrap").hidden=false;
+ const inp=$("issueActionParty");inp.value=isReturn?party:"";inp.dataset.suggested=isReturn?"1":"";inp.dataset.selectedValue=isReturn?party:"";inp.readOnly=false;
+ $("issueActionQty").value="";const modal=$("issueActionModal");modal.hidden=false;
+ if(isReturn){inp.value=party;inp.dataset.suggested="1";inp.dataset.selectedValue=party;}
+ requestAnimationFrame(adjustIssueActionViewport);
+}
+window.openIssueAction=openIssueAction;
+window.openEditShift=(id,source,side)=>{const x=shiftRecords.find(q=>q.id===id);if(!x)return;const party=x.from;const anchor=source||[...document.querySelectorAll(".issue-balance[data-party-key]")].find(el=>el.dataset.partyKey===String(party).trim().toLowerCase()&&el.dataset.reach===x.reach&&el.dataset.work===x.work)||null;issueActionContext={kind:"editShift",id,anchor,side:side||"transfer"};$("issueActionTitle").textContent=x.kind==="return"?"Edit Return":(side==="Shift In"?"Edit Shift In":side==="Shift Out"?"Edit Shift Out":"Edit Transfer");$("issueActionPartyWrap").hidden=true;$("issueShiftEditFields").hidden=false;const fromWrap=$("shiftEditFrom").closest(".combo").parentElement,toWrap=$("shiftEditTo").closest(".combo").parentElement;fromWrap.hidden=(x.kind!=="return"&&side==="Shift In");toWrap.hidden=(x.kind==="return"||side==="Shift Out");const shiftFromLabel=$("shiftEditFrom").closest(".combo")?.parentElement?.querySelector("label");if(shiftFromLabel)shiftFromLabel.textContent=x.kind==="return"?"Party Name":"Shift Out Party";const shiftToLabel=$("shiftEditTo").closest(".combo")?.parentElement?.querySelector("label");if(shiftToLabel)shiftToLabel.textContent="Shift In Party";$("shiftEditDate").value=x.date;$("shiftEditDate").disabled=true;$("shiftEditDate").title="Transaction date is fixed. Edit applies only to this date.";fillIssueReach();$("shiftEditReach").innerHTML=$("issueReach").innerHTML;$("shiftEditReach").value=x.reach;$("shiftEditWork").value=normWork(x.work);$("shiftEditReach").disabled=true;$("shiftEditWork").disabled=true;$("shiftEditReach").title="Reach is fixed for this transaction.";$("shiftEditWork").title="Work type is fixed for this transaction.";$("shiftEditFrom").value=x.from;$("shiftEditTo").value=x.to;$("shiftEditFromList").hidden=true;$("shiftEditToList").hidden=true;const freezeFrom=x.kind==="return"||side==="Shift Out"||(!side||side==="transfer");const freezeTo=x.kind!=="return"&&(side==="Shift In"||(!side||side==="transfer"));$("shiftEditFrom").readOnly=freezeFrom;$("shiftEditTo").readOnly=freezeTo;$("shiftEditFromDD").hidden=freezeFrom;$("shiftEditToDD").hidden=freezeTo;$("shiftEditFrom").classList.toggle("party-frozen",freezeFrom);$("shiftEditTo").classList.toggle("party-frozen",freezeTo);$("issueActionQty").value=x.qty;$("issueActionQtyLabel").textContent=x.kind==="return"?"Return Count (Bags) *":"Bag Count *";$("issueActionSave").textContent="Save Changes";const m=$("issueActionModal");m.hidden=false;requestAnimationFrame(adjustIssueActionViewport)};
+window.openEditIssue=(id,source)=>{const x=issueRecords.find(q=>q.id===id);if(!x)return;const anchor=source||[...document.querySelectorAll(".issue-balance[data-party-key]")].find(el=>el.dataset.partyKey===String(x.party).trim().toLowerCase()&&el.dataset.reach===x.reach&&el.dataset.work===x.work)||null;issueActionContext={kind:"editIssue",id,anchor};$("issueActionTitle").textContent="Edit Bag Issue";$("issueActionPartyWrap").hidden=true;$("issueShiftEditFields").hidden=false;$("shiftEditFrom").closest(".combo").parentElement.hidden=false;$("shiftEditTo").closest(".combo").parentElement.hidden=true;const issuePartyLabel=$("shiftEditFrom").closest(".combo")?.parentElement?.querySelector("label");if(issuePartyLabel)issuePartyLabel.textContent="Party Name";$("shiftEditDate").value=x.date;$("shiftEditDate").disabled=true;$("shiftEditDate").title="Transaction date is fixed. Edit applies only to this date.";fillIssueReach();$("shiftEditReach").innerHTML=$("issueReach").innerHTML;$("shiftEditReach").value=x.reach;$("shiftEditWork").value=normWork(x.work);$("shiftEditReach").disabled=true;$("shiftEditWork").disabled=true;$("shiftEditReach").title="Reach is fixed for this transaction.";$("shiftEditWork").title="Work type is fixed for this transaction.";$("shiftEditFrom").value=x.party;$("shiftEditFrom").readOnly=true;$("shiftEditFrom").classList.add("party-frozen");$("shiftEditFromDD").hidden=true;$("shiftEditFromList").hidden=true;$("shiftEditToList").hidden=true;$("issueActionQty").value=x.qty;$("issueActionQtyLabel").textContent="Bags Issued *";$("issueActionSave").textContent="Save Changes";const m=$("issueActionModal");m.hidden=false;requestAnimationFrame(adjustIssueActionViewport)};
+window.editShift=window.openEditShift;
+window.editShift=window.openEditShift;
+window.issueShift=(date,reach,work,party,direction,source)=>openIssueAction(date,reach,work,party,direction,source);
+window.issueReturn=(date,reach,work,party,source)=>openIssueAction(date,reach,work,party,"return",source);
+function issuePartyNames(){const raw=[...allBoats(),...issueRecords.map(x=>x.party),...shiftRecords.flatMap(x=>[x.from,x.to])].map(x=>String(x||"").trim()).filter(Boolean),seen=new Set();return raw.filter(n=>{const k=n.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).sort(byBoat)}
+function renderIssueActionSuggestions(){const inp=$("issueActionParty"),list=$("issueActionPartyList"),q=inp.value.trim().toLowerCase();const names=issuePartyNames().filter(n=>!q||n.toLowerCase().includes(q));list.innerHTML='<div class="ddt">Select a party name</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No matching party names</div>');list.hidden=false;}
+$("issueActionParty").addEventListener("input",()=>{const el=$("issueActionParty");el.dataset.suggested="";el.dataset.selectedValue="";renderIssueActionSuggestions()});
+function clearIssueActionParty(e){const el=e.currentTarget,back=e.key==="Backspace"||e.inputType==="deleteContentBackward";if(el.dataset.suggested==="1"&&back){el.value="";el.dataset.suggested="";el.dataset.selectedValue="";e.preventDefault();renderIssueActionSuggestions()}}$("issueActionParty").addEventListener("keydown",clearIssueActionParty);$("issueActionParty").addEventListener("beforeinput",clearIssueActionParty);
+$("issueActionPartyDD").addEventListener("click",renderIssueActionSuggestions);
+$("issueActionPartyList").addEventListener("click",e=>{const row=e.target.closest(".ddi");if(!row||!row.dataset.v)return;const inp=$("issueActionParty");inp.value=row.dataset.v;inp.dataset.suggested="1";inp.dataset.selectedValue=row.dataset.v;$("issueActionPartyList").hidden=true});
+function renderEditPartySuggestions(inputId,listId){const inp=$(inputId),list=$(listId),q=inp.value.trim().toLowerCase(),names=issuePartyNames().filter(n=>!q||n.toLowerCase().includes(q));list.innerHTML='<div class="ddt">Select a party name</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No matching party names</div>');list.hidden=false;}
+function setupEditPartySuggestions(inputId,listId,buttonId){const inp=$(inputId),list=$(listId),btn=$(buttonId);if(!inp||!list||!btn)return;inp.addEventListener("input",()=>{inp.dataset.selectedValue="";renderEditPartySuggestions(inputId,listId)});inp.addEventListener("focus",()=>renderEditPartySuggestions(inputId,listId));btn.addEventListener("click",()=>renderEditPartySuggestions(inputId,listId));list.addEventListener("click",e=>{const row=e.target.closest(".ddi");if(!row||!row.dataset.v)return;inp.value=row.dataset.v;inp.dataset.selectedValue=row.dataset.v;list.hidden=true;});inp.addEventListener("keydown",e=>{if(e.key==="Escape")list.hidden=true;});}
+setupEditPartySuggestions("shiftEditFrom","shiftEditFromList","shiftEditFromDD");setupEditPartySuggestions("shiftEditTo","shiftEditToList","shiftEditToDD");
+
+$("issueActionClose").addEventListener("click",closeIssueAction);$("issueActionCancel").addEventListener("click",closeIssueAction);
+$("issueActionForm").addEventListener("submit",e=>{e.preventDefault();const c=issueActionContext;if(!c)return;const qty=num($("issueActionQty").value);if(!Number.isInteger(qty)||qty<1){alert("Enter a whole number of bags greater than zero.");$("issueActionQty").focus();return}
+ if(c.kind==="editIssue"){
+  const x=issueRecords.find(q=>q.id===c.id);if(!x)return;
+  const date=x.date,reach=x.reach,work=normWork(x.work),party=x.party;
+  if(!reach||!party){alert("Please complete reach and party name.");return}
+  Object.assign(x,{date,reach,work,party,qty});saveIssues();closeIssueAction();renderIssueBalances();return;
+ }
+ if(c.kind==="editShift"){
+  const x=shiftRecords.find(q=>q.id===c.id);if(!x)return;
+  const from=(c.side==="Shift Out"||c.side==="transfer"||!c.side||x.kind==="return")?x.from:$("shiftEditFrom").value.trim(),to=(x.kind==="return"||c.side==="Shift In"||c.side==="transfer"||!c.side)?x.to:$("shiftEditTo").value.trim(),date=x.date,reach=x.reach,work=normWork(x.work);
+  if(!reach||!from||!to){alert("Please complete reach, sending party and receiving party.");return}
+  if(x.kind!=="return"&&from.toLowerCase()===to.toLowerCase()){alert("Sending and receiving parties must be different.");return}
+  Object.assign(x,{date,reach,work,from,to,qty});saveIssues();closeIssueAction();renderIssueBalances();return;
+ }
+ const other=$("issueActionParty").value.trim();if(!other){alert("Select a Party Name.");$("issueActionParty").focus();return}
+ if(c.kind==="return"){
+  const available=partyBalance(c.date,c.reach,c.work,other);if(qty>available&&!confirm("Return is greater than the available balance ("+available+"). Continue?"))return;
+  shiftRecords.push({id:newId(),kind:"return",date:c.date,reach:c.reach,work:c.work,from:other,to:"Godown",qty});
+ }else{
+  const from=c.kind==="out"?c.party:other,to=c.kind==="out"?other:c.party;
+  if(from.toLowerCase()===to.toLowerCase()){alert("Sending and receiving parties must be different.");return}
+  const available=partyBalance(c.date,c.reach,c.work,from);if(qty>available&&!confirm("This party's available balance is "+available+" bags. Record the shift anyway?"))return;
+  const transferId=newId();shiftRecords.push({id:transferId,transferId,kind:"shift",date:c.date,reach:c.reach,work:c.work,from,to,qty});
+ }
+ saveIssues();closeIssueAction();renderIssueBalances();
+});
+window.deleteShift=id=>{if(!confirm("Delete this shift/return transaction? Both Shift In and Shift Out will update together."))return;shiftRecords=shiftRecords.filter(t=>t.id!==id);saveIssues();renderIssueBalances()};
+window.editIssue=id=>window.openEditIssue(id);
+window.deleteIssue=id=>{if(!confirm("Delete this geo-bag issue record?"))return;issueRecords=issueRecords.filter(x=>x.id!==id);if(issueEditingId===id)cancelIssueEdit();saveIssues();renderIssueBalances()};
+function cancelIssueEdit(){issueEditingId=null;$("issueForm").reset();$("issueDate").value=today();const b=$("issueForm").querySelector('button[type="submit"]');if(b)b.textContent="Save Bag Issue";}
+
 function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function normCh(s){return String(s||"").replace(/\s+/g,"")}
+const DEFAULT_REACHES=["A - Vitor Kokila","B - Gohaingaon to 2 No Spur","C - 8 No Spur","D - Rangchali Dhudang"];
+const WORKS=["Launching","Toe key","Slope pitching"];
+function normWork(s){const x=String(s||"").trim().toLowerCase();return WORKS.find(w=>w.toLowerCase()===x)||"Launching"}
+function normReach(s){
+ const x=String(s||"").trim();if(!x)return DEFAULT_REACHES[0];
+ const k=x.toLowerCase().replace(/\s+/g," ");
+ const letter=k.match(/^([a-d])(?:\s*[-.]\s*.*)?$/);if(letter)return DEFAULT_REACHES[letter[1].charCodeAt(0)-97];
+ if(k.includes("vitor")||k.includes("kokila"))return DEFAULT_REACHES[0];
+ if(k.includes("gohaingaon")||k.includes("2 no spur"))return DEFAULT_REACHES[1];
+ if(k.includes("8 no spur"))return DEFAULT_REACHES[2];
+ if(k.includes("rangchali")||k.includes("dhudang"))return DEFAULT_REACHES[3];
+ return x;
+}
+function reachCmp(a,b){const ia=DEFAULT_REACHES.indexOf(a),ib=DEFAULT_REACHES.indexOf(b);if(ia>=0||ib>=0)return (ia<0?99:ia)-(ib<0?99:ib);return COL.compare(a,b)}
+function extraReaches(){try{const a=JSON.parse(localStorage.getItem("geoBagExtraReaches")||"[]");return Array.isArray(a)?a.map(normReach):[]}catch(e){return []}}
+function deletedExtraReaches(){try{return JSON.parse(localStorage.getItem("geoBagDeletedReaches")||"[]")}catch(e){return []}}
+function allReaches(){const hidden=new Set(deletedExtraReaches());const set=new Set([...DEFAULT_REACHES,...extraReaches(),...records.map(r=>r.reach||DEFAULT_REACHES[0])]);return [...set].filter(x=>DEFAULT_REACHES.includes(x)||!hidden.has(x)).sort(reachCmp)}
+function saveExtraReach(v){if(DEFAULT_REACHES.includes(v))return;const a=extraReaches();if(!a.includes(v))a.push(v);try{localStorage.setItem("geoBagExtraReaches",JSON.stringify(a));localStorage.setItem("geoBagDeletedReaches",JSON.stringify(deletedExtraReaches().filter(x=>x!==v)))}catch(e){}}
+function fillReachSelects(){
+ const current=$("reach").value||localStorage.getItem("geoBagLastReach")||DEFAULT_REACHES[0],opts=allReaches();
+ $("reach").innerHTML=opts.map(x=>'<option value="'+escape(x)+'">'+escape(x)+'</option>').join("")+'<option value="__add__">+ Add new reach…</option>';
+ $("reach").value=opts.includes(current)?current:DEFAULT_REACHES[0];
+ ["d","a"].forEach(p=>{const el=$(p+"Reach"),v=el.value;el.innerHTML='<option value="">All reaches</option>'+opts.map(x=>'<option value="'+escape(x)+'">'+escape(x)+'</option>').join("");el.value=opts.includes(v)?v:""});
+ renderReachPicker();
+}
+function renderReachPicker(){const host=$("reachPicker");if(!host)return;const selected=$("reach").value||DEFAULT_REACHES[0];host.innerHTML=allReaches().map((r,i)=>'<button type="button" class="reach-chip '+(r===selected?'active':'')+'" data-reach="'+escape(r)+'" aria-pressed="'+(r===selected)+'">'+escape(DEFAULT_REACHES.includes(r)?String.fromCharCode(65+DEFAULT_REACHES.indexOf(r)):r)+'</button>').join('')+'<button type="button" class="reach-chip add" id="addReachChip">＋ Add</button>'+(DEFAULT_REACHES.includes(selected)?'':'<button type="button" class="reach-chip" id="deleteReach" style="color:#a12b22">Delete</button>');host.querySelectorAll('[data-reach]').forEach(b=>b.addEventListener('click',()=>{const r=b.getAttribute('data-reach');$("reach").value=r;try{localStorage.setItem("geoBagLastReach",r)}catch(e){}renderReachPicker();renderReachTodayCards();updateInfo()}));$("addReachChip").addEventListener('click',()=>{const n=prompt('Enter new reach name:');if(n&&n.trim()){const v=normReach(n);saveExtraReach(v);fillReachSelects();$("reach").value=v;renderReachPicker();renderReachTodayCards();updateInfo()}});const del=$("deleteReach");if(del)del.addEventListener('click',()=>{const v=$("reach").value;if(!v||DEFAULT_REACHES.includes(v))return;if(!confirm('Remove this additional reach from the selection list? Existing entries will be kept in records and Excel exports.'))return;try{localStorage.setItem('geoBagDeletedReaches',JSON.stringify([...new Set([...deletedExtraReaches(),v])]))}catch(e){}$("reach").value=DEFAULT_REACHES[0];fillReachSelects();fillIssueReach();renderReachTodayCards();updateInfo()});
+}
 const chCache=new Map();
 function parseCh(s){const k=String(s||"");let v=chCache.get(k);if(v!==undefined)return v;const m=normCh(k).match(/^(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)$/);v=m?{a:Math.min(+m[1],+m[2]),b:Math.max(+m[1],+m[2])}:null;if(chCache.size>5000)chCache.clear();chCache.set(k,v);return v}
-function chKey(s){const c=parseCh(s);return c?c.a*1e6+c.b:Infinity}
+function chKey(s){const c=parseCh(s);return c?c.a*1e9+c.b:Infinity}
 function num(v){return Math.max(0,Math.floor(Number(v)||0))}
 function escape(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newId(){return Date.now().toString(36)+(++idCtr).toString(36)+Math.random().toString(36).slice(2,6)}
-function clean(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.date&&r.boat).map(r=>({id:r.id||newId(),date:String(r.date),boat:String(r.boat).trim(),launch:num(r.launch),chainage:normCh(r.chainage)}))}
-function toTuples(){return records.map(r=>[r.date,r.boat,r.launch,r.chainage])}
-function fromTuples(a){return clean((Array.isArray(a)?a:[]).map(t=>({date:t[0],boat:t[1],launch:t[2],chainage:t[3]})))}
-function invalidate(){idx=null}
+function clean(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.date&&r.boat).map(r=>({id:r.id||newId(),date:String(r.date),boat:String(r.boat).trim(),launch:num(r.launch),chainage:normCh(r.chainage),reach:normReach(r.reach),work:normWork(r.work)}))}
+function toTuples(){return records.map(r=>[r.date,r.boat,r.launch,r.chainage,r.reach,r.work])}
+function fromTuples(a){return clean((Array.isArray(a)?a:[]).map(t=>({date:t[0],boat:t[1],launch:t[2],chainage:t[3],reach:t[4],work:t[5]})))}
+let groupCache=new WeakMap();function invalidate(){idx=null;groupCache=new WeakMap()}
 function getIdx(){if(idx)return idx;const m=new Map();let tot=0;for(const r of records){let a=m.get(r.date);if(!a)m.set(r.date,a=[]);a.push(r);tot+=r.launch}idx={m,tot};return idx}
 function dayItems(d){return getIdx().m.get(d)||[]}
 $("date").value=today();
+ $("reach").value=localStorage.getItem("geoBagLastReach")||DEFAULT_REACHES[0];const savedMainWork=localStorage.getItem("geoBagLastWork");$("work").value=WORKS.includes(savedMainWork)?savedMainWork:"Launching";
 function showWarn(m){const w=$("warn");w.textContent=m;w.hidden=!m}
 const WARN="Warning: this phone is NOT saving your entries. Open the app from the Home Screen icon (not inside Safari, WhatsApp or Files) and export an Excel backup now.";
 const WARN_IDB="Warning: the phone's main storage failed, so entries are being kept in a smaller backup store. Export an Excel backup now, then close and reopen the app.";
 if(location.protocol==="file:"&&!window.Android)showWarn("You opened this as a plain file, so the phone may not keep your entries. Install it to the Home Screen from the web link, and export Excel backups regularly.");
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-/* ---- Storage: IndexedDB, one record-chunk per month (fast saves, no 5 MB limit). localStorage only as fallback. ---- */
+/* ---- Storage v3: indexed IndexedDB stores. Existing v1/v2 data is migrated without deleting the old chunks until the new stores are committed. ---- */
 let dbp=null;
-function db(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no idb"));const q=indexedDB.open("geobag",1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();dbp=null};res(d)};q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error("blocked"))}).catch(e=>{dbp=null;throw e}))}
+function db(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no idb"));const q=indexedDB.open("geobag",3);q.onupgradeneeded=()=>{const d=q.result;let st;if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv");if(!d.objectStoreNames.contains("entries")){st=d.createObjectStore("entries",{keyPath:"id"});st.createIndex("date","date");st.createIndex("reach","reach");st.createIndex("work","work");st.createIndex("party","boat");st.createIndex("chainage","chainage");st.createIndex("dateReachWork",["date","reach","work"]);st.createIndex("dateParty",["date","boat"])}if(!d.objectStoreNames.contains("issues")){st=d.createObjectStore("issues",{keyPath:"id"});st.createIndex("date","date");st.createIndex("dateReachWork",["date","reach","work"]);st.createIndex("party","party")}if(!d.objectStoreNames.contains("shifts")){st=d.createObjectStore("shifts",{keyPath:"id"});st.createIndex("date","date");st.createIndex("dateReachWork",["date","reach","work"]);st.createIndex("from","from");st.createIndex("to","to")}};q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();dbp=null};res(d)};q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error("blocked"))}).catch(e=>{dbp=null;throw e}))}
 function idbGet(key){return db().then(d=>new Promise((res,rej)=>{const q=d.transaction("kv").objectStore("kv").get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}
 function idbChunks(){return db().then(d=>new Promise((res,rej)=>{const recs=[],keys=[],q=d.transaction("kv").objectStore("kv").openCursor(IDBKeyRange.bound("chunk:","chunk:\uffff"));q.onsuccess=()=>{const c=q.result;if(c){keys.push(c.key);const v=c.value;for(let i=0;i<v.length;i++)recs.push(v[i]);c.continue()}else res({recs:clean(recs),keys})};q.onerror=()=>rej(q.error)}))}
 function idbWrite(puts,dels){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction("kv","readwrite"),st=t.objectStore("kv");puts.forEach(p=>st.put(p[1],p[0]));dels.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abort"))}))}
-const slim=r=>({id:r.id,date:r.date,boat:r.boat,launch:r.launch,chainage:r.chainage});
-async function writeAll(){const by=new Map();records.forEach(r=>{const k="chunk:"+r.date.slice(0,7);let a=by.get(k);if(!a)by.set(k,a=[]);a.push(slim(r))});
- const old=(await idbChunks()).keys,puts=[...by.entries()],dels=old.filter(k=>!by.has(k));puts.push(["meta",{v:2,t:Date.now()}]);await idbWrite(puts,dels)}
+function readStore(name){return db().then(d=>new Promise((res,rej)=>{const q=d.transaction(name).objectStore(name).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)}))}
+function writeStores(pairs,clearNames=[]){return db().then(d=>new Promise((res,rej)=>{const names=[...new Set([...pairs.map(x=>x[0]),...clearNames])],t=d.transaction(names,"readwrite");clearNames.forEach(n=>t.objectStore(n).clear());pairs.forEach(([n,a])=>{const st=t.objectStore(n);st.clear();(a||[]).forEach(x=>st.put(x))});t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abort"))}))}
+function migrateStores(){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction(["entries","issues","shifts","kv"],"readwrite"),es=t.objectStore("entries"),is=t.objectStore("issues"),ss=t.objectStore("shifts"),kv=t.objectStore("kv");es.clear();is.clear();ss.clear();records.forEach(r=>es.put(slim(r)));issueRecords.forEach(r=>is.put(r));shiftRecords.forEach(r=>ss.put(r));kv.put({v:3,t:Date.now(),count:records.length},"meta");t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("migration aborted"))}))}
+const slim=r=>({id:r.id,date:r.date,boat:r.boat,launch:r.launch,chainage:r.chainage,reach:r.reach,work:r.work});
 const dirty=new Set();let flushing=Promise.resolve();
-function mark(d){dirty.add("chunk:"+String(d).slice(0,7))}
+function mark(d){if(d)dirty.add(String(d))}
 function saveLS(){try{localStorage.setItem(KEY2,JSON.stringify(toTuples()));showWarn(idbFailed?WARN_IDB:"")}catch(e){showWarn(WARN)}}
-function flush(){flushing=flushing.then(async()=>{if(!dirty.size)return;const keys=[...dirty];dirty.clear();
- try{const puts=[],dels=[];keys.forEach(k=>{const m=k.slice(6),a=records.filter(r=>r.date.slice(0,7)===m).map(slim);a.length?puts.push([k,a]):dels.push(k)});await idbWrite(puts,dels);if(!idbFailed)showWarn("")}
- catch(e){idbFailed=true;useIDB=false;try{localStorage.setItem(AUTH,"1")}catch(_){}saveLS();showWarn(WARN_IDB)}});return flushing}
+function flush(){flushing=flushing.then(async()=>{if(!dirty.size)return;const dates=[...dirty];dirty.clear();try{const d=await db();await new Promise((res,rej)=>{const t=d.transaction("entries","readwrite"),st=t.objectStore("entries"),ix=st.index("date");t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("entry save aborted"));dates.forEach(date=>{const q=ix.openCursor(IDBKeyRange.only(date));q.onsuccess=()=>{const c=q.result;if(c){c.delete();c.continue()}else records.filter(r=>r.date===date).forEach(r=>st.put(slim(r)))}})});showWarn("")}catch(e){idbFailed=true;useIDB=false;try{localStorage.setItem(AUTH,"1")}catch(_){}saveLS();showWarn(WARN_IDB);console.error("Entry database save failed",e)}});return flushing}
 function persist(dates){invalidate();if(useIDB){(dates||[]).forEach(mark);flush()}else saveLS();render()}
 async function init(){
- let ls=[],lsAuth=false;
+ let ls=[],lsAuth=false;loadIssues();
  try{lsAuth=localStorage.getItem(AUTH)==="1";const c=localStorage.getItem(KEY2);ls=c?fromTuples(JSON.parse(c)):clean(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){ls=[]}
  try{
-  const meta=await idbGet("meta"),has=!!(meta&&meta.v===2);
-  if(has&&!(lsAuth&&ls.length)){records=(await idbChunks()).recs;useIDB=true}
-  else{let old=[];if(!has){try{old=clean(await idbGet(KEY))}catch(e){}}
-   records=(lsAuth||ls.length>=old.length)?ls:old;await writeAll();useIDB=true;try{localStorage.removeItem(AUTH)}catch(e){}}
- }catch(e){useIDB=false;if(!records.length)records=ls}
+  const meta=await idbGet("meta");
+  if(meta&&meta.v===3&&!lsAuth){
+   records=clean(await readStore("entries"));
+   const dbIssues=await readStore("issues"),dbShifts=await readStore("shifts");
+   const pending=!!localStorage.getItem("geoBagIssuePending");
+   const mergeById=(localRows,dbRows)=>{const m=new Map();(dbRows||[]).forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});(localRows||[]).forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});return [...m.values()];};
+   // A pending marker means localStorage contains the newest full snapshot (including deletions).
+   issueRecords=(pending?issueRecords:mergeById(issueRecords,dbIssues)).filter(x=>x&&x.id&&x.reach&&x.work&&x.party&&Number(x.qty)>0);
+   shiftRecords=(pending?shiftRecords:mergeById(shiftRecords,dbShifts)).filter(x=>x&&x.id&&x.from&&x.to&&Number(x.qty)>0);
+   useIDB=true;await writeStores([["issues",issueRecords],["shifts",shiftRecords]]);
+   try{localStorage.removeItem("geoBagIssuePending")}catch(e){}
+  }
+  else{let old=[];if(!meta||meta.v!==2){try{old=clean(await idbGet(KEY))}catch(e){}}
+   if(meta&&meta.v===2)old=(await idbChunks()).recs;
+   records=(lsAuth||ls.length>=old.length)?ls:old;
+   await migrateStores();useIDB=true;try{localStorage.removeItem(AUTH)}catch(e){}
+  }
+ }catch(e){useIDB=false;if(!records.length)records=ls;showWarn(WARN_IDB);console.error('Database initialization/migration failed',e)}
  try{if(!localStorage.getItem(BK)&&records.length)localStorage.setItem(BK,String(Date.now()))}catch(e){}
- ready=true;invalidate();render()}
+ ready=true;invalidate();fillReachSelects();renderReachPicker();renderReachTodayCards();closeTodayCards();fillIssueReach();renderIssueBalances();render()}
+
 function bkCheck(){const el=$("bk");let last=0;try{last=+localStorage.getItem(BK)||0}catch(e){}const days=last?Math.floor((Date.now()-last)/864e5):0;
  if(records.length&&last&&days>=14){el.textContent="Backup reminder: "+records.length+" entries are stored only on this phone. Your last Excel backup was "+days+" days ago. Tap Export / Backup (Excel) and keep the file somewhere safe.";el.hidden=false}else el.hidden=true}
 function busyOn(m){const b=$("busy");b.textContent=m;b.hidden=false;return new Promise(r=>setTimeout(r,60))}
@@ -159,83 +597,243 @@ function busyOff(){$("busy").hidden=true}
 async function withBusy(m,fn){await busyOn(m);try{return await fn()}finally{busyOff()}}
 window.addEventListener("error",e=>{try{showWarn("Something went wrong ("+(e.message||"error")+"). Please export an Excel backup, then close and reopen the app.")}catch(_){}});
 
-function groups(list){const g={};list.forEach(r=>{const d=g[r.date]||(g[r.date]={total:0,boats:{},items:[]});d.total+=r.launch;const k=r.boat.toLowerCase();const b=d.boats[k]||(d.boats[k]={name:r.boat,total:0});b.total+=r.launch;d.items.push(r)});return g}
-function totalFor(date,boat,skip){let t=0;const k=boat?boat.trim().toLowerCase():null;for(const r of dayItems(date)){if(r.id===skip)continue;if(k===null||r.boat.toLowerCase()===k)t+=r.launch}return t}
-function updateInfo(){const d=$("date").value,b=$("boat").value.trim(),cur=num($("launch").value);if(!d){$("info").textContent="Choose a date.";return}
- const day=totalFor(d,null,editing)+cur;let t="Day total after this entry: <b>"+day+"</b>";if(b)t+=" &nbsp;|&nbsp; "+escape(b)+": <b>"+(totalFor(d,b,editing)+cur)+"</b>";$("info").innerHTML=t}
-function filt(p){const fd=$(p+"Date").value,fb=$(p+"Boat").value.trim().toLowerCase(),cf=$(p+"ChF").value,ct=$(p+"ChT").value;
+function groups(list){const cached=groupCache.get(list);if(cached)return cached;const g={};list.forEach(r=>{const d=g[r.date]||(g[r.date]={total:0,works:{},reaches:{},boats:{},items:[]});d.total+=r.launch;d.works[r.work]=(d.works[r.work]||0)+r.launch;const rk=r.reach;const rr=d.reaches[rk]||(d.reaches[rk]={name:rk,works:{},total:0});rr.total+=r.launch;rr.works[r.work]=(rr.works[r.work]||0)+r.launch;const k=r.work+"|"+r.boat.toLowerCase();const b=d.boats[k]||(d.boats[k]={name:r.boat,work:r.work,total:0});b.total+=r.launch;d.items.push(r)});groupCache.set(list,g);return g}
+function totalFor(date,boat,skip,work){let t=0;const k=boat?boat.trim().toLowerCase():null;for(const r of dayItems(date)){if(r.id===skip)continue;if((k===null||r.boat.toLowerCase()===k)&&(!work||r.work===work))t+=r.launch}return t}
+function updateInfo(){const d=$("date").value,b=$("boat").value.trim(),cur=num($("launch").value),w=$("work").value||"Launching",reach=$("reach").value||DEFAULT_REACHES[0];if(!d){$("info").textContent="Choose a date.";return}
+ let all=0,byReach=0,byBoat=0;for(const r of dayItems(d)){if(r.id===editing)continue;if(r.work===w){all+=r.launch;if(r.reach===reach)byReach+=r.launch;if(b&&r.boat.toLowerCase()===b.toLowerCase())byBoat+=r.launch}}
+ $("info").innerHTML=escape(w)+" on this date (all reaches): <b>"+(all+cur)+"</b> &nbsp;|&nbsp; "+escape(reach)+": <b>"+(byReach+cur)+"</b>"+(b?" &nbsp;|&nbsp; "+escape(b)+": <b>"+(byBoat+cur)+"</b>":"")}
+function filt(p){const fd=$(p+"Date").value,fb=$(p+"Boat").value.trim().toLowerCase(),fr=$(p+"Reach").value,fw=$(p+"Work").value,cf=$(p+"ChF").value,ct=$(p+"ChT").value;
  const td=$(p+"DateTo").value;let list;
  if(fd&&!td)list=dayItems(fd);
  else if(fd||td){const sw=fd&&td&&fd>td,lo=sw?td:fd,hi=sw?fd:td;list=records.filter(r=>(!lo||r.date>=lo)&&(!hi||r.date<=hi))}
  else list=records;
- if(fb)list=list.filter(r=>r.boat.toLowerCase().includes(fb));
+ if(fb)list=list.filter(r=>r.boat.toLowerCase().includes(fb));if(fr)list=list.filter(r=>r.reach===fr);if(fw)list=list.filter(r=>r.work===fw);
  if(cf!==""||ct!==""){let lo=cf===""?null:Number(cf),hi=ct===""?null:Number(ct);if(lo!==null&&hi!==null&&lo>hi){const t=lo;lo=hi;hi=t}
   list=list.filter(r=>{const c=parseCh(r.chainage);return !!c&&(lo===null||c.a>=lo)&&(hi===null||c.b<=hi)})}
  return list}
-function filterActive(p){return !!($(p+"Date").value||$(p+"DateTo").value||$(p+"Boat").value.trim()||$(p+"ChF").value!==""||$(p+"ChT").value!=="")}
-function fillChainSelects(){const pts=new Set();records.forEach(r=>{const c=parseCh(r.chainage);if(c){pts.add(c.a);pts.add(c.b)}});const arr=[...pts].sort((x,y)=>x-y);
- ["d","a"].forEach(p=>["ChF","ChT"].forEach(k=>{const el=$(p+k),cur=el.value;el.innerHTML='<option value="">'+(k==="ChF"?"From: any":"To: any")+'</option>'+arr.map(v=>'<option value="'+v+'">'+v+' m</option>').join("");if(cur!==""&&!pts.has(Number(cur))){el.insertAdjacentHTML("beforeend",'<option value="'+cur+'">'+cur+' m</option>')}el.value=cur}));
+function filterActive(p){return !!($(p+"Date").value||$(p+"DateTo").value||$(p+"Boat").value.trim()||$(p+"Reach").value||$(p+"Work").value||$(p+"ChF").value!==""||$(p+"ChT").value!=="")}
+function fillChainSelects(){fillReachSelects();const pts=new Set();records.forEach(r=>{const c=parseCh(r.chainage);if(c){pts.add(c.a);pts.add(c.b)}});
+ let arr=[...pts].sort((x,y)=>x-y);if(arr.length>3000)arr=arr.slice(0,3000);
+ $("chDL").innerHTML=arr.length<=1500?arr.map(v=>'<option value="'+v+'">').join(""):"";
  $("boatDL").innerHTML=allBoats().map(n=>'<option value="'+escape(n)+'">').join("")}
-function summaryHTML(list,active){if(!list.length)return"";const bt={},ds=new Set();let t=0;list.forEach(r=>{t+=r.launch;ds.add(r.date);const k=r.boat.toLowerCase();(bt[k]||(bt[k]={name:r.boat,total:0})).total+=r.launch});
- const boats=Object.values(bt).sort((a,b)=>byBoat(a.name,b.name)).map(b=>escape(b.name)+": <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ");
- return '<div class="sum">'+(active?"Filtered total of ALL days":"Total of ALL days")+": <b>"+t+"</b><br>"+ds.size+" days &nbsp;|&nbsp; "+list.length+" entries<br>Boat-wise (all days): "+boats+"</div>"}
-function boatLine(d){return Object.values(d.boats).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(b=>escape(b.name)+": <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ")}
-function dayHead(date,d){return `<div class="dayhead"><span>${escape(date)}</span><span>Day Total: ${d.total}</span></div><div class="boats">${boatLine(d)}</div>`}
+function summaryHTML(list,active,g){
+ if(!list.length)return "";
+ g=g||groups(list);
+ const works=workTotals(list),dates=new Set(list.map(r=>r.date));
+ const total=list.reduce((n,r)=>n+r.launch,0);
+ return `<div class="sum"><b>${active?"Filtered total":"Total"}: ${total}</b> &nbsp;·&nbsp; ${dates.size} days &nbsp;·&nbsp; ${list.length} entries<br><span>Launching: <b>${works["Launching"]||0}</b> &nbsp;|&nbsp; Toe key: <b>${works["Toe key"]||0}</b> &nbsp;|&nbsp; Slope pitching: <b>${works["Slope pitching"]||0}</b></span></div>`;
+}
+function boatLine(d){return Object.values(d.boats).sort((a,b)=>WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.name,b.name)).map(b=>escape(b.work)+" / <span class=\"daily-party-name\">"+escape(b.name)+"</span>: <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ")}
+function workLine(o){return WORKS.map(w=>w+": <b>"+(o[w]||0)+"</b>").join(" &nbsp;|&nbsp; ")}
+function reachLine(d){return Object.values(d.reaches).sort((a,b)=>reachCmp(a.name,b.name)).map(r=>escape(r.name)+": "+WORKS.filter(w=>r.works[w]).map(w=>w+" "+r.works[w]).join(" | ")).join("<br>")}
+function dayHead(date,d){return `<button class="dayhead" type="button" aria-expanded="false"><span>${escape(date)}</span><span>Day Total: ${d.total}　＋</span></button>`}
+function dayDetails(d){return `<div class="boats">Work-wise: ${workLine(d.works)}<br>Reach-wise:<br>${reachLine(d)}<br>Party-wise: ${boatLine(d)}</div>`}
+
 let pgD=31,pgA=7,lastF="d";
-function filterDesc(p){const a=[],d=$(p+"Date").value,t=$(p+"DateTo").value,b=$(p+"Boat").value.trim(),f=$(p+"ChF").value,c=$(p+"ChT").value;
+function filterDesc(p){const a=[],d=$(p+"Date").value,t=$(p+"DateTo").value,b=$(p+"Boat").value.trim(),reach=$(p+"Reach").value,work=$(p+"Work").value,f=$(p+"ChF").value,c=$(p+"ChT").value;
  if(d&&t)a.push(fmtDate(d)+" to "+fmtDate(t));else if(d)a.push(fmtDate(d));else if(t)a.push("up to "+fmtDate(t));
- if(b)a.push("boat "+b);if(f!==""||c!=="")a.push("chainage "+(f===""?"start":f)+" to "+(c===""?"end":c)+" m");return a.join(", ")}
-function updateCards(){const ix=getIdx();$("allTotal").textContent=ix.tot;let last="";for(const k of ix.m.keys())if(k>last)last=k;
- $("allNote").textContent=last?"all days till "+fmtDate(last)+" · "+records.length+" entries":"";
- const o=lastF==="d"?"a":"d",p=filterActive(lastF)?lastF:(filterActive(o)?o:null),c=$("fCard");
+ if(b)a.push("party "+b);if(reach)a.push("reach "+reach);if(work)a.push("work "+work);if(f!==""||c!=="")a.push("chainage "+(f===""?"start":f)+" to "+(c===""?"end":c)+" m");return a.join(", ")}
+function workTotals(list){const o={};WORKS.forEach(w=>o[w]=0);list.forEach(r=>o[r.work]=(o[r.work]||0)+r.launch);return o}
+function workNote(o,exclude){return WORKS.filter(w=>w!==exclude).map(w=>w+" "+(o[w]||0)).join(" · ")}
+function totalForAll(w){let t=0;for(const r of records)if(r.work===w)t+=r.launch;return t}
+function workStats(list){const o={};WORKS.forEach(w=>o[w]={t:0,n:0});for(const r of list){const x=o[r.work]||(o[r.work]={t:0,n:0});x.t+=r.launch;x.n++}return o}
+function entWord(n){return n+(n===1?" entry":" entries")}
+function renderReachWorkBreakdown(work,reach,allTime){const rows=records.filter(r=>r.work===work&&r.reach===reach&& (allTime||r.date===today())),parties=new Map();rows.forEach(r=>{let p=parties.get(r.boat);if(!p)parties.set(r.boat,p={total:0,trips:[]});p.total+=r.launch;p.trips.push(r)});return [...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>`<div class="party-row"><div class="party-head"><span>${escape(name)}</span><b>Total: ${p.total}</b></div>${p.trips.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||chKey(a.chainage)-chKey(b.chainage)).map((r,i)=>`<div class="trip-row"><span>${allTime?escape(fmtDate(r.date))+" · ":""}Trip ${i+1} · ${escape(r.chainage||"—")}</span><b>${r.launch}</b></div>`).join("")}</div>`).join("")||`<div>No ${allTime?"cumulative":"today's"} entries for this reach</div>`}
+function renderReachTodayCards(){const reach=$("reach").value||DEFAULT_REACHES[0],todayList=dayItems(today()).filter(r=>r.reach===reach),todayStats=workStats(todayList),allList=records.filter(r=>r.reach===reach),allStats=workStats(allList);$("todayHeading").textContent="Today's Work — "+reach;$("cumulativeReach").textContent=reach;
+ const defs=[['Launching','todayTotal','todayNote','todayLaunchReach','cumLaunch','cumLaunchNote'],['Toe key','todayToe','todayToeNote','todayToeReach','cumToe','cumToeNote'],['Slope pitching','todaySlope','todaySlopeNote','todaySlopeReach','cumSlope','cumSlopeNote']];
+ defs.forEach(([w,tid,tnote,tp,cid,cNote])=>{const todayRows=todayList.filter(r=>r.work===w),workRows=allList.filter(r=>r.work===w),days=new Set(workRows.map(r=>r.date));$(tid).textContent=todayStats[w].t;$(tnote).textContent=entWord(todayStats[w].n);$(tp).innerHTML=renderReachWorkBreakdown(w,reach,false)+`<button type="button" class="secondary share-today" data-share-work="${w}" style="width:100%;margin-top:6px">Share to WhatsApp</button>`;$(cid).textContent=allStats[w].t;$(cNote).textContent=reach+" · "+days.size+" days · "+entWord(allStats[w].n)})}
+
+function updateCards(){
+ const ix=getIdx();let last="";for(const k of ix.m.keys())if(k>last)last=k;
+ const as=workStats(records);
+ const totalEl=$("allTotal"),noteEl=$("allNote"),toeEl=$("allToe"),toeNoteEl=$("allToeNote"),slopeEl=$("allSlope"),slopeNoteEl=$("allSlopeNote");
+ if(totalEl)totalEl.textContent=as["Launching"].t;
+ if(noteEl)noteEl.textContent=entWord(as["Launching"].n)+(last?" · all days till "+fmtDate(last):"");
+ if(toeEl)toeEl.textContent=as["Toe key"].t;
+ if(toeNoteEl)toeNoteEl.textContent=entWord(as["Toe key"].n);
+ if(slopeEl)slopeEl.textContent=as["Slope pitching"].t;
+ if(slopeNoteEl)slopeNoteEl.textContent=entWord(as["Slope pitching"].n);
+ const c=$("fCard");
+ if(!c)return;
+ const o=lastF==="d"?"a":"d",p=filterActive(lastF)?lastF:(filterActive(o)?o:null);
  if(!p){c.hidden=true;return}
- const list=filt(p);let t=0;const ds=new Set();list.forEach(r=>{t+=r.launch;ds.add(r.date)});
- c.hidden=false;$("fTotal").textContent=t;$("fNote").textContent=filterDesc(p)+" · "+list.length+" entries · "+ds.size+" days"}
+ const list=filt(p),work=$(p+"Work")?.value||"Launching",tot=workTotals(list),ds=new Set(list.map(r=>r.date));
+ const label=c.querySelector("label"),total=$("fTotal"),note=$("fNote");
+ if(!label||!total||!note)return;
+ const selected=list.filter(r=>r.work===work),t=selected.reduce((a,r)=>a+r.launch,0);
+ c.hidden=false;label.textContent="Filtered Total — "+work;total.textContent=t;note.textContent=workNote(tot,work)+" · "+filterDesc(p)+" · "+list.length+" entries · "+ds.size+" days";
+}
 function moreBtn(k,left){return left>0?`<div class="note" style="margin-top:10px">Day cards below show the latest days only. The totals above already include all days.</div><div class="actions"><button class="secondary" type="button" onclick="moreDays('${k}')">Show more days (${left} more)</button></div>`:""}
 window.moreDays=k=>{if(k==="D"){pgD+=31;renderDaily(true)}else{pgA+=7;renderAll(true)}};
 function renderDaily(more){if(!more)pgD=31;
  const list=filt("d"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgD);
- $("listDaily").innerHTML=dates.length?summaryHTML(list,filterActive("d"))+show.map(date=>`<div class="day">${dayHead(date,g[date])}</div>`).join("")+moreBtn("D",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+ $("listDaily").innerHTML=dates.length?summaryHTML(list,filterActive("d"),g)+show.map(date=>`<div class="day">${dayHead(date,g[date])}<div class="day-content" hidden>${dayDetails(g[date])}</div></div>`).join("")+moreBtn("D",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+function allEntriesPartyMarkup(items){
+ const parties=new Map();
+ items.forEach(r=>{const key=String(r.boat||"").trim();let p=parties.get(key);if(!p)parties.set(key,p={total:0,trips:[]});p.total+=Number(r.launch)||0;p.trips.push(r)});
+ return [...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>{
+  const trips=p.trips.slice().sort((a,b)=>WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||reachCmp(a.reach,b.reach)||chKey(a.chainage)-chKey(b.chainage)||String(a.id).localeCompare(String(b.id)));
+  return `<div class="all-party-card"><div class="all-party-head"><span class="daily-party-name">${escape(name)}</span><b>Total: ${p.total}</b></div>${trips.map((r,i)=>{const id=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"");return `<div class="all-trip-row"><div class="all-trip-info"><b>Trip ${i+1}: ${Number(r.launch)||0} bags</b><span>${escape(r.work)} · ${escape(r.reach)}</span><span>Chainage: ${escape(r.chainage||"—")}</span></div><div class="all-trip-actions"><button class="secondary" type="button" onclick="editEntry('${id}')">Edit</button><button class="danger" type="button" onclick="deleteEntry('${id}')">Delete</button></div></div>`}).join("")}</div>`;
+ }).join("")||'<div class="empty">No entries for this date.</div>';
+}
 function renderAll(more){if(!more)pgA=7;
  const list=filt("a"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgA);
- $("listAll").innerHTML=dates.length?summaryHTML(list,filterActive("a"))+show.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d)}`+d.items.slice().sort((x,y)=>byBoat(x.boat,y.boat)||chKey(x.chainage)-chKey(y.chainage)).map(r=>`<div class="entry"><div class="entrytop"><span>${escape(r.boat)}</span><span>Launching: ${r.launch}</span></div><div class="meta">Chainage: ${escape(r.chainage||"—")}</div><div class="entrybuttons"><button class="secondary" onclick="editEntry('${r.id}')">Edit</button><button class="danger" onclick="deleteEntry('${r.id}')">Delete</button></div></div>`).join("")+`</div>`}).join("")+moreBtn("A",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+ $("listAll").innerHTML=dates.length?summaryHTML(list,filterActive("a"),g)+show.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d)}<div class="day-content" hidden>${dayDetails(d)}<div class="all-party-list">${allEntriesPartyMarkup(d.items)}</div></div></div>`}).join("")+moreBtn("A",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+
 function render(){
- $("todayTotal").textContent=totalFor(today());
+ renderReachTodayCards();
+ if($("issuePanel")&&!$("issuePanel").hidden)renderIssueBalances();
  updateCards();
  fillChainSelects();
  if(!$("bodyDaily").hidden)renderDaily(true);
  if(!$("bodyAll").hidden)renderAll(true);
  updateInfo();bkCheck();
 }
-function toggle(n){const b=$("body"+n),open=b.hidden;b.hidden=!open;$("arrow"+n).textContent=open?"▼":"▶";if(open){fillChainSelects();n==="Daily"?renderDaily():renderAll()}}
-$("hdDaily").onclick=()=>toggle("Daily");
-$("hdAll").onclick=()=>toggle("All");
-function clearFilters(p,fn){["Date","DateTo","Boat","ChF","ChT"].forEach(k=>$(p+k).value="");fn();updateCards()}
-$("dClear").onclick=()=>clearFilters("d",renderDaily);$("aClear").onclick=()=>clearFilters("a",renderAll);
-function debounce(f,ms){let t;return()=>{clearTimeout(t);t=setTimeout(f,ms)}}
-const rdD=debounce(()=>{lastF="d";renderDaily();updateCards()},250),rdA=debounce(()=>{lastF="a";renderAll();updateCards()},250);
-["Date","DateTo","Boat","ChF","ChT"].forEach(k=>{["d","a"].forEach(p=>{const el=$(p+k),fn=p==="d"?rdD:rdA;el.addEventListener("input",fn);el.addEventListener("change",fn)})});
-function missing(r,launchRaw){const m=[];if(!r.date)m.push("Date");if(!r.boat)m.push("Boat No");if(String(launchRaw).trim()==="")m.push("Launching (Nos)");if(!r.chainage)m.push("Chainage");return m}
+function toggle(n){
+ const b=$("body"+n),other=n==="Daily"?"All":"Daily",ob=$("body"+other),open=b.hidden;
+ if(open){ob.hidden=true;$("arrow"+other).textContent="▶";closeDatePanels();}
+ b.hidden=!open;$("arrow"+n).textContent=open?"▼":"▶";
+ if(open){fillChainSelects();n==="Daily"?renderDaily():renderAll()}
+}
+// Main accordion headings must explicitly invoke their toggle handler.
+$("hdDaily").addEventListener("click",()=>toggle("Daily"));
+$("hdAll").addEventListener("click",()=>toggle("All"));
+// Live filters: refresh results immediately after every edit, selection, or clear.
+function refreshFilterResults(p){
+ const body=$(p==="d"?"bodyDaily":"bodyAll");
+ if(body.hidden)return;
+ const listId=p==="d"?"listDaily":"listAll";
+ const oldOpen=new Set([...$(listId).querySelectorAll(".day")].filter(day=>{const c=day.querySelector(".day-content");return c&&!c.hidden}).map(day=>day.querySelector(".dayhead span:first-child")?.textContent||""));
+ if(p==="d")renderDaily();else renderAll();
+ $(listId).querySelectorAll(".day").forEach(day=>{const head=day.querySelector(".dayhead"),content=day.querySelector(".day-content"),date=head?.querySelector("span:first-child")?.textContent||"";if(oldOpen.has(date)&&content){content.hidden=false;head.setAttribute("aria-expanded","true");const mark=head.querySelector("span:last-child");if(mark)mark.textContent=mark.textContent.replace(/[＋−]/g,"").trim()+"　−"}});
+ updateCards();
+}
+function clearFilterSet(p){closeFilterDD();["Date","DateTo","Boat","Reach","Work","ChF","ChT"].forEach(k=>{const el=$(p+k);if(el){el.value="";if(k==="Boat")el.dataset.suggested=""}});refreshFilterResults(p);updateCards()}
+["d","a"].forEach(p=>{
+ ["Date","DateTo","Boat","Reach","Work","ChF","ChT"].forEach(k=>{const el=$(p+k);if(!el)return;el.addEventListener("input",()=>refreshFilterResults(p));el.addEventListener("change",()=>refreshFilterResults(p));});
+ $(p+"Clear").addEventListener("click",()=>clearFilterSet(p));
+});
+
+function closeFilterDD(){document.querySelectorAll(".filter-combo .ddlist").forEach(x=>{x.hidden=true;x.closest(".combo")?.classList.remove("dd-open")});document.querySelectorAll(".filter-combo .dd").forEach(x=>{x.classList.remove("open");x.textContent="▼"})}
+function openFilterDD(id){const input=$(id),list=$(id+"List"),btn=$(id+"DD");if(!input||!list||!btn)return;const was=!list.hidden;closeFilterDD();if(was)return;let rows=[];
+ if(id.endsWith("Boat")){rows=allBoats().map(n=>ddRow(n,lastChain(n)?"last "+lastChain(n):""));list.innerHTML='<div class="ddt">Previous party names · scroll and tap</div>'+(rows.join("")||'<div class="ddi none">No previous entries yet</div>')}
+ else{const vals=new Set();records.forEach(r=>{const c=parseCh(r.chainage);if(c){vals.add(c.a);vals.add(c.b)}});const arr=[...vals].sort((a,b)=>a-b);list.innerHTML='<div class="ddt">Previous chainage values · scroll and tap</div>'+(arr.length?arr.map(v=>ddRow(String(v),"metres")).join(""):'<div class="ddi none">No previous chainage yet</div>')}
+ list.hidden=false;list.closest(".combo").classList.add("dd-open");btn.classList.add("open");btn.textContent="▲";
+}
+["dBoat","aBoat","dChF","dChT","aChF","aChT"].forEach(id=>{const b=$(id+"DD"),l=$(id+"List");if(b)b.addEventListener("click",()=>openFilterDD(id));if(l)l.addEventListener("click",e=>{const row=e.target.closest(".ddi");if(!row||!row.dataset.v)return;const input=$(id);input.value=row.dataset.v;if(id.endsWith("Boat"))input.dataset.suggested="1";input.dataset.selectedValue=input.value;closeFilterDD();const prefix=id[0];refreshFilterResults(prefix);});});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".filter-combo"))closeFilterDD()});
+// One Backspace clears a party name chosen from the suggestion list.
+// Support both physical-key events and Android soft-keyboard input events.
+function clearSelectedParty(el,id){
+ const clear=()=>{
+  el.value="";el.dataset.suggested="";el.dataset.selectedValue="";
+  if(id==="boat"){closeDD();updateInfo()}
+  else refreshFilterResults(id==="dBoat"?"d":"a");
+ };
+ el.addEventListener("beforeinput",e=>{
+  if(el.dataset.suggested==="1"&&e.inputType==="deleteContentBackward"){
+   if(e.cancelable)e.preventDefault();
+   clear();
+  }
+ },true);
+ el.addEventListener("keydown",e=>{
+  if(el.dataset.suggested==="1"&&(e.key==="Backspace"||e.keyCode===8||e.which===8)){
+   e.preventDefault();e.stopImmediatePropagation();clear();
+  }
+ },true);
+ el.addEventListener("input",e=>{
+  if(el.dataset.suggested==="1"){
+   if(e.inputType==="deleteContentBackward"||e.inputType==="deleteByCut"||
+      (el.dataset.selectedValue&&el.value!==el.dataset.selectedValue&&
+       el.dataset.selectedValue.startsWith(el.value))){
+    clear();return;
+   }
+   if(el.value!==el.dataset.selectedValue)el.dataset.suggested="";
+  }
+  if(id==="boat")updateInfo();
+ });
+}
+["boat","dBoat","aBoat"].forEach(id=>{const el=$(id);if(el)clearSelectedParty(el,id)});
+// Store the exact selected value whenever a suggestion row is tapped.
+function closeDatePanels(){document.querySelectorAll(".day-content:not([hidden])").forEach(panel=>{panel.hidden=true;const h=panel.parentElement&&panel.parentElement.querySelector(".dayhead");if(h){h.setAttribute("aria-expanded","false");const m=h.querySelector("span:last-child");if(m)m.textContent=m.textContent.replace(/[＋−]/g,"").trim()+"　＋"}})}
+function toggleDatePanel(head){
+ const day=head.closest(".day"),content=day&&day.querySelector(".day-content");if(!content)return;
+ const opening=content.hidden;content.hidden=!opening;head.setAttribute("aria-expanded",opening?"true":"false");
+ const marker=head.querySelector("span:last-child");if(marker)marker.textContent=marker.textContent.replace(/[＋−]/g,"").trim()+(opening?"　−":"　＋");
+}
+// Date headings toggle independently: several dates may stay expanded together.
+// Clicks inside any expanded date are protected; outside clicks close all dates.
+document.addEventListener("click",e=>{
+ const head=e.target.closest(".dayhead");
+ if(head){toggleDatePanel(head);return;}
+ if(e.target.closest(".day-content"))return;
+ closeDatePanels();
+});
+// Scrolling must not close date details or either main section.
+// Main sections are controlled only by their headings; date panels by date headings.
+
+function missing(r,launchRaw){const m=[];if(!r.date)m.push("Date");if(!r.boat)m.push("Party Name");if(String(launchRaw).trim()==="")m.push("Quantity (Nos)");if(!r.chainage)m.push("Chainage");return m}
 $("entryForm").addEventListener("submit",e=>{
- e.preventDefault();if(!ready){alert("Still loading saved entries. Please try again in a moment.");return}let r={date:$("date").value,boat:$("boat").value.trim(),launch:num($("launch").value),chainage:$("chainage").value.trim()};
+ e.preventDefault();if(!ready){alert("Still loading saved entries. Please try again in a moment.");return}let r={date:$("date").value,boat:$("boat").value.trim(),launch:num($("launch").value),chainage:$("chainage").value.trim(),reach:normReach($("reach").value),work:normWork($("work").value)};
  r.chainage=normCh(r.chainage);
  const m=missing(r,$("launch").value);
- if(m.length){alert("Please fill all four fields. Missing: "+m.join(", "));return}
+ if(m.length){alert("Please fill all required fields. Missing: "+m.join(", "));return}
  const pc=parseCh(r.chainage);
  if(!pc){if(!confirm("Chainage \""+r.chainage+"\" is not in the form 30+60, so the chainage filter will not find it. Save anyway?"))return}
  else if(pc.b-pc.a!==30){if(!confirm("Chainage "+r.chainage+" is "+(pc.b-pc.a)+" m wide, not 30 m. Save anyway?"))return}
- const dup=dayItems(r.date).some(x=>x.id!==editing&&x.date===r.date&&x.boat.toLowerCase()===r.boat.toLowerCase()&&x.chainage===r.chainage);
- if(dup&&!confirm("An entry for this date, boat and chainage already exists. Save another one?"))return
+ const dup=dayItems(r.date).some(x=>x.id!==editing&&x.date===r.date&&x.reach===r.reach&&x.work===r.work&&x.boat.toLowerCase()===r.boat.toLowerCase()&&x.chainage===r.chainage);
+ if(dup&&!confirm("An entry for this date, reach, work, party name and chainage already exists. Save another one?"))return
  const touched=[r.date];
  if(editing===null){r.id=newId();records.push(r)}else{const i=records.findIndex(x=>x.id===editing);if(i>=0){touched.push(records[i].date);r.id=editing;records[i]=r}else{r.id=newId();records.push(r)}}
  resetForm();persist(touched);
 });
-function resetForm(){const d=$("date").value;editing=null;$("entryForm").reset();$("date").value=d||today();$("formTitle").textContent="Add Launching Entry";$("saveBtn").textContent="Save Entry";$("cancelEdit").hidden=true;closeDD();updateInfo()}
-window.editEntry=id=>{let r=records.find(x=>x.id===id);if(!r)return;editing=id;$("date").value=r.date;$("boat").value=r.boat;$("launch").value=r.launch;$("chainage").value=r.chainage;$("formTitle").textContent="Edit Launching Entry";$("saveBtn").textContent="Update Entry";$("cancelEdit").hidden=false;updateInfo();window.scrollTo({top:0,behavior:"smooth"})};
+function resetForm(){const d=$("date").value,reach=$("reach").value||DEFAULT_REACHES[0],work=(WORKS.includes($("work").value)?$("work").value:"Launching");editing=null;$("entryForm").reset();$("date").value=d||today();$("reach").value=reach;$("work").value=work;try{localStorage.setItem("geoBagLastReach",reach);localStorage.setItem("geoBagLastWork",work)}catch(e){}$("formTitle").textContent="Add Entry";$("saveBtn").textContent="Save Entry";$("cancelEdit").hidden=true;closeDD();updateInfo()}
+window.editEntry=id=>{let r=records.find(x=>x.id===id);if(!r)return;editing=id;$("date").value=r.date;$("boat").value=r.boat;$("launch").value=r.launch;$("chainage").value=r.chainage;$("reach").value=r.reach;$("work").value=r.work;$("formTitle").textContent="Edit Entry";$("saveBtn").textContent="Update Entry";$("cancelEdit").hidden=false;renderReachPicker();renderReachTodayCards();updateInfo();window.scrollTo({top:0,behavior:"smooth"})};
 window.deleteEntry=id=>{if(confirm("Delete this entry?")){const i=records.findIndex(x=>x.id===id);if(i<0)return;const d=records[i].date;records.splice(i,1);if(editing===id)resetForm();persist([d])}};
 $("cancelEdit").onclick=resetForm;
-["date","boat","launch"].forEach(id=>{$(id).addEventListener("input",updateInfo);$(id).addEventListener("change",updateInfo)});
+["date","boat","launch","reach","work"].forEach(id=>{$(id).addEventListener("input",updateInfo);$(id).addEventListener("change",updateInfo)});
+ $("reach").addEventListener("change",()=>{if($("reach").value==="__add__"){const n=prompt("Enter new reach name:");if(n&&n.trim()){const v=normReach(n);saveExtraReach(v);fillReachSelects();$("reach").value=v}else $("reach").value=DEFAULT_REACHES[0]}updateInfo()});
 
+ $("reach").addEventListener("change",()=>{renderReachPicker();renderReachTodayCards()});
+["reach","work","boat"].forEach(id=>$(id).addEventListener("change",()=>{if(!editing){$("chainage").value="";loadChainMemory()}}));
+$("chainage").addEventListener("change",saveChainMemory);$("chainage").addEventListener("blur",saveChainMemory);$("boat").addEventListener("change",()=>{if(!editing){$("chainage").value="";loadChainMemory()}});
+
+function clearIssuePartyOnBackspace(e){const el=e.target;if(el.dataset.suggested==="1"&&(e.inputType==="deleteContentBackward"||e.key==="Backspace")){el.value="";el.dataset.suggested="";el.dataset.selectedValue="";if(e.preventDefault)e.preventDefault()}}$("issueParty").addEventListener("keydown",clearIssuePartyOnBackspace);$("issueParty").addEventListener("beforeinput",clearIssuePartyOnBackspace);
+function openIssuePartyDD(){const el=$("issuePartyList"),was=!el.hidden;document.querySelectorAll(".combo.dd-open").forEach(c=>{c.classList.remove("dd-open");const b=c.querySelector(".dd");if(b){b.classList.remove("open");b.textContent="▼"}const l=c.querySelector(".ddlist");if(l)l.hidden=true});if(was)return;const names=allBoats();el.innerHTML='<div class="ddt">Previous party names · scroll and tap</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No previous entries yet</div>');el.hidden=false;el.closest(".combo").classList.add("dd-open");$("issuePartyDD").classList.add("open");$("issuePartyDD").textContent="▲"}
+$("issuePartyDD").addEventListener("click",openIssuePartyDD);
+$("issuePartyList").addEventListener("click",e=>{const row=e.target.closest(".ddi");if(!row||!row.dataset.v)return;$("issueParty").value=row.dataset.v;$("issueParty").dataset.suggested="1";$("issueParty").dataset.selectedValue=row.dataset.v;$("issuePartyList").hidden=true;$("issuePartyList").closest(".combo").classList.remove("dd-open");$("issuePartyDD").classList.remove("open");$("issuePartyDD").textContent="▼"});
+
+
+
+function fillIssueReach(){const el=$("issueReach");if(!el)return;const cur=el.value||$("reach").value||DEFAULT_REACHES[0];el.innerHTML=allReaches().map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join("");el.value=allReaches().includes(cur)?cur:DEFAULT_REACHES[0]}
+function setIssuePanel(open){const panel=$("issuePanel");if(open){panel.hidden=false;requestAnimationFrame(()=>panel.classList.add("is-open"));fillIssueReach();$("issueDate").value=today();$("issueWork").value=$("work").value||"Launching";$("issueParty").value=$("boat").value||"";renderIssueBalances()}else{panel.classList.remove("is-open");setTimeout(()=>{if(!panel.classList.contains("is-open"))panel.hidden=true},340)}$("issueToggle").setAttribute("aria-expanded",String(open));$("issueToggle").textContent=open?"− Close Geo Bag Issue":"＋ Geo Bag Issue (Optional)"}
+$("issueToggle").addEventListener("click",()=>setIssuePanel($("issuePanel").hidden));$("issueClose").addEventListener("click",()=>setIssuePanel(false));
+// Reliable horizontal touch gestures: right swipe on main app opens issue panel; left swipe on panel closes it.
+(()=>{
+ const panel=$("issuePanel");let sx=0,sy=0,active=false,origin="";
+ const opened=()=>panel.classList.contains("is-open");
+ document.addEventListener("touchstart",e=>{
+  if(!e.touches||e.touches.length!==1)return;
+  const t=e.touches[0],target=e.target;
+  sx=t.clientX;sy=t.clientY;active=true;
+  origin=panel.contains(target)?"panel":((target.closest?.(".calc-launch-wrap,#calcFloat"))?"ignore":(opened()?"other":"main"));
+ },{passive:true,capture:true});
+ document.addEventListener("touchend",e=>{
+  if(!active||!e.changedTouches||!e.changedTouches.length)return;
+  const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;active=false;
+  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  if(origin==="main"&&dx>0&&!opened())setIssuePanel(true);
+  else if(origin==="panel"&&dx<0&&opened())setIssuePanel(false);
+ },{passive:true,capture:true});
+ document.addEventListener("touchcancel",()=>{active=false;origin=""},{passive:true,capture:true});
+ // Pointer fallback for devices/WebViews that do not dispatch touch events.
+ let px=0,py=0,pactive=false,porigin="";
+ document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;px=e.clientX;py=e.clientY;pactive=true;porigin=panel.contains(e.target)?"panel":(opened()?"other":"main")},{capture:true,passive:true});
+ document.addEventListener("pointerup",e=>{if(!pactive)return;pactive=false;const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(porigin==="main"&&dx>0&&!opened())setIssuePanel(true);else if(porigin==="panel"&&dx<0&&opened())setIssuePanel(false)},{capture:true,passive:true});
+ document.addEventListener("pointercancel",()=>pactive=false,{capture:true,passive:true});
+})();
+$("issueForm").addEventListener("submit",e=>{e.preventDefault();const x={id:issueEditingId||newId(),kind:"issue",date:$("issueDate").value,reach:$("issueReach").value,work:normWork($("issueWork").value),party:$("issueParty").value.trim(),qty:num($("issueQty").value)};if(!x.date||!x.reach||!x.party||x.qty<1){alert("Please enter issue date, reach, work type, party name and quantity.");return}if(issueEditingId){const i=issueRecords.findIndex(q=>q.id===issueEditingId);if(i>=0)issueRecords[i]=x;else issueRecords.push(x)}else issueRecords.push(x);saveIssues();cancelIssueEdit();renderIssueBalances()});
+$("exportIssues").addEventListener("click",()=>exportIssueXlsx());
 
 function toCSV(rows){return rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n")}
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent||"")||((navigator.platform||"")==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -251,19 +849,10 @@ function fmtDate(d){const p=String(d).split("-");return p.length===3?p[2]+"-"+p[
 function parseDate(x){x=String(x).trim();let m=x.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");return x}
 const COL=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
 function byBoat(a,b){return COL.compare(a,b)}
-/* merged=true: one row per boat per day (Day-wise Totals). merged=false: every entry, with Chainage (Backup). */
+/* merged=true: one row per party per day (Day-wise Totals). merged=false: every entry, with Chainage (Backup). */
 function layoutCSV(merged,list){
- const g=groups(list||records),rows=[merged?["Date","Boat No","Launching (Nos)"]:["Date","Boat No","Launching (Nos)","Chainage"]];
- Object.keys(g).sort().forEach(date=>{
-  const d=g[date];let list;
-  if(merged)list=Object.values(d.boats).sort((a,b)=>byBoat(a.name,b.name)).map(b=>[b.name,b.total]);
-  else list=d.items.map((r,i)=>({r,i})).sort((x,y)=>byBoat(x.r.boat,y.r.boat)||x.i-y.i).map(o=>[o.r.boat,o.r.launch,o.r.chainage]);
-  const n=rows.length+1,first=n+1,last=n+list.length;
-  
-  rows.push(merged?[fmtDate(date),"DAY TOTAL","=SUM(C"+first+":C"+last+")"]:[fmtDate(date),"DAY TOTAL","=SUM(C"+first+":C"+last+")",""]);
-  list.forEach(x=>rows.push(merged?["",x[0],x[1]]:["",x[0],x[1],x[2]]));
- });
- if(rows.length>1){const n=rows.length,gt=Object.values(g).reduce((a,d)=>a+d.total,0);rows.push(merged?["","GRAND TOTAL","=SUMIF(B2:B"+n+",\"DAY TOTAL\",C2:C"+n+")"]:["","GRAND TOTAL","=SUMIF(B2:B"+n+",\"DAY TOTAL\",C2:C"+n+")",""])}
+ const rows=[["Date","Work","Reach","Party Name","Quantity (Nos)","Chainage"]];
+ (list||records).slice().sort((a,b)=>a.date.localeCompare(b.date)||WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||reachCmp(a.reach,b.reach)||byBoat(a.boat,b.boat)||chKey(a.chainage)-chKey(b.chainage)).forEach(r=>rows.push([fmtDate(r.date),r.work,r.reach,r.boat,r.launch,r.chainage]));
  return toCSV(rows);
 }
 function parseCSV(t){t=t.replace(/^\ufeff/,"");const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";rows.push(row);row=[]}else f+=c}if(f!==""||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==""))}
@@ -272,72 +861,173 @@ const XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.she
 const XML_HEAD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 function xe(s){s=String(s==null?"":s);return /[&<>"]/.test(s)?s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"):s}
 function colName(i){return String.fromCharCode(65+i)}
-function sCell(ref,st,t){return '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xe(t)+'</t></is></c>'}
-function nCell(ref,st,n){return '<c r="'+ref+'" s="'+st+'"><v>'+n+'</v></c>'}
-function fCell(ref,st,f,v){return '<c r="'+ref+'" s="'+st+'"><f>'+f+'</f><v>'+v+'</v></c>'}
-function eCell(ref,st){return '<c r="'+ref+'" s="'+st+'"/>'}
-function layoutModel(merged,list){const g=groups(list||records);return Object.keys(g).sort().map(date=>{const d=g[date];let list;
- if(merged)list=Object.values(d.boats).sort((a,b)=>byBoat(a.name,b.name)).map(b=>[b.name,b.total,""]);
- else list=d.items.map((r,i)=>({r,i})).sort((x,y)=>byBoat(x.r.boat,y.r.boat)||chKey(x.r.chainage)-chKey(y.r.chainage)||x.i-y.i).map(o=>[o.r.boat,o.r.launch,o.r.chainage]);
- return{date,total:d.total,list}})}
-function sheetXML(merged,srcList){
- const cols=merged?3:4,rows=[];let r=1;
- const heads=merged?["Date","Boat No","Launching (Nos)"]:["Date","Boat No","Launching (Nos)","Chainage"];
- rows.push('<row r="1">'+heads.map((h,i)=>sCell(colName(i)+"1",1,h)).join("")+'</row>');
- const model=layoutModel(merged,srcList);
- model.forEach(d=>{
-  r++;const first=r+1,lastR=r+d.list.length;
-  let x=sCell("A"+r,2,fmtDate(d.date))+sCell("B"+r,2,"DAY TOTAL")+fCell("C"+r,3,"SUM(C"+first+":C"+lastR+")",d.total);
-  if(!merged)x+=eCell("D"+r,2);
-  rows.push('<row r="'+r+'">'+x+'</row>');
-  d.list.forEach(it=>{r++;let y=sCell("B"+r,4,it[0])+nCell("C"+r,5,it[1]);if(!merged)y+=it[2]?sCell("D"+r,6,it[2]):eCell("D"+r,6);rows.push('<row r="'+r+'">'+y+'</row>')});
+let ssCount=0,ssValues=[],ssMap=new Map();
+function sCell(ref,st,t,omitRef){const v=String(t??"");let i=ssMap.get(v);if(i===undefined){i=ssValues.length;ssMap.set(v,i);ssValues.push(v)}ssCount++;return '<c'+(omitRef?'':' r="'+ref+'"')+' s="'+st+'" t="s"><v>'+i+'</v></c>'}
+function sharedStringsXML(){return XML_HEAD+'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="'+ssCount+'" uniqueCount="'+ssValues.length+'">'+ssValues.map(v=>'<si><t xml:space="preserve">'+xe(v)+'</t></si>').join("")+'</sst>'}
+function nCell(ref,st,n,omitRef){return '<c'+(omitRef?'':' r="'+ref+'"')+' s="'+st+'"><v>'+n+'</v></c>'}
+function fCell(ref,st,f,v,omitRef){return '<c'+(omitRef?'':' r="'+ref+'"')+' s="'+st+'"><f>'+f+'</f><v>'+v+'</v></c>'}
+function eCell(ref,st,omitRef){return '<c'+(omitRef?'':' r="'+ref+'"')+' s="'+st+'"/>'}
+function workModel(merged,srcList,work){
+ const byDate=new Map();
+ for(const x of (srcList||records))if(x.work===work){let a=byDate.get(x.date);if(!a)byDate.set(x.date,a=[]);a.push(x)}
+ const dates=[...byDate.keys()].sort();
+ return dates.map(date=>{const items=byDate.get(date);let list;
+  if(merged){const m=new Map();items.forEach(x=>{const k=x.reach+"|"+x.boat.toLowerCase();const q=m.get(k)||{reach:x.reach,boat:x.boat,qty:0};q.qty+=x.launch;m.set(k,q)});list=[...m.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||byBoat(a.boat,b.boat)).map(x=>[x.reach,x.boat,x.qty,""])}
+  else list=items.map((x,i)=>({x,i})).sort((a,b)=>reachCmp(a.x.reach,b.x.reach)||byBoat(a.x.boat,b.x.boat)||chKey(a.x.chainage)-chKey(b.x.chainage)||a.i-b.i).map(o=>[o.x.reach,o.x.boat,o.x.launch,o.x.chainage]);
+  return{date,total:items.reduce((a,x)=>a+x.launch,0),list}
  });
- if(model.length){const lastData=r,gt=model.reduce((a,d)=>a+d.total,0);r+=2;
-  let g=eCell("A"+r,7)+sCell("B"+r,7,"GRAND TOTAL")+fCell("C"+r,8,'SUMIF(B2:B'+lastData+',"DAY TOTAL",C2:C'+lastData+')',gt);if(!merged)g+=eCell("D"+r,7);
-  rows.push('<row r="'+r+'">'+g+'</row>');
-  const bt={};(srcList||records).forEach(x=>{const k=x.boat.toLowerCase();(bt[k]||(bt[k]={name:x.boat,total:0})).total+=x.launch});
-  r+=2;rows.push('<row r="'+r+'">'+sCell("A"+r,1,"")+sCell("B"+r,1,"BOAT-WISE TOTAL")+sCell("C"+r,1,"Launching (Nos)")+(merged?"":sCell("D"+r,1,""))+'</row>');
-  Object.values(bt).sort((a,b)=>byBoat(a.name,b.name)).forEach(b=>{r++;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+sCell("B"+r,4,b.name)+fCell("C"+r,5,"SUMPRODUCT(($B$2:$B$"+lastData+"=B"+r+")*$C$2:$C$"+lastData+")",b.total)+(merged?"":eCell("D"+r,6))+'</row>')})}
- return XML_HEAD+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+colName(cols-1)+r+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="30" customWidth="1"/><col min="3" max="3" width="18" customWidth="1"/>'+(merged?"":'<col min="4" max="4" width="14" customWidth="1"/>')+'</cols><sheetData>'+rows.join("")+'</sheetData><pageMargins left="0.75" right="0.75" top="1" bottom="1" header="0.5" footer="0.5"/></worksheet>';
+}
+function prepareWorkbook(srcList,merged){
+ const source=srcList||records,byWork={},reachTotals={},boatTotals={},stats={},reachSet=new Set(DEFAULT_REACHES),totalsByReach=new Map(),workTotalsAll={},lastBy={};
+ WORKS.forEach(w=>{byWork[w]=new Map();reachTotals[w]=new Map();boatTotals[w]=new Map();stats[w]={days:new Set(),entries:0,pairs:new Set()};workTotalsAll[w]=0});
+ for(const x of source){const w=x.work,days=byWork[w];if(!days)continue;let d=days.get(x.date);if(!d)days.set(x.date,d={items:[],total:0,merged:new Map()});d.items.push(x);d.total+=x.launch;
+  reachSet.add(x.reach);reachTotals[w].set(x.reach,(reachTotals[w].get(x.reach)||0)+x.launch);boatTotals[w].set(x.boat,(boatTotals[w].get(x.boat)||0)+x.launch);
+  let rt=totalsByReach.get(x.reach);if(!rt)totalsByReach.set(x.reach,rt={});rt[w]=(rt[w]||0)+x.launch;workTotalsAll[w]+=x.launch;
+  const st=stats[w];st.days.add(x.date);st.entries++;st.pairs.add(x.date+"|"+x.reach+"|"+x.boat.toLowerCase());
+  if(merged){const k=x.reach+"|"+x.boat.toLowerCase();let q=d.merged.get(k);if(!q)d.merged.set(k,q={reach:x.reach,boat:x.boat,qty:0});q.qty+=x.launch}
+ }
+ const models={};WORKS.forEach(w=>{const days=byWork[w];models[w]=[...days.keys()].sort().map(date=>{const d=days.get(date);let list;
+   if(merged)list=[...d.merged.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||byBoat(a.boat,b.boat)).map(x=>[x.reach,x.boat,x.qty,""]);
+   else list=d.items.map((x,i)=>({x,i})).sort((a,b)=>reachCmp(a.x.reach,b.x.reach)||byBoat(a.x.boat,b.x.boat)||chKey(a.x.chainage)-chKey(b.x.chainage)||a.i-b.i).map(o=>[o.x.reach,o.x.boat,o.x.launch,o.x.chainage]);
+   return{date,total:d.total,list}});const st=stats[w];lastBy[w]=Math.max(2,1+st.days.size+(merged?st.pairs.size:st.entries))});
+ return{models,reachTotals,boatTotals,reaches:[...reachSet].sort(reachCmp),totalsByReach,workTotalsAll,lastBy};
+}
+function sheetXML(merged,srcList,work,prepared){
+ const p=prepared||prepareWorkbook(srcList,merged),rows=[];let r=1,model=p.models[work]||[],reachTotals=p.reachTotals[work]||new Map(),boatTotals=p.boatTotals[work]||new Map();
+ rows.push('<row r="1">'+["Date","Reach","Party Name","Quantity (Nos)",...(merged?[]:["Chainage"])].map((h,i)=>sCell(colName(i)+"1",1,h)).join("")+'</row>');
+ model.forEach(d=>{r++;const first=r+1,lastR=r+d.list.length;
+  rows.push('<row r="'+r+'">'+sCell("A"+r,2,fmtDate(d.date))+sCell("B"+r,2,"DAY TOTAL")+eCell("C"+r,2)+fCell("D"+r,3,"SUM(D"+first+":D"+lastR+")",d.total)+(merged?"":eCell("E"+r,2))+'</row>');
+  d.list.forEach(it=>{r++;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+sCell("B"+r,4,it[0])+sCell("C"+r,4,it[1])+nCell("D"+r,5,it[2])+(merged?"":(it[3]?sCell("E"+r,6,it[3]):eCell("E"+r,6)))+'</row>')});
+ });
+ const lastData=r;
+ if(model.length){
+  const gt=model.reduce((a,d)=>a+d.total,0);r+=2;rows.push('<row r="'+r+'">'+eCell("A"+r,7)+sCell("B"+r,7,"GRAND TOTAL")+eCell("C"+r,7)+fCell("D"+r,8,'SUMIF(B2:B'+lastData+',"DAY TOTAL",D2:D'+lastData+')',gt)+(merged?"":eCell("E"+r,7))+'</row>');
+  const reaches=[...reachTotals.keys()].sort(reachCmp);
+  r+=2;rows.push('<row r="'+r+'">'+sCell("A"+r,1,"")+sCell("B"+r,1,"REACH-WISE TOTAL")+sCell("C"+r,1,"")+sCell("D"+r,1,"Quantity (Nos)")+(merged?"":sCell("E"+r,1,""))+'</row>');
+  reaches.forEach(n=>{r++;const v=reachTotals.get(n)||0;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+sCell("B"+r,4,n)+eCell("C"+r,4)+fCell("D"+r,5,'SUMPRODUCT(($B$2:$B$'+lastData+'=B'+r+')*$D$2:$D$'+lastData+')',v)+(merged?"":eCell("E"+r,6))+'</row>')});
+  r+=2;rows.push('<row r="'+r+'">'+sCell("A"+r,1,"")+sCell("B"+r,1,"PARTY-WISE TOTAL")+sCell("C"+r,1,"Party Name")+sCell("D"+r,1,"Quantity (Nos)")+(merged?"":sCell("E"+r,1,""))+'</row>');
+  const boats=[...boatTotals.keys()].sort(byBoat);
+  boats.forEach(b=>{r++;const v=boatTotals.get(b)||0;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+eCell("B"+r,4)+sCell("C"+r,4,b)+fCell("D"+r,5,'SUMPRODUCT(($C$2:$C$'+lastData+'=C'+r+')*$D$2:$D$'+lastData+')',v)+(merged?"":eCell("E"+r,6))+'</row>')});
+ }
+ const lastCol=merged?"D":"E";
+ return XML_HEAD+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+lastCol+r+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="30" customWidth="1"/><col min="3" max="3" width="24" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/>'+(merged?"":'<col min="5" max="5" width="14" customWidth="1"/>')+'</cols><sheetData>'+rows.join("")+'</sheetData><pageMargins left="0.75" right="0.75" top="1" bottom="1" header="0.5" footer="0.5"/></worksheet>';
+}
+function reachSummaryXML(srcList,merged,prepared){
+ const p=prepared||prepareWorkbook(srcList,merged),reaches=p.reaches,rows=[];
+ rows.push('<row r="1">'+["Reach",...WORKS,"TOTAL"].map((h,i)=>sCell(colName(i)+"1",1,h)).join("")+'</row>');
+ reaches.forEach((reach,i)=>{const r=i+2,a=p.totalsByReach.get(reach)||{};let row=sCell("A"+r,4,reach),total=0;
+  WORKS.forEach((w,j)=>{const col=colName(j+1),v=a[w]||0,last=p.lastBy[w];total+=v;row+=fCell(col+r,5,"SUMIF('"+w+"'!$B$2:$B$"+last+",$A"+r+",'"+w+"'!$D$2:$D$"+last+")",v)});
+  row+=fCell("E"+r,5,"SUM(B"+r+":D"+r+")",total);rows.push('<row r="'+r+'">'+row+'</row>')});
+ const r=reaches.length+2,totals=WORKS.map(w=>p.workTotalsAll[w]||0);
+ rows.push('<row r="'+r+'">'+sCell("A"+r,7,"GRAND TOTAL")+["B","C","D"].map((c,i)=>fCell(c+r,8,"SUM("+c+"2:"+c+(r-1)+")",totals[i])).join("")+fCell("E"+r,8,"SUM(E2:E"+(r-1)+")",totals.reduce((a,x)=>a+x,0))+'</row>');
+ return XML_HEAD+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:E'+r+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="5" width="20" customWidth="1"/></cols><sheetData>'+rows.join("")+'</sheetData></worksheet>';
 }
 const STYLES_XML=XML_HEAD+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font><font><b/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><i/><name val="Arial"/></font><font><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment indent="2"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
-const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+const CRC_T=(()=>{const t=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[0][n]=c>>>0}for(let n=0;n<256;n++){let c=t[0][n];for(let k=1;k<4;k++){c=t[0][c&255]^(c>>>8);t[k][n]=c>>>0}}return t})();
+function crc32(b){let c=0xFFFFFFFF,i=0;while(i+4<=b.length){c^=b[i]|(b[i+1]<<8)|(b[i+2]<<16)|(b[i+3]<<24);c=(CRC_T[3][c&255]^CRC_T[2][(c>>>8)&255]^CRC_T[1][(c>>>16)&255]^CRC_T[0][c>>>24])>>>0;i+=4}while(i<b.length)c=CRC_T[0][(c^b[i++])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 async function deflateRaw(u8){const cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
-async function makeZip(files){
- const enc=new TextEncoder(),parts=[],cen=[],canZ=typeof CompressionStream!=="undefined"&&typeof DecompressionStream!=="undefined";let off=0;
- for(const f of files){const nb=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);let body=d,method=0;
-  if(canZ&&d.length>4000){try{const z=await deflateRaw(d);if(z.length<d.length){body=z;method=8}}catch(e){}}
-  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,method,true);lh.setUint16(12,23928,true);lh.setUint32(14,crc,true);lh.setUint32(18,body.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);
-  parts.push(new Uint8Array(lh.buffer),nb,body);
-  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,method,true);ch.setUint16(14,23928,true);ch.setUint32(16,crc,true);ch.setUint32(20,body.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
-  cen.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+body.length}
+async function packZipFile(f){
+ const enc=new TextEncoder(),nb=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);let body=d,method=0;
+ if(typeof CompressionStream!=="undefined"&&typeof DecompressionStream!=="undefined"&&d.length>4000){try{const z=await deflateRaw(d);if(z.length<d.length){body=z;method=8}}catch(e){}}
+ return{nb,body,method,crc,rawLength:d.length}}
+async function makeZip(jobs){
+ const packed=await Promise.all(jobs),parts=[],cen=[];let off=0;
+ for(const f of packed){
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,f.method,true);lh.setUint16(12,23928,true);lh.setUint32(14,f.crc,true);lh.setUint32(18,f.body.length,true);lh.setUint32(22,f.rawLength,true);lh.setUint16(26,f.nb.length,true);
+  parts.push(new Uint8Array(lh.buffer),f.nb,f.body);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,f.method,true);ch.setUint16(14,23928,true);ch.setUint32(16,f.crc,true);ch.setUint32(20,f.body.length,true);ch.setUint32(24,f.rawLength,true);ch.setUint16(28,f.nb.length,true);ch.setUint32(42,off,true);
+  cen.push(new Uint8Array(ch.buffer),f.nb);off+=30+f.nb.length+f.body.length}
  let cs=0;cen.forEach(c=>cs+=c.length);
- const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,packed.length,true);end.setUint16(10,packed.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
  const all=parts.concat(cen,[new Uint8Array(end.buffer)]);let n=0;all.forEach(p=>n+=p.length);const out=new Uint8Array(n);let o=0;all.forEach(p=>{out.set(p,o);o+=p.length});return out}
-function buildXlsx(merged,srcList){return makeZip([
- {name:"[Content_Types].xml",text:XML_HEAD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
- {name:"_rels/.rels",text:XML_HEAD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
- {name:"xl/workbook.xml",text:XML_HEAD+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Launching Register" sheetId="1" r:id="rId1"/></sheets></workbook>'},
- {name:"xl/_rels/workbook.xml.rels",text:XML_HEAD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
- {name:"xl/styles.xml",text:STYLES_XML},
- {name:"xl/worksheets/sheet1.xml",text:sheetXML(merged,srcList)}])}
+function buildXlsx(merged,srcList,singleWork){
+ ssCount=0;ssValues=[];ssMap=new Map();
+ const prepared=prepareWorkbook(srcList||records,merged);
+ const sheetWorks=singleWork?[singleWork]:WORKS;
+ const sheetNames=singleWork?[singleWork]:[...WORKS,"Reach Summary"];
+ const sheetCount=sheetNames.length;
+ const files=[
+  {name:"[Content_Types].xml",text:XML_HEAD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+sheetNames.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'},
+  {name:"_rels/.rels",text:XML_HEAD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:"xl/workbook.xml",text:XML_HEAD+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheetNames.map((name,i)=>'<sheet name="'+xe(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'},
+  {name:"xl/_rels/workbook.xml.rels",text:XML_HEAD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheetNames.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheetCount+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId'+(sheetCount+2)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>'},
+  {name:"xl/styles.xml",text:STYLES_XML}
+ ];
+ sheetWorks.forEach((w,i)=>files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:sheetXML(merged,srcList,w,prepared)}));
+ if(!singleWork)files.push({name:"xl/worksheets/sheet4.xml",text:reachSummaryXML(srcList,merged,prepared)});
+ files.push({name:"xl/sharedStrings.xml",text:""});
+ const jobs=files.map(packZipFile);jobs[jobs.length-1]=packZipFile({name:"xl/sharedStrings.xml",text:sharedStringsXML()});
+ return makeZip(jobs);
+}
 function toB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
-async function saveXlsx(merged,name,srcList){
+async function saveXlsx(merged,name,srcList,singleWork){
  const csvName=name.replace(/\.xlsx$/,".csv");
  try{
-  const u8=await buildXlsx(merged,srcList);
+  const u8=await buildXlsx(merged,srcList,singleWork);
   if(window.Android&&Android.saveFile){Android.saveFile(toB64(u8),name,XLSX_MIME);return}
   if(window.Android){alert("Excel export needs the latest app version (MainActivity.java). Saving a CSV instead.");saveCSV(layoutCSV(merged,srcList),csvName);return}
   const blob=new Blob([u8],{type:XLSX_MIME});if(shareFile(blob,name,XLSX_MIME))return;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
  }catch(e){alert("Excel export failed. Saving a CSV instead.");saveCSV(layoutCSV(merged,srcList),csvName)}
 }
+function issueExcelCell(ref,value){
+ const v=String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+ return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+v+'</t></is></c>';
+}
+function issueExcelNumber(ref,value){return '<c r="'+ref+'"><v>'+String(Number(value)||0)+'</v></c>'}
+async function exportIssueXlsx(){
+ const selectedDate=$("issueDate")?.value||today();
+ const dailyIssues=issueRecords.filter(x=>x.date===selectedDate),dailyShifts=shiftRecords.filter(x=>x.date===selectedDate);
+ if(!dailyIssues.length&&!dailyShifts.length){alert("No Geo Bag Issue records for "+fmtDate(selectedDate)+" to export.");return}
+ try{
+  const headers=["Date","Reach","Work Type","Party Name","Transaction","Other Party / Godown","Quantity","Same-day Work","Available Balance"];
+  const sorted=dailyIssues.map(x=>({...x,kind:"Issue",other:"",quantity:Number(x.qty)||0})).concat(dailyShifts.map(t=>({date:t.date,reach:t.reach,work:t.work,party:t.kind==="return"?t.from:(t.from+" → "+t.to),kind:t.kind==="return"?"Return to Godown":"Shift",other:t.kind==="return"?"Godown":t.to,quantity:Number(t.qty)||0}))).sort((a,b)=>a.date.localeCompare(b.date)||reachCmp(a.reach,b.reach));
+  const rows=['<row r="1">'+headers.map((h,i)=>issueExcelCell(colName(i)+"1",h)).join("")+'</row>'];
+  sorted.forEach((x,i)=>{const r=i+2,used=records.filter(q=>q.date===x.date&&normReach(q.reach)===normReach(x.reach)&&normWork(q.work)===normWork(x.work)&&String(q.boat||"").trim().toLowerCase()===String(x.party||"").trim().toLowerCase()).reduce((n,q)=>n+(Number(q.launch)||0),0),available=x.kind==="Issue"?partyBalance(x.date,x.reach,x.work,x.party):0;
+   rows.push('<row r="'+r+'">'+issueExcelCell('A'+r,fmtDate(x.date))+issueExcelCell('B'+r,x.reach)+issueExcelCell('C'+r,normWork(x.work))+issueExcelCell('D'+r,x.party)+issueExcelCell('E'+r,x.kind)+issueExcelCell('F'+r,x.other||"")+issueExcelNumber('G'+r,x.quantity)+issueExcelNumber('H'+r,used)+issueExcelNumber('I'+r,available)+'</row>')});
+  const xmlHead='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const sheet=xmlHead+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:I'+(sorted.length+1)+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'+rows.join("")+'</sheetData></worksheet>';
+  const files=[
+   {name:"[Content_Types].xml",text:xmlHead+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'},
+   {name:"_rels/.rels",text:xmlHead+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:"xl/workbook.xml",text:xmlHead+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Geo Bag Issue" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+   {name:"xl/_rels/workbook.xml.rels",text:xmlHead+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+   {name:"xl/worksheets/sheet1.xml",text:sheet}
+  ];
+  const u8=await makeZip(files.map(packZipFile)),name="GBissue_"+selectedDate.replace(/-/g,"")+"_"+stamp()+".xlsx";
+  if(window.Android&&Android.saveFile)Android.saveFile(toB64(u8),name,XLSX_MIME);else{const blob=new Blob([u8],{type:XLSX_MIME}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+ }catch(e){console.error(e);alert("Geo Bag Issue Excel export failed: "+(e.message||e))}
+}
+function issueImportGrid(rows){
+ if(!rows||!rows.length)return [];
+ const h=rows[0].map(x=>String(x||"").trim().toLowerCase());
+ const ix={date:h.findIndex(x=>x.includes("date")),reach:h.findIndex(x=>x.includes("reach")),work:h.findIndex(x=>x.includes("work")),party:h.findIndex(x=>x.includes("party")||x.includes("boat")),qty:h.findIndex(x=>/bags? issued|issued|quantity|qty/.test(x)),transaction:h.findIndex(x=>x.includes("transaction")),other:h.findIndex(x=>x.includes("other party")),sameDayWork:h.findIndex(x=>x.includes("same-day work")||x.includes("same day work"))};
+ if(ix.date<0||ix.reach<0||ix.work<0||ix.party<0||ix.qty<0)return [];
+ const out=[];for(let i=1;i<rows.length;i++){const r=rows[i]||[];let d=String(r[ix.date]??"").trim();if(/^\d{5}(\.\d+)?$/.test(d)){const dt=new Date(Math.round((Number(d)-25569)*864e5));d=dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0")}else d=parseDate(d);
+  const reach=normReach(r[ix.reach]),work=normWork(r[ix.work]),party=String(r[ix.party]??"").trim(),qty=num(r[ix.qty]);if(!d||!reach||!party||qty<=0)continue;const tr=ix.transaction>=0?String(r[ix.transaction]||"").trim().toLowerCase():"";if(tr.includes("return")&&ix.other>=0){out.push({kind:"return",date:d,reach,work,from:party.split(" → ")[0]||party,to:"Godown",qty});}else if(tr.includes("shift")&&ix.other>=0){const other=String(r[ix.other]||"").trim();const parts=party.split(" → ");if(other)out.push({kind:"shift",date:d,reach,work,from:parts[0]||party,to:other,qty});}else out.push({kind:"issue",date:d,reach,work,party,qty,...(ix.sameDayWork>=0?{sameDayWork:Math.max(0,num(r[ix.sameDayWork]))}:{})});}
+ return out;
+}
+$("importIssues").addEventListener("click",()=>$("importIssueFile").click());
+$("importIssueFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;await busyOn("Reading Issue Excel…");
+ try{if(!/\.xlsx$/i.test(file.name)){alert("Please select an .xlsx Issue Excel file.");return}if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please use a recent Android browser or app version.");return}
+  const sheets=gridsFromXlsx(await unzipFiles(await readAs(file,"buf")));let incoming=[];for(const sh of sheets){const part=issueImportGrid(sh.rows);incoming.push(...part)}
+  if(!incoming.length){alert("No valid Issue rows found. Required columns: Issue Date, Reach, Work Type, Party Name, Bags Issued.");return}
+  const pool=new Set();issueRecords.forEach(x=>pool.add(["issue",x.date,normReach(x.reach),normWork(x.work),String(x.party).trim().toLowerCase(),Number(x.qty)].join("|")));shiftRecords.forEach(x=>pool.add([x.kind,x.date,normReach(x.reach),normWork(x.work),String(x.from).trim().toLowerCase(),String(x.to).trim().toLowerCase(),Number(x.qty)].join("|")));
+  const fresh=[],enrichments=[];incoming.forEach(x=>{const k=x.kind==="issue"?["issue",x.date,x.reach,x.work,x.party.toLowerCase(),x.qty].join("|"):[x.kind,x.date,x.reach,x.work,x.from.toLowerCase(),x.to.toLowerCase(),x.qty].join("|");if(!pool.has(k)){fresh.push(x);pool.add(k)}else if(x.kind==="issue"&&Number.isFinite(Number(x.sameDayWork))){const old=issueRecords.find(q=>["issue",q.date,normReach(q.reach),normWork(q.work),String(q.party||"").trim().toLowerCase(),Number(q.qty)].join("|")===k);if(old&&Number(old.sameDayWork)!==Math.max(0,Number(x.sameDayWork)||0)&&!enrichments.some(v=>v.old===old)){enrichments.push({old,value:Math.max(0,Number(x.sameDayWork)||0)});}}});
+  if(!fresh.length&&!enrichments.length){alert("All "+incoming.length+" Issue rows are already imported. No duplicate records added.");return}
+  if(confirm("Import "+fresh.length+" new Issue / Shift / Return records and refresh imported work quantities on "+enrichments.length+" existing Issue records?")){enrichments.forEach(v=>v.old.sameDayWork=v.value);fresh.forEach(x=>{if(x.kind==="issue"){const {kind,...v}=x;issueRecords.push({...v,id:newId()})}else shiftRecords.push({...x,id:newId()})});saveIssues();renderIssueBalances();alert("Import complete. New records: "+fresh.length+". Existing records updated with same-day work: "+enrichments.length+".")}
+ }catch(err){console.error(err);alert("Could not read this Issue Excel file: "+(err.message||err))}finally{busyOff()}
+});
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
 function exportFiltered(p,merged,base){const list=filt(p);if(!list.length){alert("No entries match the current filter.");return}
- withBusy("Preparing Excel…",()=>saveXlsx(merged,base+(filterActive(p)?"_Filtered":"")+"_"+stamp()+".xlsx",list))}
-$("exportBtn").onclick=()=>withBusy("Preparing Excel backup…",async()=>{await saveXlsx(false,"Geo_Bag_Launching_Register_"+stamp()+".xlsx");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}bkCheck()});
-$("exportDaily").onclick=()=>exportFiltered("d",true,"Geo_Bag_Daywise_Totals");
-$("exportAll").onclick=()=>exportFiltered("a",false,"Geo_Bag_Entries");
+ const work=$(p+"Work").value,reach=$(p+"Reach").value;
+ const singleWork=work&&reach?work:null;
+ let name=base;
+ if(work){const label=work==="Slope pitching"?"Pitching":work;name="GBregister "+label+(p==="d"?" daily":" entries")}
+ else name=p==="d"?"GBregister daily":"GBregister Entries";
+ withBusy("Preparing Excel…",()=>saveXlsx(merged,name.replace(/ /g,"_")+"_"+stamp()+".xlsx",list,singleWork))}
+$("exportBtn").onclick=()=>withBusy("Preparing Excel backup…",async()=>{await saveXlsx(false,"GBregister Backup_"+stamp()+".xlsx");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}bkCheck()});
+$("exportDaily").onclick=()=>exportFiltered("d",true,"GBregister daily");
+$("exportAll").onclick=()=>exportFiltered("a",false,"GBregister Entries");
 async function inflateRaw(u8){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
 async function unzipFiles(buf){
  const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder(),files={};let e=u.length-22;
@@ -346,52 +1036,86 @@ async function unzipFiles(buf){
  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;
   const method=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(u.subarray(p+46,p+46+nl));
   const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.subarray(start,start+csz);
-  if(/^xl\/(worksheets\/sheet\d+\.xml|sharedStrings\.xml)$/.test(name))files[name]=dec.decode(method===0?raw:await inflateRaw(raw));
+  if(/^xl\/(worksheets\/sheet\d+\.xml|sharedStrings\.xml|workbook\.xml|_rels\/workbook\.xml\.rels)$/.test(name))files[name]=dec.decode(method===0?raw:await inflateRaw(raw));
   p+=46+nl+el+cl}
  return files}
 function unxml(s){return s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d)).replace(/&amp;/g,"&")}
 function textOf(x){let o="",m;const re=/<t\b[^>]*>([\s\S]*?)<\/t>/g;while((m=re.exec(x)))o+=m[1];return unxml(o)}
-function gridFromXlsx(files){
- const name=Object.keys(files).filter(k=>/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];if(!name)return null;
- const sst=[];if(files["xl/sharedStrings.xml"]){const re=/<si\b[^>]*>([\s\S]*?)<\/si>/g;let m;while((m=re.exec(files["xl/sharedStrings.xml"])))sst.push(textOf(m[1]))}
- const cells={},re=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let m,maxR=0;
- while((m=re.exec(files[name]))){const at=m[1],inner=m[2]||"",ref=(at.match(/\br="([A-Z]+)(\d+)"/)||[]);if(!ref[1])continue;
-  const t=(at.match(/\bt="(\w+)"/)||[])[1],v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];let val="";
-  if(t==="s")val=sst[+v]||"";else if(t==="inlineStr")val=textOf(inner);else if(v!==undefined)val=unxml(v);
-  let ci=0;for(const ch of ref[1])ci=ci*26+(ch.charCodeAt(0)-64);ci--;const ri=+ref[2];
-  (cells[ri]||(cells[ri]={}))[ci]=val;if(ri>maxR)maxR=ri}
- const rows=[];for(let r=1;r<=maxR;r++){const c=cells[r];if(!c)continue;const w=Math.max(...Object.keys(c).map(Number))+1,a=[];for(let i=0;i<w;i++)a.push(c[i]==null?"":String(c[i]));if(a.some(x=>x.trim()!==""))rows.push(a)}
- return rows}
-function importGrid(rows){
+function gridSheetFromXlsx(files,path){
+ const sst=[];
+ if(files["xl/sharedStrings.xml"]){const re=/<si\b[^>]*>([\s\S]*?)<\/si>/g;let m;while((m=re.exec(files["xl/sharedStrings.xml"])))sst.push(textOf(m[1]))}
+ const cells={},rowRe=/<row\b([^>]*)>([\s\S]*?)<\/row>/g;let rm,maxR=0;
+ while((rm=rowRe.exec(files[path]||""))){const rowNum=+((rm[1].match(/\br="(\d+)"/)||[])[1]||0);if(!rowNum)continue;let nextCol=0;const cellRe=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let cm;
+  while((cm=cellRe.exec(rm[2]))){const at=cm[1],inner=cm[2]||"",ref=(at.match(/\br="([A-Z]+)(\d+)"/)||[]);let ri=rowNum,ci=nextCol;
+   if(ref[1]){ci=0;for(const ch of ref[1])ci=ci*26+(ch.charCodeAt(0)-64);ci--;ri=+ref[2]}
+   nextCol=ci+1;const t=(at.match(/\bt="(\w+)"/)||[])[1],v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];let val="";
+   if(t==="s")val=sst[+v]||"";else if(t==="inlineStr")val=textOf(inner);else if(v!==undefined)val=unxml(v);
+   (cells[ri]||(cells[ri]={}))[ci]=val;if(ri>maxR)maxR=ri
+  }
+ }
+ const rows=[];for(let r=1;r<=maxR;r++){const c=cells[r];if(!c)continue;const w=Math.max(...Object.keys(c).map(Number))+1,a=[];for(let i=0;i<w;i++)a.push(c[i]==null?"":String(c[i]));if(a.some(x=>x.trim()!==""))rows.push(a)}return rows;
+}
+function gridsFromXlsx(files){
+ const wb=files["xl/workbook.xml"],rels=files["xl/_rels/workbook.xml.rels"];if(!wb||!rels)return [];
+ const relMap={};let m,re=/<Relationship\b([^>]*)\/>/g;
+ while((m=re.exec(rels))){const id=(m[1].match(/\bId="([^"]+)"/)||[])[1],target=(m[1].match(/\bTarget="([^"]+)"/)||[])[1];if(id&&target)relMap[id]="xl/"+target.replace(/^\//,"").replace(/^xl\//,"")}
+ const out=[];re=/<sheet\b([^>]*)\/>/g;while((m=re.exec(wb))){const name=(m[1].match(/\bname="([^"]+)"/)||[])[1],id=(m[1].match(/\br:id="([^"]+)"/)||[])[1],path=relMap[id];if(path&&files[path])out.push({name,rows:gridSheetFromXlsx(files,path)})}
+ if(!out.length)Object.keys(files).filter(k=>/worksheets\/sheet\d+\.xml$/.test(k)).sort().forEach(k=>out.push({name:"",rows:gridSheetFromXlsx(files,k)}));
+ return out;
+}
+function gridFromXlsx(files){const a=gridsFromXlsx(files);return a.length?a[0].rows:null}
+function importGrid(rows,sheetName){
  if(!rows||rows.length<2)return null;
- const h=rows[0].map(x=>x.trim().toLowerCase());
- const di=h.findIndex(x=>x.includes("date")),bi=h.findIndex(x=>x.includes("boat")),li=h.findIndex(x=>x.includes("launch")),ci=h.findIndex(x=>x.includes("chainage"));
+ const h=rows[0].map(x=>String(x).trim().toLowerCase());
+ const di=h.findIndex(x=>x.includes("date")),bi=h.findIndex(x=>x.includes("party")||x.includes("boat")),li=h.findIndex(x=>/launch|quantity|\(nos\)/.test(x)),ci=h.findIndex(x=>x.includes("chainage")),ri=h.findIndex(x=>x.includes("reach")),wi=h.findIndex(x=>x.includes("work"));
  if(di<0||bi<0||li<0)return null;
+ const sheetWork=WORKS.find(w=>String(sheetName||"").toLowerCase()===w.toLowerCase())||"Launching";
  let last="",stop=false;const out=[];
- rows.slice(1).forEach(r=>{if(stop)return;if(/^boat[\s-]*wise\s*total$/i.test((r[bi]||"").trim())){stop=true;return}let d=(r[di]||"").trim();
+ for(let ix=1;ix<rows.length;ix++){const r=rows[ix]||[],marker=r.slice(0,4).map(x=>String(x||"").trim()).join(" ");
+  if(/REACH[ -]*WISE\s*TOTAL|(?:BOAT|PARTY)[ -]*WISE\s*TOTAL/i.test(marker)){stop=true;break}
+  if(stop)break;
+  let d=String(r[di]||"").trim();
   if(/^\d{5}(\.\d+)?$/.test(d)){const t=new Date(Math.round((parseFloat(d)-25569)*864e5));d=t.getUTCFullYear()+"-"+String(t.getUTCMonth()+1).padStart(2,"0")+"-"+String(t.getUTCDate()).padStart(2,"0")}
-  if(d)last=parseDate(d);const boat=(r[bi]||"").trim();
-  if(!boat||/^(day|grand|all)\s*total$/i.test(boat)||!last)return;
-  out.push({date:last,boat,launch:num(r[li]),chainage:ci>=0?(r[ci]||"").trim():""})});
- return out}
+  if(d)last=parseDate(d);
+  const boat=String(r[bi]||"").trim();
+  if(!boat||/^(day|grand|all)\s*total$/i.test(boat)||!last)continue;
+  const reach=ri>=0&&String(r[ri]||"").trim()?normReach(r[ri]):DEFAULT_REACHES[0];
+  const work=wi>=0&&String(r[wi]||"").trim()?normWork(r[wi]):sheetWork;
+  out.push({date:last,boat,launch:num(r[li]),chainage:ci>=0?String(r[ci]||"").trim():"",reach,work});
+ }
+ return out;
+}
 function importRows(text){return importGrid(parseCSV(text))}
 function readAs(file,how){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);how==="buf"?fr.readAsArrayBuffer(file):fr.readAsText(file)})}
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
  await busyOn("Reading file…");
- try{let data;
+ try{let data=[];
   if(/\.xlsx$/i.test(file.name)||/spreadsheetml/.test(file.type)){
    if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please import a CSV backup instead.");return}
-   data=importGrid(gridFromXlsx(await unzipFiles(await readAs(file,"buf"))));
+   const sheets=gridsFromXlsx(await unzipFiles(await readAs(file,"buf")));
+   for(const sh of sheets){const part=importGrid(sh.rows,sh.name);if(part)for(const item of part)data.push(item)}
   }else data=importRows(String(await readAs(file,"text")));
-  if(!data||!data.length){alert("No valid entries found. Please choose the Export / Backup file.");return}
-  const pool=new Map();records.forEach(r=>{const k=r.date+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage;pool.set(k,(pool.get(k)||0)+1)});data.forEach(r=>r.chainage=normCh(r.chainage));
-  const fresh=data.filter(r=>{const k=r.date+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage,c=pool.get(k);if(c>0){pool.set(k,c-1);return false}return true}),skipped=data.length-fresh.length;
+  if(!data||!data.length){alert("No valid entries found. Please choose an Export / Backup file.");return}
+  const pool=new Map();records.forEach(r=>{const k=r.date+"|"+r.reach+"|"+r.work+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage;pool.set(k,(pool.get(k)||0)+1)});
+  data.forEach(r=>{r.chainage=normCh(r.chainage);r.reach=normReach(r.reach);r.work=normWork(r.work)});
+  const fresh=[];for(const r of data){const k=r.date+"|"+r.reach+"|"+r.work+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage,c=pool.get(k)||0;if(c>0)pool.set(k,c-1);else fresh.push(r)}
+  const skipped=data.length-fresh.length;
   if(!fresh.length){alert("All "+data.length+" entries in this file are already in the app. Nothing imported.");return}
-  if(confirm("Import "+fresh.length+" new entries"+(skipped?" ("+skipped+" identical entries already in the app will be skipped)":"")+"? Your app has "+records.length+" entries now.")){fresh.forEach(r=>{r.id=newId();records.push(r)});persist(fresh.map(r=>r.date));alert("Imported "+fresh.length+" entries.")}
- }catch(err){alert("Could not read this file.")}finally{busyOff()}};
+  if(confirm("Import "+fresh.length+" new entries"+(skipped?" ("+skipped+" identical entries already in the app will be skipped)":"")+"? Your app has "+records.length+" entries now.")){for(const r of fresh){r.id=newId();records.push(r)}persist(fresh.map(r=>r.date));alert("Imported "+fresh.length+" entries.")}
+ }catch(err){console.error(err);alert("Could not read this file.")}finally{busyOff()}};
 
 
+document.addEventListener("click",e=>{const b=e.target.closest(".share-today");if(!b)return;e.stopPropagation();const card=b.closest(".today-card"),work=b.dataset.shareWork,reach=$("reach").value,rows=records.filter(r=>r.date===today()&&r.reach===reach&&r.work===work),m=new Map();rows.forEach(r=>{let x=m.get(r.boat)||{total:0,trips:[]};x.total+=r.launch;x.trips.push(r);m.set(r.boat,x)});let msg="Today's "+work+" — "+reach+"\n";for(const [party,x] of [...m.entries()].sort((a,b)=>byBoat(a[0],b[0]))){msg+="\n"+party+" — Total: "+x.total+"\n";x.trips.forEach((r,i)=>msg+="Trip "+(i+1)+" · "+(r.chainage||"—")+" : "+r.launch+"\n")}msg+="\nGrand Total: "+rows.reduce((a,r)=>a+r.launch,0);const url="https://wa.me/?text="+encodeURIComponent(msg);window.open(url,"_blank")});
+/* ---------- Expand/collapse today's work cards ---------- */
+const todayCardIds=["todayLaunchCard","todayToeCard","todaySlopeCard"];
+function closeTodayCards(exceptWork){todayCardIds.forEach(id=>{const c=$(id),work=id.includes("Launch")?"Launching":id.includes("Toe")?"Toe key":"Slope pitching";if(exceptWork&&work===exceptWork)return;const panel=c.querySelector(".reach-breakdown");panel.hidden=true;c.setAttribute("aria-expanded","false");c.querySelector(".expandmark").textContent="＋"})}
+function toggleTodayCard(id){const card=$(id),panel=card.querySelector(".reach-breakdown"),mark=card.querySelector(".expandmark"),open=panel.hidden;closeTodayCards();if(open){panel.hidden=false;card.setAttribute("aria-expanded","true");mark.textContent="−"}}
+todayCardIds.forEach(id=>{const c=$(id);c.addEventListener("click",e=>{if(e.target.closest(".share-today"))return;toggleTodayCard(id)});c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleTodayCard(id)}})});
+document.addEventListener("click",e=>{if(e.target.closest(".calc-float,.calc-launch-wrap"))return;if(!e.target.closest(".today-card"))closeTodayCards()});
+
+$("work").addEventListener("change",()=>{const w=$("work").value;closeTodayCards(w);try{localStorage.setItem("geoBagLastWork",w)}catch(e){}updateInfo()});
+let lastMainScroll=window.scrollY;window.addEventListener("scroll",()=>{const y=window.scrollY;if(y>lastMainScroll+2){closeTodayCards()}lastMainScroll=y},{passive:true});
 /* ---------- Previous-entry list (hidden until you tap the arrow) ---------- */
 function allBoats(){const seen=new Set(),out=[];records.forEach(r=>{const k=r.boat.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(r.boat)}});return out.sort(byBoat)}
 function recentChains(boat){const bk=boat.trim().toLowerCase(),seen=new Set(),mine=[],others=[];
@@ -403,23 +1127,27 @@ function chainParts(boat){const bk=boat.trim().toLowerCase(),seen=new Set(),mine
  if(bk)for(let i=records.length-1;i>=0;i--){const r=records[i],c=r.chainage;if(!c||r.boat.toLowerCase()!==bk||seen.has(c))continue;seen.add(c);mine.push({c})}
  for(let i=records.length-1;i>=0;i--){const r=records[i],c=r.chainage;if(!c||seen.has(c))continue;seen.add(c);others.push({c,boat:r.boat})}
  return {mine:mine.slice(0,60),others:others.slice(0,60)}}
-function closeDD(){["boat","chain"].forEach(k=>{$(k+"List").hidden=true;const b=$(k+"DD");b.classList.remove("open");b.textContent="▼"})}
+const CHAIN_MEMORY_KEY="geoBagChainageByPartyReachWork_v1";
+function chainMemoryKey(){return [normReach($("reach").value),$("boat").value.trim().toLowerCase(),normWork($("work").value)].join("||")}
+function loadChainMemory(){try{const m=JSON.parse(localStorage.getItem(CHAIN_MEMORY_KEY)||"{}");const v=m[chainMemoryKey()];if(v&&(!$("chainage").value.trim()||!editing))$("chainage").value=v}catch(e){}}
+function saveChainMemory(){const v=$("chainage").value.trim();if(!v)return;try{const m=JSON.parse(localStorage.getItem(CHAIN_MEMORY_KEY)||"{}");m[chainMemoryKey()]=v;localStorage.setItem(CHAIN_MEMORY_KEY,JSON.stringify(m))}catch(e){}}
+function closeDD(){["boat","chain"].forEach(k=>{$(k+"List").hidden=true;$(k+"List").closest(".combo").classList.remove("dd-open");const b=$(k+"DD");b.classList.remove("open");b.textContent="▼"})}
 function ddRow(v,sub){return `<div class="ddi" data-v="${escape(v)}"><span>${escape(v)}</span>${sub?`<small>${escape(sub)}</small>`:""}</div>`}
 function openDD(kind){
  const el=$(kind==="boat"?"boatList":"chainList"),was=!el.hidden;closeDD();if(was)return;
  let h="";
- if(kind==="boat"){const l=allBoats();h=`<div class="ddt">Previous boats · scroll and tap</div>`+(l.length?l.map(n=>{const c=lastChain(n);return ddRow(n,c?"last "+c:"")}).join(""):'<div class="ddi none">No previous entries yet</div>')}
+ if(kind==="boat"){const l=allBoats();h=`<div class="ddt">Previous party names · scroll and tap</div>`+(l.length?l.map(n=>{const c=lastChain(n);return ddRow(n,c?"last "+c:"")}).join(""):'<div class="ddi none">No previous entries yet</div>')}
  else{const boat=$("boat").value.trim(),p=chainParts(boat);h=`<div class="ddt">Previous chainage · scroll and tap</div>`;
   if(p.mine.length)h+=`<div class="ddh">Used by ${escape(boat)}</div>`+p.mine.map(x=>ddRow(x.c,"")).join("");
   if(p.others.length)h+=`<div class="ddh">${p.mine.length?"Other chainage":"Used before"}</div>`+p.others.map(x=>ddRow(x.c,x.boat)).join("");
   if(!p.mine.length&&!p.others.length)h+='<div class="ddi none">No previous entries yet</div>'}
- el.innerHTML=h;el.hidden=false;const bt=$(kind==="boat"?"boatDD":"chainDD");bt.classList.add("open");bt.textContent="▲";
+ el.innerHTML=h;el.hidden=false;el.closest(".combo").classList.add("dd-open");const bt=$(kind==="boat"?"boatDD":"chainDD");bt.classList.add("open");bt.textContent="▲";
 }
 $("boatDD").addEventListener("click",()=>openDD("boat"));
 $("chainDD").addEventListener("click",()=>openDD("chain"));
-$("boatList").addEventListener("click",e=>{const c=e.target.closest(".ddi");if(!c||!c.dataset.v)return;$("boat").value=c.dataset.v;closeDD();updateInfo()});
-$("chainList").addEventListener("click",e=>{const c=e.target.closest(".ddi");if(!c||!c.dataset.v)return;$("chainage").value=c.dataset.v;closeDD();updateInfo()});
-document.addEventListener("pointerdown",e=>{if(!e.target.closest(".combo"))closeDD()});
+$("boatList").addEventListener("click",e=>{const c=e.target.closest(".ddi");if(!c||!c.dataset.v)return;$("boat").value=c.dataset.v;$("boat").dataset.suggested="1";$("boat").dataset.selectedValue=$("boat").value;loadChainMemory();closeDD();updateInfo()});
+$("chainList").addEventListener("click",e=>{const c=e.target.closest(".ddi");if(!c||!c.dataset.v)return;$("chainage").value=c.dataset.v;saveChainMemory();$("chainage").dataset.suggested="1";closeDD();updateInfo()});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".combo")){closeDD();const l=$("issuePartyList"),b=$("issuePartyDD");if(l){l.hidden=true;l.closest(".combo").classList.remove("dd-open")}if(b){b.classList.remove("open");b.textContent="▼"}}});
 /* ---------- Voice entry ---------- */
 const ONES={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
 const TENS={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
@@ -446,9 +1174,14 @@ function matchBoat(spoken){
  return spoken.charAt(0).toUpperCase()+spoken.slice(1);
 }
 function parseVoice(text){
- const t=normNumbers(text.toLowerCase().replace(/[.]/g," ")),res={boat:"",launch:"",chainage:"",date:""};
- const re=/\b(boat(?:\s+(?:number|no))?|board|boot|launching|launched|launch|lunching|chain\s?age|chainages?|chaining|chain\s?edge|seines?|shenaz|shainage|chenage|date)\b/g,hits=[];let m;
- while((m=re.exec(t)))hits.push({type:/^(boat|board|boot)/.test(m[1])?"boat":/^(launch|lunch)/.test(m[1])?"launch":/^(chain|seine|shenaz|shainage|chenage)/.test(m[1])?"chainage":"date",start:m.index,end:m.index+m[0].length});
+ const t=normNumbers(text.toLowerCase().replace(/[.]/g," ")),res={boat:"",launch:"",chainage:"",date:"",reach:"",work:""};
+ if(/\btoe\s*key\b/.test(t))res.work="Toe key";else if(/\bslope(?:\s*[/ -]?\s*)pitch(?:ing)?\b/.test(t))res.work="Slope pitching";else if(/\blaunch(?:ing|ed)?\b/.test(t))res.work="Launching";
+ if(/\breach\s*a\b|\bvitor\s+kokila|\bkokila\b/.test(t))res.reach=DEFAULT_REACHES[0];
+ else if(/\breach\s*b\b|gohaingaon|2\s*no\s*spur/.test(t))res.reach=DEFAULT_REACHES[1];
+ else if(/\breach\s*c\b|8\s*no\s*spur/.test(t))res.reach=DEFAULT_REACHES[2];
+ else if(/\breach\s*d\b|rangchali|dhudang/.test(t))res.reach=DEFAULT_REACHES[3];
+ const re=/\b(party(?:\s+name)?|boat(?:\s+(?:number|no))?|board|boot|launching|launched|launch|lunching|quantity|bags?|chain\s?age|chainages?|chaining|chain\s?edge|seines?|shenaz|shainage|chenage|date)\b/g,hits=[];let m;
+ while((m=re.exec(t)))hits.push({type:/^(party|boat|board|boot)/.test(m[1])?"boat":/^(launch|lunch|quantity|bag)/.test(m[1])?"launch":/^(chain|seine|shenaz|shainage|chenage)/.test(m[1])?"chainage":"date",start:m.index,end:m.index+m[0].length});
  hits.forEach((h,i)=>{const val=t.slice(h.end,i+1<hits.length?hits[i+1].start:t.length).trim();if(h.type==="boat"&&!res.boat)res.boat=matchBoat(val);
   else if(h.type==="launch"&&!res.launch){const n=val.match(/\d+/);if(n)res.launch=n[0]}
   else if(h.type==="chainage"&&!res.chainage){let c=val.replace(/\s*(plus|\+)\s*/g,"+").trim();if(/^\d+\s+\d+$/.test(c))c=c.replace(/\s+/,"+");c=c.replace(/[^0-9+]/g,"");if(c)res.chainage=c}});
@@ -456,16 +1189,18 @@ function parseVoice(text){
  else if(/\btoday\b/.test(t))res.date=today();
  return res;
 }
-function score(r){return (r.boat?1:0)+(r.launch?1:0)+(r.chainage?1:0)}
+function score(r){return (r.boat?1:0)+(r.launch?1:0)+(r.chainage?1:0)+(r.reach?1:0)+(r.work?1:0)}
 window.onVoiceResult=function(arr){
  if(!Array.isArray(arr))arr=[String(arr)];
  let best=null,bestText="";arr.forEach(x=>{const p=parseVoice(String(x));if(!best||score(p)>score(best)){best=p;bestText=String(x)}});
  if(!best){$("voiceStatus").textContent="Could not understand. Please try again or type.";return}
  if(best.date)$("date").value=best.date;
+ if(best.reach){fillReachSelects();$("reach").value=best.reach}
+ if(best.work)$("work").value=best.work;
  if(best.boat)$("boat").value=best.boat;
  if(best.launch!=="")$("launch").value=best.launch;
  if(best.chainage)$("chainage").value=best.chainage;
- const miss=[];if(!best.boat)miss.push("Boat No");if(best.launch==="")miss.push("Launching");if(!best.chainage)miss.push("Chainage");
+ const miss=[];if(!best.boat)miss.push("Party Name");if(best.launch==="")miss.push("Quantity");if(!best.chainage)miss.push("Chainage");
  $("voiceStatus").innerHTML="Heard: <b>"+escape(bestText)+"</b><br>"+(miss.length?"Not heard: "+miss.join(", ")+". Type it or tap Speak again.":"Check the boxes, then tap Save Entry.");
  updateInfo();
 };
@@ -479,6 +1214,32 @@ $("micBtn").onclick=()=>{
   rec.onerror=()=>onVoiceError("Could not hear. Please try again or type.");
   $("voiceStatus").textContent="Listening…";rec.start()}catch(e){onVoiceError("Voice input failed. Please type instead.")}
 };
+
+function updateKeyboardSave(){const vv=window.visualViewport;if(!vv)return;const keyboard=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);if(keyboard>120){document.body.classList.add("keyboard-open");document.documentElement.style.setProperty("--kb-bottom",Math.max(6,keyboard+6)+"px")}else{document.body.classList.remove("keyboard-open");document.documentElement.style.removeProperty("--kb-bottom")}}
+if(window.visualViewport){visualViewport.addEventListener("resize",updateKeyboardSave);visualViewport.addEventListener("scroll",updateKeyboardSave)}
+["date","boat","launch","chainage"].forEach(id=>$(id).addEventListener("focus",()=>setTimeout(updateKeyboardSave,80)));
+document.addEventListener("focusin",e=>{if(e.target.matches("input,select,textarea"))setTimeout(updateKeyboardSave,100)});document.addEventListener("focusout",()=>setTimeout(updateKeyboardSave,180));
+
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* Calculator launcher and calculator panel can both be moved anywhere in the app window. */
+(()=>{const win=$("calcFloat"),open=$("calcOpen"),display=$("calcDisplay"),drag=$("calcDrag");let expr="";
+ const show=()=>{win.hidden=false;requestAnimationFrame(()=>win.classList.add("is-open"));};open.addEventListener("click",show);$("calcClose").addEventListener("click",()=>{win.classList.remove("is-open");setTimeout(()=>{if(!win.classList.contains("is-open"))win.hidden=true},340)});
+ function evaluate(q){try{q=q.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");if(!q||!/[0-9)]$/.test(q)||!/^[0-9+*/().\s-]+$/.test(q))return null;const v=Function('"use strict";return ('+q+')')();return Number.isFinite(v)?String(Number(v.toFixed(8))):null}catch(e){return null}}
+ function render(){const previewExpr=expr.replace(/[+×÷−]$/,""),result=evaluate(previewExpr);display.value=(expr||"0")+(result!==null&&/[+×÷−]/.test(expr)?"\n= "+result:"");const longest=Math.max(1,...display.value.split("\n").map(x=>x.length));const font=Math.max(12,Math.min(21,21-Math.max(0,longest-12)*0.62));display.style.fontSize=font+"px";display.scrollTop=display.scrollHeight;display.scrollLeft=display.scrollWidth}
+ win.querySelectorAll("[data-calc]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.calc;if(v==="C")expr="";else if(v==="⌫")expr=expr.slice(0,-1);else if(v==="="){const result=evaluate(expr);if(result!==null)expr=result}else expr=expr==="Error"?v:expr+v;render()}));
+ function makeDraggable(handle,el,ignoreButtons){let sx=0,sy=0,left=0,top=0,moved=false,dragging=false;
+  handle.addEventListener("pointerdown",e=>{if(ignoreButtons&&e.target.closest("button"))return;dragging=true;moved=false;const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;left=r.left;top=r.top;try{handle.setPointerCapture(e.pointerId)}catch(_){};});
+  handle.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,left+dx)),y=Math.max(0,Math.min(innerHeight-el.offsetHeight,top+dy));el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto";el.style.bottom="auto"});
+  const stop=()=>{dragging=false};handle.addEventListener("pointerup",stop);handle.addEventListener("pointercancel",stop);
+  return ()=>moved;
+ }
+ const launcherWrap=open.parentElement;
+ // Use the visible circular calculator button as a drag handle; suppress opening when it was dragged.
+ const launcherWasMoved=makeDraggable(open,launcherWrap,false);
+ open.addEventListener("click",e=>{if(launcherWasMoved()){e.preventDefault();e.stopImmediatePropagation()}},true);
+ makeDraggable(drag,win,true);
+})();
+
 init();
 </script></body></html>
