@@ -220,16 +220,28 @@ input{padding:9px}
 .all-party-list{padding:2px 7px 5px}
 .all-party-card{border-top:1px solid #b8d8c6;padding:5px 2px 3px;margin:0}
 .all-party-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 4px;color:#176b36;font-size:12px;line-height:1.2}
-.all-party-head .daily-party-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.all-party-head .daily-party-name{font-size:17px;font-weight:900;line-height:1.2;color:#176b36;min-width:0;overflow-wrap:anywhere}
 .all-party-head>b{color:#14532d;white-space:nowrap;font-size:14px;font-weight:900}
 .all-trip-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px;border-top:1px dashed #d5e5dc}
 .all-trip-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;font-size:11px;line-height:1.25}
 .all-trip-info>b{font-size:11px;color:#14532d;font-weight:800}
+.all-trip-quantity{font-size:14px;font-weight:900;color:#14532d;line-height:1;display:inline-block}
 .all-trip-info>span{overflow-wrap:anywhere}
 .all-trip-actions{display:flex;flex:0 0 auto;gap:4px}
 .all-trip-actions button{padding:4px 7px;min-height:27px;font-size:10px;line-height:1.1}
-@media(max-width:600px){.all-party-list{padding:1px 5px 4px}.all-party-card{padding:4px 1px 2px}.all-party-head{font-size:11px;padding:2px 1px 3px}.all-party-head>b{font-size:13px}.all-trip-row{gap:4px;padding:3px 1px}.all-trip-info,.all-trip-info>b{font-size:10px;line-height:1.2}.all-party-head>b{font-size:13px}.all-trip-actions{gap:3px}.all-trip-actions button{padding:3px 5px;min-height:24px;font-size:9px}}
+@media(max-width:600px){.all-party-list{padding:1px 5px 4px}.all-party-card{padding:4px 1px 2px}.all-party-head{font-size:11px;padding:2px 1px 3px}.all-party-head .daily-party-name{font-size:16px;font-weight:900;line-height:1.15}.all-party-head>b{font-size:13px}.all-trip-row{gap:4px;padding:3px 1px}.all-trip-info,.all-trip-info>b{font-size:10px;line-height:1.2} .all-trip-quantity{font-size:14px;font-weight:900}.all-party-head>b{font-size:13px}.all-trip-actions{gap:3px}.all-trip-actions button{padding:3px 5px;min-height:24px;font-size:9px}}
 
+
+.all-work-heading{margin:8px 0 5px;padding:5px 8px;border-radius:7px;background:#e6f2ed;color:#14532d;font-weight:800;border-left:3px solid #166534}
+
+/* Daily Totals: keep each work type in its own compact summary panel. */
+.daily-work-sections{display:grid;gap:7px;padding:7px 9px;background:#e8f3ef}
+.daily-work-section{border:1px solid #9bc8b6;border-radius:9px;overflow:hidden;background:#fff;margin:0;padding:0}
+.daily-work-title{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#124638;color:#fff;padding:6px 9px;font-size:12px;text-transform:uppercase}
+.daily-work-detail{padding:6px 9px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.daily-work-detail>div+div{margin-top:3px}
+.daily-work-detail .daily-party-name{color:#176b36;font-weight:800}
+@media(max-width:600px){.daily-work-sections{gap:6px;padding:6px}.daily-work-title{font-size:12px;padding:6px 8px}.daily-work-detail{font-size:11px;padding:5px 8px;line-height:1.45}}
 </style></head>
 <body>
 <header><h1>Geo Bag Register(WRD,Jorhat)</h1><small>Offline geo-bag work register</small></header>
@@ -616,19 +628,41 @@ function fillChainSelects(){fillReachSelects();const pts=new Set();records.forEa
  let arr=[...pts].sort((x,y)=>x-y);if(arr.length>3000)arr=arr.slice(0,3000);
  $("chDL").innerHTML=arr.length<=1500?arr.map(v=>'<option value="'+v+'">').join(""):"";
  $("boatDL").innerHTML=allBoats().map(n=>'<option value="'+escape(n)+'">').join("")}
-function summaryHTML(list,active,g){
+function summaryHTML(list,active,g,selectedWork=""){
  if(!list.length)return "";
  g=g||groups(list);
  const works=workTotals(list),dates=new Set(list.map(r=>r.date));
  const total=list.reduce((n,r)=>n+r.launch,0);
- return `<div class="sum"><b>${active?"Filtered total":"Total"}: ${total}</b> &nbsp;·&nbsp; ${dates.size} days &nbsp;·&nbsp; ${list.length} entries<br><span>Launching: <b>${works["Launching"]||0}</b> &nbsp;|&nbsp; Toe key: <b>${works["Toe key"]||0}</b> &nbsp;|&nbsp; Slope pitching: <b>${works["Slope pitching"]||0}</b></span></div>`;
+ const shownWorks=selectedWork?[selectedWork]:WORKS;
+ const workSummary=shownWorks.map(w=>escape(w)+": <b>"+(works[w]||0)+"</b>").join(" &nbsp;|&nbsp; ");
+ return `<div class="sum"><b>${active?"Filtered total":"Total"}: ${total}</b> &nbsp;·&nbsp; ${dates.size} days &nbsp;·&nbsp; ${list.length} entries<br><span>${workSummary}</span></div>`;
 }
-function boatLine(d){return Object.values(d.boats).sort((a,b)=>WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.name,b.name)).map(b=>escape(b.work)+" / <span class=\"daily-party-name\">"+escape(b.name)+"</span>: <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ")}
-function workLine(o){return WORKS.map(w=>w+": <b>"+(o[w]||0)+"</b>").join(" &nbsp;|&nbsp; ")}
-function reachLine(d){return Object.values(d.reaches).sort((a,b)=>reachCmp(a.name,b.name)).map(r=>escape(r.name)+": "+WORKS.filter(w=>r.works[w]).map(w=>w+" "+r.works[w]).join(" | ")).join("<br>")}
-function dayHead(date,d){return `<button class="dayhead" type="button" aria-expanded="false"><span>${escape(date)}</span><span>Day Total: ${d.total}　＋</span></button>`}
-function dayDetails(d){return `<div class="boats">Work-wise: ${workLine(d.works)}<br>Reach-wise:<br>${reachLine(d)}<br>Party-wise: ${boatLine(d)}</div>`}
-
+function boatLine(d,selectedWork=""){
+ const rows=Object.values(d.boats).filter(b=>!selectedWork||b.work===selectedWork).sort((a,b)=>WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.name,b.name));
+ return rows.map(b=>escape(b.work)+" / <span class=\"daily-party-name\">"+escape(b.name)+"</span>: <b>"+b.total+"</b>").join(" &nbsp;|&nbsp; ");
+}
+function workLine(o,selectedWork=""){
+ const shown=selectedWork?[selectedWork]:WORKS;
+ return shown.map(w=>escape(w)+": <b>"+(o[w]||0)+"</b>").join(" &nbsp;|&nbsp; ");
+}
+function reachLine(d,selectedWork=""){
+ return Object.values(d.reaches).sort((a,b)=>reachCmp(a.name,b.name)).map(r=>{
+  const parts=(selectedWork?[selectedWork]:WORKS).filter(w=>(r.works[w]||0)>0).map(w=>escape(w)+" "+r.works[w]);
+  return parts.length?escape(r.name)+": "+parts.join(" | "):"";
+ }).filter(Boolean).join("<br>");
+}
+function dayHead(date,d,selectedWork=""){const total=selectedWork?(d.works[selectedWork]||0):d.total;return `<button class="dayhead" type="button" aria-expanded="false"><span>${escape(date)}</span><span>Day Total: ${total}　＋</span></button>`}
+function dayDetails(d,selectedWork=""){
+ const works=selectedWork?[selectedWork]:WORKS;
+ return `<div class="daily-work-sections">${works.map(work=>{
+  const rows=d.items.filter(r=>r.work===work),total=rows.reduce((n,r)=>n+(Number(r.launch)||0),0);
+  const reaches=new Map(),parties=new Map();
+  rows.forEach(r=>{const rk=r.reach||"—";reaches.set(rk,(reaches.get(rk)||0)+(Number(r.launch)||0));const key=String(r.boat||"").trim();parties.set(key,(parties.get(key)||0)+(Number(r.launch)||0))});
+  const reachHtml=[...reaches.entries()].sort((a,b)=>reachCmp(a[0],b[0])).map(([name,value])=>`<span>${escape(name)}: <b>${value}</b></span>`).join(" &nbsp;|&nbsp; ")||"No entries";
+  const partyHtml=[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,value])=>`<span class="daily-party-name">${escape(name)}</span>: <b>${value}</b>`).join(" &nbsp;|&nbsp; ")||"No entries";
+  return `<section class="daily-work-section"><div class="daily-work-title"><b>${escape(work)}</b><b>Total: ${total}</b></div><div class="daily-work-detail"><div><b>Reach-wise:</b> ${reachHtml}</div><div><b>Party-wise:</b> ${partyHtml}</div></div></section>`;
+ }).join("")}</div>`;
+}
 let pgD=31,pgA=7,lastF="d";
 function filterDesc(p){const a=[],d=$(p+"Date").value,t=$(p+"DateTo").value,b=$(p+"Boat").value.trim(),reach=$(p+"Reach").value,work=$(p+"Work").value,f=$(p+"ChF").value,c=$(p+"ChT").value;
  if(d&&t)a.push(fmtDate(d)+" to "+fmtDate(t));else if(d)a.push(fmtDate(d));else if(t)a.push("up to "+fmtDate(t));
@@ -666,19 +700,25 @@ function updateCards(){
 function moreBtn(k,left){return left>0?`<div class="note" style="margin-top:10px">Day cards below show the latest days only. The totals above already include all days.</div><div class="actions"><button class="secondary" type="button" onclick="moreDays('${k}')">Show more days (${left} more)</button></div>`:""}
 window.moreDays=k=>{if(k==="D"){pgD+=31;renderDaily(true)}else{pgA+=7;renderAll(true)}};
 function renderDaily(more){if(!more)pgD=31;
- const list=filt("d"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgD);
- $("listDaily").innerHTML=dates.length?summaryHTML(list,filterActive("d"),g)+show.map(date=>`<div class="day">${dayHead(date,g[date])}<div class="day-content" hidden>${dayDetails(g[date])}</div></div>`).join("")+moreBtn("D",dates.length-show.length):'<div class="empty">No entries found.</div>'}
-function allEntriesPartyMarkup(items){
- const parties=new Map();
- items.forEach(r=>{const key=String(r.boat||"").trim();let p=parties.get(key);if(!p)parties.set(key,p={total:0,trips:[]});p.total+=Number(r.launch)||0;p.trips.push(r)});
- return [...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>{
-  const trips=p.trips.slice().sort((a,b)=>WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||reachCmp(a.reach,b.reach)||chKey(a.chainage)-chKey(b.chainage)||String(a.id).localeCompare(String(b.id)));
-  return `<div class="all-party-card"><div class="all-party-head"><span class="daily-party-name">${escape(name)}</span><b>Total: ${p.total}</b></div>${trips.map((r,i)=>{const id=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"");return `<div class="all-trip-row"><div class="all-trip-info"><b>Trip ${i+1}: ${Number(r.launch)||0} bags</b><span>${escape(r.work)} · ${escape(r.reach)}</span><span>Chainage: ${escape(r.chainage||"—")}</span></div><div class="all-trip-actions"><button class="secondary" type="button" onclick="editEntry('${id}')">Edit</button><button class="danger" type="button" onclick="deleteEntry('${id}')">Delete</button></div></div>`}).join("")}</div>`;
- }).join("")||'<div class="empty">No entries for this date.</div>';
+ const selectedWork=$("dWork").value||"",list=filt("d"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgD);
+ $("listDaily").innerHTML=dates.length?summaryHTML(list,filterActive("d"),g,selectedWork)+show.map(date=>`<div class="day">${dayHead(date,g[date],selectedWork)}<div class="day-content" hidden>${dayDetails(g[date],selectedWork)}</div></div>`).join("")+moreBtn("D",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+function allEntriesPartyMarkup(items,selectedWork=""){
+ const source=selectedWork?items.filter(r=>r.work===selectedWork):items;
+ const byWork=new Map();
+ source.forEach(r=>{let group=byWork.get(r.work);if(!group)byWork.set(r.work,group=new Map());const key=String(r.boat||"").trim();let p=group.get(key);if(!p)group.set(key,p={total:0,trips:[]});p.total+=Number(r.launch)||0;p.trips.push(r)});
+ const workOrder=selectedWork?[selectedWork]:WORKS;
+ return workOrder.filter(w=>byWork.has(w)).map(work=>{
+  const parties=byWork.get(work);
+  const partyHtml=[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>{
+   const trips=p.trips.slice().sort((a,b)=>reachCmp(a.reach,b.reach)||chKey(a.chainage)-chKey(b.chainage)||String(a.id).localeCompare(String(b.id)));
+   return `<div class="all-party-card"><div class="all-party-head"><span class="daily-party-name">${escape(name)}</span><b>Total: ${p.total}</b></div>${trips.map((r,i)=>{const id=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"");return `<div class="all-trip-row"><div class="all-trip-info"><b>Trip ${i+1}: <span class="all-trip-quantity">${Number(r.launch)||0}</span> bags</b><span>${escape(r.work)} · ${escape(r.reach)}</span><span>Chainage: ${escape(r.chainage||"—")}</span></div><div class="all-trip-actions"><button class="secondary" type="button" onclick="editEntry('${id}')">Edit</button><button class="danger" type="button" onclick="deleteEntry('${id}')">Delete</button></div></div>`}).join("")}</div>`;
+  }).join("");
+  return `${selectedWork?"":`<div class="all-work-heading">${escape(work)}</div>`}${partyHtml}`;
+ }).join("")||'<div class="empty">No entries for this work/date.</div>';
 }
 function renderAll(more){if(!more)pgA=7;
- const list=filt("a"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgA);
- $("listAll").innerHTML=dates.length?summaryHTML(list,filterActive("a"),g)+show.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d)}<div class="day-content" hidden>${dayDetails(d)}<div class="all-party-list">${allEntriesPartyMarkup(d.items)}</div></div></div>`}).join("")+moreBtn("A",dates.length-show.length):'<div class="empty">No entries found.</div>'}
+ const selectedWork=$("aWork").value||"",list=filt("a"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgA);
+ $("listAll").innerHTML=dates.length?summaryHTML(list,filterActive("a"),g,selectedWork)+show.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d,selectedWork)}<div class="day-content" hidden>${dayDetails(d,selectedWork)}<div class="all-party-list">${allEntriesPartyMarkup(d.items,selectedWork)}</div></div></div>`}).join("")+moreBtn("A",dates.length-show.length):'<div class="empty">No entries found.</div>'}
 
 function render(){
  renderReachTodayCards();
