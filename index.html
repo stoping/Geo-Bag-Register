@@ -208,7 +208,7 @@ input{padding:9px}
 .issue-action-card .edit-party-combo input{width:100%;min-width:0;padding-right:42px;}
 .issue-action-card .edit-party-combo .ddlist{left:0;right:0;width:100%;max-height:150px;}
 .issue-action-card .issue-action-buttons{grid-template-columns:repeat(2,minmax(0,1fr));}
-.issue-direction{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin:0 3px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.3px;vertical-align:middle;}
+.issue-direction{display:inline-flex;align-items:center;justify-content:center;min-width:0;margin:0 2px;padding:1px 4px;border-radius:999px;font-size:8px;font-weight:900;letter-spacing:.15px;line-height:1.15;vertical-align:middle;}
 .issue-direction.in{background:#d9f4e2;color:#126b38;border:1px solid #9bd4ae;}
 .issue-direction.out{background:#e1efff;color:#155c9a;border:1px solid #a9c9ef;}
 .issue-direction.return{background:#fff0d2;color:#925300;border:1px solid #edce8c;}
@@ -242,6 +242,293 @@ input{padding:9px}
 .daily-work-detail>div+div{margin-top:3px}
 .daily-work-detail .daily-party-name{color:#176b36;font-weight:800}
 @media(max-width:600px){.daily-work-sections{gap:6px;padding:6px}.daily-work-title{font-size:12px;padding:6px 8px}.daily-work-detail{font-size:11px;padding:5px 8px;line-height:1.45}}
+
+/* Compact, grouped Issue Register history */
+.party-history{padding:6px 7px!important;line-height:1.25!important}
+.history-party-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;padding:5px 7px;margin:4px 0;background:#e7f3ec;border-radius:6px;color:#145b37}
+.history-party-heading .issue-party-name{font-size:14px;font-weight:900}
+.history-party-heading>span:last-child{font-size:10px;color:#40564a}
+.history-group-title{font-size:11px;font-weight:900;color:#145b37;background:#edf6f0;padding:4px 7px;margin-top:4px;border-radius:5px}
+.party-history-compact-row{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;padding:4px 2px;border-bottom:1px solid #dce6e1;font-size:11px;line-height:1.2}
+.history-compact-label{flex:0 0 auto;min-width:0;color:#263b31;font-weight:600}
+.history-compact-qty{flex:0 0 auto;color:#145b37;font-size:12px;font-weight:900;white-space:nowrap}
+.history-other{min-width:0;flex:1 1 0;font-size:9px;color:#53645a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-other .issue-party-name{font-size:9px;white-space:nowrap;max-width:100%;vertical-align:baseline}.history-transfer-meta{display:flex;align-items:center;gap:3px;flex:0 0 auto;min-width:0;white-space:nowrap}.history-transfer-meta .history-compact-label{min-width:0}.history-transfer-meta .history-compact-qty{font-size:10px}
+.history-compact-actions{display:flex;gap:3px;flex:0 0 auto;margin-left:auto}
+.history-compact-actions button{padding:3px 6px!important;font-size:9px!important;min-height:25px;border-radius:5px!important}
+.history-godown-mark{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:999px;background:#dce9ff;border:1px solid #a9c4ed;color:#123f78;font-size:9px;font-weight:900;letter-spacing:.25px;vertical-align:middle;white-space:nowrap}
+
+
+/* Issue history: larger party names while keeping each transaction horizontal. */
+.party-history-compact-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:4px;
+  min-width:0;
+  width:100%;
+  box-sizing:border-box;
+}
+.history-transfer-meta{
+  flex:0 0 auto;
+  gap:3px;
+}
+.history-transfer-meta .history-compact-label{
+  font-size:11px;
+  font-weight:800;
+}
+.history-transfer-meta .history-compact-qty{
+  font-size:12px;
+  font-weight:900;
+}
+.history-compact-qty{
+  font-size:13px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.history-other{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:12px;
+  font-weight:600;
+  color:#40564a;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.history-other .issue-party-name{
+  display:inline;
+  font-size:13px;
+  line-height:1.15;
+  font-weight:900;
+  color:#168044;
+  white-space:nowrap;
+}
+.history-compact-actions{
+  flex:0 0 auto;
+  gap:3px;
+  margin-left:2px;
+}
+.history-compact-actions button{
+  padding:3px 5px!important;
+  font-size:9px!important;
+}
+.history-godown-mark{
+  font-size:10px;
+}
+
+
+/* Fixed right-side Edit/Delete columns shared by Issue, Shift and Return rows. */
+.party-history-compact-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 49px 61px;
+  align-items:center;
+  column-gap:5px;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:5px 2px;
+}
+.history-row-info{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+}
+.history-row-info>.history-compact-label,
+.history-row-info>.history-transfer-meta{flex:0 0 auto;}
+.history-row-info .history-other{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px;
+}
+.history-row-info .history-other .issue-party-name{
+  font-size:14px!important;
+  font-weight:900;
+  color:#168044;
+  white-space:nowrap;
+}
+.history-row-info .history-compact-qty{font-size:13px!important;font-weight:900;white-space:nowrap;}
+.history-row-info .history-transfer-meta{gap:4px;}
+.history-compact-actions{
+  display:contents!important;
+  margin:0!important;
+}
+.history-compact-actions button{
+  width:49px;
+  min-width:0;
+  height:30px;
+  min-height:30px!important;
+  padding:0!important;
+  margin:0!important;
+  justify-self:stretch;
+  box-sizing:border-box;
+  font-size:10px!important;
+  white-space:nowrap;
+}
+.history-compact-actions button.danger{width:61px;}
+
+
+/* Final compact history rows: uniform ordinals, compact action columns, full party names. */
+.party-history-compact-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 39px 49px!important;
+  column-gap:3px!important;
+  align-items:center!important;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:4px 1px!important;
+}
+.history-row-info{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:3px!important;
+  min-width:0!important;
+  width:100%;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+}
+.history-row-info>.history-compact-label,
+.history-row-info>.history-transfer-meta{
+  flex:0 0 auto!important;
+  min-width:0;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.history-row-info .history-transfer-meta{
+  display:flex;
+  align-items:center;
+  gap:2px;
+}
+.history-row-info .history-compact-qty{
+  flex:0 1 auto!important;
+  min-width:0;
+  font-size:12px!important;
+  font-weight:900!important;
+  white-space:nowrap!important;
+}
+.history-row-info .history-other{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:nowrap!important;
+  font-size:11px!important;
+  line-height:1.1!important;
+}
+.history-row-info .history-other .issue-party-name{
+  display:inline!important;
+  font-size:14px!important;
+  font-weight:900!important;
+  color:#168044!important;
+  white-space:nowrap!important;
+}
+.history-row-info .history-godown-mark{
+  white-space:nowrap!important;
+}
+.history-compact-actions{display:contents!important}
+.history-compact-actions button{
+  width:39px!important;
+  min-width:0!important;
+  height:25px!important;
+  min-height:25px!important;
+  padding:0!important;
+  margin:0!important;
+  justify-self:stretch!important;
+  box-sizing:border-box!important;
+  font-size:8px!important;
+  line-height:1!important;
+  border-radius:5px!important;
+  white-space:nowrap!important;
+}
+.history-compact-actions button.danger{width:49px!important}
+
+
+/* Requested refinement: center Issue quantities; use normal, compact party text for transfers/returns. */
+.party-history-compact-row.history-issue .history-row-info{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  gap:0!important;
+}
+.party-history-compact-row.history-issue .history-row-info>.history-compact-label{
+  grid-column:1;
+  justify-self:start;
+}
+.party-history-compact-row.history-issue .history-row-info>.history-compact-qty{
+  grid-column:2;
+  justify-self:center;
+  font-size:12px!important;
+  font-weight:900!important;
+  white-space:nowrap!important;
+}
+.party-history-compact-row.history-transfer .history-row-info{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:3px 5px!important;
+  min-width:0!important;
+  width:100%!important;
+  overflow:visible!important;
+  white-space:normal!important;
+}
+.party-history-compact-row.history-transfer .history-transfer-meta{
+  display:inline-flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  gap:3px!important;
+  white-space:nowrap!important;
+}
+.party-history-compact-row.history-transfer .history-transfer-meta .history-compact-label{
+  font-size:11px!important;
+  font-weight:800!important;
+}
+.party-history-compact-row.history-transfer .history-transfer-meta .history-compact-qty{
+  font-size:11px!important;
+  font-weight:800!important;
+}
+.party-history-compact-row.history-transfer .history-other{
+  display:inline!important;
+  flex:1 1 90px!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:10px!important;
+  font-weight:400!important;
+  line-height:1.2!important;
+  color:#53645a!important;
+}
+.party-history-compact-row.history-transfer .history-other .issue-party-name{
+  display:inline!important;
+  font-size:11px!important;
+  font-weight:400!important;
+  line-height:1.2!important;
+  color:#168044!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.party-history-compact-row.history-transfer .history-godown-mark{
+  font-size:10px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+
 </style></head>
 <body>
 <header><h1>Geo Bag Register(WRD,Jorhat)</h1><small>Offline geo-bag work register</small></header>
@@ -348,13 +635,33 @@ function partyBalance(date,reach,work,party){const key=[date,normReach(reach),no
 function issuePartyMarkup(name){return `<span class="issue-party-name">${escape(name||"")}</span>`;}
 function partyHistoryMarkup(reach,work,party,date){
  const key=String(party||"").trim().toLowerCase(),selectedDate=date||$("issueDate")?.value||today(),items=[];
- issueRecords.filter(x=>x.date===selectedDate&&String(x.party||"").trim().toLowerCase()===key).forEach(x=>items.push({id:x.id,date:x.date,kind:"Issue added",party:x.party,reach:x.reach,work:x.work,qty:x.qty,type:"issue"}));
- shiftRecords.filter(x=>x.date===selectedDate).forEach(x=>{
-  if(String(x.from||"").trim().toLowerCase()===key)items.push({id:x.id,date:x.date,kind:x.kind==="return"?"Return to Godown":"Shift Out",party:x.from,reach:x.reach,work:x.work,qty:x.qty,other:x.to,type:"shift"});
-  if(x.kind!=="return"&&String(x.to||"").trim().toLowerCase()===key)items.push({id:x.id,date:x.date,kind:"Shift In",party:x.to,reach:x.reach,work:x.work,qty:x.qty,other:x.from,type:"shift"});
+ const sameScope=x=>normReach(x.reach)===normReach(reach)&&normWork(x.work)===normWork(work);
+ issueRecords.filter(x=>x.date===selectedDate&&String(x.party||"").trim().toLowerCase()===key&&sameScope(x)).forEach(x=>items.push({id:x.id,kind:"Issue",party:x.party,reach:x.reach,work:x.work,qty:x.qty,type:"issue",rank:0}));
+ shiftRecords.filter(x=>x.date===selectedDate&&sameScope(x)).forEach(x=>{
+  if(x.kind==="return"&&String(x.from||"").trim().toLowerCase()===key)items.push({id:x.id,kind:"Return",party:x.from,reach:x.reach,work:x.work,qty:x.qty,type:"shift",other:"Godown",rank:3});
+  else if(x.kind!=="return"&&String(x.from||"").trim().toLowerCase()===key)items.push({id:x.id,kind:"Shift Out",party:x.from,reach:x.reach,work:x.work,qty:x.qty,other:x.to,type:"shift",rank:2});
+  else if(x.kind!=="return"&&String(x.to||"").trim().toLowerCase()===key)items.push({id:x.id,kind:"Shift In",party:x.to,reach:x.reach,work:x.work,qty:x.qty,other:x.from,type:"shift",rank:1});
  });
- items.sort((a,b)=>b.date.localeCompare(a.date));
- return items.length?items.map(x=>{const dir=x.kind==="Shift In"?'<span class="issue-direction in">IN</span>':x.kind==="Shift Out"?'<span class="issue-direction out">OUT</span>':x.kind==="Return to Godown"?'<span class="issue-direction return">RETURN</span>':"",id=String(x.id).replace(/[^a-zA-Z0-9_-]/g,"");const edit=x.type==="issue"?`openEditIssue('${id}',this)`:`openEditShift('${id}',this,'${x.kind}')`,del=x.type==="issue"?`deleteIssue('${id}')`:`deleteShift('${id}')`;return `<div class="party-history-row ${x.type==="issue"?"history-issue":"history-transfer"}"><b>${escape(fmtDate(x.date))}</b> · ${escape(x.kind)} ${dir} · <b>${escape(x.qty)} bags</b><div class="issue-history-party-line">Party: ${issuePartyMarkup(x.party)}${x.other?(x.kind==="Shift In"?' · from ':x.kind==="Shift Out"?' · to ':' · ')+issuePartyMarkup(x.other):""}</div><div>${escape(x.reach)} · ${escape(x.work)}</div><div class="issue-actions"><button class="secondary" type="button" onclick="${edit}">Edit</button><button class="danger" type="button" onclick="${del}">Delete</button></div></div>`}).join(""):'<div class="issue-empty">No Issue, Shift In, Shift Out or Return history for this party.</div>';
+ items.sort((a,b)=>a.rank-b.rank);
+ const ordinal=n=>{const v=n%100;if(v>=11&&v<=13)return n+"th";return n+({1:"st",2:"nd",3:"rd"}[n%10]||"th")};
+ const counts={Issue:0,"Shift In":0,"Shift Out":0,Return:0};
+ const rows=items.map(x=>{const n=++counts[x.kind],id=String(x.id).replace(/[^a-zA-Z0-9_-]/g,"");const edit=x.type==="issue"?`openEditIssue('${id}',this)`:`openEditShift('${id}',this,'${x.kind==="Return"?"return":x.kind}')`,del=x.type==="issue"?`deleteIssue('${id}')`:`deleteShift('${id}')`;const label=x.kind==="Return"?"Return":x.kind;const other=x.other?`<span class="history-other">${x.kind==="Shift In"?"from ":x.kind==="Shift Out"?"to ":"· "}${issuePartyMarkup(x.other)}</span>`:"";return `<div class="party-history-compact-row ${x.kind==="Issue"?"history-issue":"history-transfer"}"><span class="history-compact-label">${ordinal(n)} ${label}</span><b class="history-compact-qty">${escape(x.qty)} bags</b>${other}<span class="history-compact-actions"><button class="secondary" type="button" onclick="${edit}">Edit</button><button class="danger" type="button" onclick="${del}">Delete</button></span></div>`}).join("");
+ if(!items.length)return '<div class="issue-empty">No Issue, Shift In, Shift Out or Return history for this party.</div>';
+ const transfers=items.some(x=>x.kind!=="Issue");
+ const issueRows=rows.split('<!--never-->');
+ return `<div class="history-party-heading">${issuePartyMarkup(party)}<span>${escape(reach)} · ${escape(work)}</span></div><div class="history-group-title">Issues</div>${items.filter(x=>x.kind==="Issue").map((x,i)=>historyRow(x,i+1)).join("")}${transfers?`<div class="history-group-title">Transfers and Returns</div>${items.filter(x=>x.kind!=="Issue").map(x=>historyRow(x,countsForKind(items,x))).join("")}`:""}`;
+ function countsForKind(all,x){return all.filter(y=>y.kind===x.kind).indexOf(x)+1}
+ function historyRow(x,n){
+  const id=String(x.id).replace(/[^a-zA-Z0-9_-]/g,"");
+  const edit=x.type==="issue"?`openEditIssue('${id}',this)`:`openEditShift('${id}',this,'${x.kind==="Return"?"return":x.kind}')`;
+  const del=x.type==="issue"?`deleteIssue('${id}')`:`deleteShift('${id}')`;
+  const label=x.kind==="Return"?"Return":ordinal(n);
+  const direction=x.kind==="Shift In"?'<span class="issue-direction in">IN</span>':x.kind==="Shift Out"?'<span class="issue-direction out">OUT</span>':'';
+  const other=x.kind==="Return"?'<span class="history-other"><span class="history-godown-mark">GODOWN</span></span>':x.other?`<span class="history-other">${x.kind==="Shift In"?"from ":"to "}${issuePartyMarkup(x.other)}</span>`:"";
+  const transferMeta=`<span class="history-transfer-meta"><span class="history-compact-label">${label}</span>${direction}<b class="history-compact-qty">${escape(x.qty)} bags</b></span>`;
+  const info=x.kind==="Issue"?`<span class="history-row-info"><span class="history-compact-label">${label}</span><b class="history-compact-qty">${escape(x.qty)} bags</b></span>`:`<span class="history-row-info">${transferMeta}${other}</span>`;
+  return `<div class="party-history-compact-row ${x.kind==="Issue"?"history-issue":"history-transfer"}">${info}<span class="history-compact-actions"><button class="secondary" type="button" onclick="${edit}">Edit</button><button class="danger" type="button" onclick="${del}">Delete</button></span></div>`;
+ }
 }
 window.viewPartyHistory=(reach,work,party,source)=>{
  const key=String(party||"").trim().toLowerCase();
@@ -362,6 +669,28 @@ window.viewPartyHistory=(reach,work,party,source)=>{
  if(!card){console.warn("Party history panel not found",{reach,work,party});return;}
  const old=card.querySelector(":scope > .party-history");if(old){old.remove();return;}
  const box=document.createElement("div");box.className="party-history";box.innerHTML='<b>History for '+escape(fmtDate($("issueDate")?.value||today()))+'</b>'+partyHistoryMarkup(reach,work,party,$("issueDate")?.value||today());card.appendChild(box);
+ const fitHistoryRows=()=>{
+  box.querySelectorAll(".history-row-info").forEach(info=>{
+   const name=info.querySelector(".history-other .issue-party-name");
+   const qty=info.querySelector(".history-compact-qty");
+   const other=info.querySelector(".history-other");
+   if(!name||!other)return;
+   let nameSize=14,qtySize=12;
+   name.style.fontSize=nameSize+"px";
+   if(qty)qty.style.fontSize=qtySize+"px";
+   while(info.scrollWidth>info.clientWidth && nameSize>8){
+    nameSize-=0.5;name.style.fontSize=nameSize+"px";
+   }
+   while(info.scrollWidth>info.clientWidth && qty && qtySize>9){
+    qtySize-=0.5;qty.style.fontSize=qtySize+"px";
+   }
+   while(info.scrollWidth>info.clientWidth && nameSize>7){
+    nameSize-=0.5;name.style.fontSize=nameSize+"px";
+   }
+  });
+ };
+ if(typeof requestAnimationFrame==="function")requestAnimationFrame(fitHistoryRows);else fitHistoryRows();
+
  requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"nearest"}));
 };
 window.openPartyIssueHistory=(reach,work,party,source)=>{
@@ -406,7 +735,6 @@ function renderIssueBalances(){
    <div class="issue-status ${matched?"match-line":"mismatch-line"}">${matched?"✓ MATCHED":"⚠ MISMATCH — CHECK QUANTITY"}</div>
    <div class="issue-actions">
     <button class="party-view-btn" type="button" onclick="viewPartyHistory('${esc(g.reach)}','${esc(g.work)}','${esc(g.party)}',this)">View History</button>
-    <button class="secondary" type="button" onclick="openPartyIssueHistory('${esc(g.reach)}','${esc(g.work)}','${esc(g.party)}',this)">Edit Issue</button>
     <button class="shift-in-btn" type="button" onclick="issueShift(${args},'in',this)">Transfer In</button>
     <button class="shift-out-btn" type="button" onclick="issueShift(${args},'out',this)">Transfer Out</button>
     <button class="return-btn" type="button" onclick="issueReturn(${args},this)">Return</button>
@@ -672,7 +1000,7 @@ function workNote(o,exclude){return WORKS.filter(w=>w!==exclude).map(w=>w+" "+(o
 function totalForAll(w){let t=0;for(const r of records)if(r.work===w)t+=r.launch;return t}
 function workStats(list){const o={};WORKS.forEach(w=>o[w]={t:0,n:0});for(const r of list){const x=o[r.work]||(o[r.work]={t:0,n:0});x.t+=r.launch;x.n++}return o}
 function entWord(n){return n+(n===1?" entry":" entries")}
-function renderReachWorkBreakdown(work,reach,allTime){const rows=records.filter(r=>r.work===work&&r.reach===reach&& (allTime||r.date===today())),parties=new Map();rows.forEach(r=>{let p=parties.get(r.boat);if(!p)parties.set(r.boat,p={total:0,trips:[]});p.total+=r.launch;p.trips.push(r)});return [...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>`<div class="party-row"><div class="party-head"><span>${escape(name)}</span><b>Total: ${p.total}</b></div>${p.trips.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||chKey(a.chainage)-chKey(b.chainage)).map((r,i)=>`<div class="trip-row"><span>${allTime?escape(fmtDate(r.date))+" · ":""}Trip ${i+1} · ${escape(r.chainage||"—")}</span><b>${r.launch}</b></div>`).join("")}</div>`).join("")||`<div>No ${allTime?"cumulative":"today's"} entries for this reach</div>`}
+function renderReachWorkBreakdown(work,reach,allTime){const rows=records.filter(r=>r.work===work&&r.reach===reach&& (allTime||r.date===today())),parties=new Map();rows.forEach(r=>{let p=parties.get(r.boat);if(!p)parties.set(r.boat,p={total:0,trips:[]});p.total+=r.launch;p.trips.push(r)});return [...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>`<div class="party-row"><div class="party-head"><span>${escape(name)}</span><b>Total: ${p.total}</b></div>${(allTime?p.trips.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||chKey(a.chainage)-chKey(b.chainage)):p.trips.slice()).map((r,i)=>`<div class="trip-row"><span>${allTime?escape(fmtDate(r.date))+" · ":""}Trip ${i+1} · ${escape(r.chainage||"—")}</span><b>${r.launch}</b></div>`).join("")}</div>`).join("")||`<div>No ${allTime?"cumulative":"today's"} entries for this reach</div>`}
 function renderReachTodayCards(){const reach=$("reach").value||DEFAULT_REACHES[0],todayList=dayItems(today()).filter(r=>r.reach===reach),todayStats=workStats(todayList),allList=records.filter(r=>r.reach===reach),allStats=workStats(allList);$("todayHeading").textContent="Today's Work — "+reach;$("cumulativeReach").textContent=reach;
  const defs=[['Launching','todayTotal','todayNote','todayLaunchReach','cumLaunch','cumLaunchNote'],['Toe key','todayToe','todayToeNote','todayToeReach','cumToe','cumToeNote'],['Slope pitching','todaySlope','todaySlopeNote','todaySlopeReach','cumSlope','cumSlopeNote']];
  defs.forEach(([w,tid,tnote,tp,cid,cNote])=>{const todayRows=todayList.filter(r=>r.work===w),workRows=allList.filter(r=>r.work===w),days=new Set(workRows.map(r=>r.date));$(tid).textContent=todayStats[w].t;$(tnote).textContent=entWord(todayStats[w].n);$(tp).innerHTML=renderReachWorkBreakdown(w,reach,false)+`<button type="button" class="secondary share-today" data-share-work="${w}" style="width:100%;margin-top:6px">Share to WhatsApp</button>`;$(cid).textContent=allStats[w].t;$(cNote).textContent=reach+" · "+days.size+" days · "+entWord(allStats[w].n)})}
@@ -1015,35 +1343,85 @@ function issueExcelCell(ref,value){
 }
 function issueExcelNumber(ref,value){return '<c r="'+ref+'"><v>'+String(Number(value)||0)+'</v></c>'}
 async function exportIssueXlsx(){
- const selectedDate=$("issueDate")?.value||today();
- const dailyIssues=issueRecords.filter(x=>x.date===selectedDate),dailyShifts=shiftRecords.filter(x=>x.date===selectedDate);
- if(!dailyIssues.length&&!dailyShifts.length){alert("No Geo Bag Issue records for "+fmtDate(selectedDate)+" to export.");return}
  try{
-  const headers=["Date","Reach","Work Type","Party Name","Transaction","Other Party / Godown","Quantity","Same-day Work","Available Balance"];
-  const sorted=dailyIssues.map(x=>({...x,kind:"Issue",other:"",quantity:Number(x.qty)||0})).concat(dailyShifts.map(t=>({date:t.date,reach:t.reach,work:t.work,party:t.kind==="return"?t.from:(t.from+" → "+t.to),kind:t.kind==="return"?"Return to Godown":"Shift",other:t.kind==="return"?"Godown":t.to,quantity:Number(t.qty)||0}))).sort((a,b)=>a.date.localeCompare(b.date)||reachCmp(a.reach,b.reach));
+  const headers=["Record ID","Transfer ID","Date","Reach","Work Type","Party Name","Transaction","Other Party / Godown","Quantity","Same-day Work"];
+  const allRows=[];
+  issueRecords.forEach(x=>allRows.push({
+   id:x.id||"",transferId:"",date:x.date,reach:x.reach,work:normWork(x.work),
+   party:x.party,transaction:"Issue",other:"",qty:Number(x.qty)||0,
+   sameDayWork:Number.isFinite(Number(x.sameDayWork))?Number(x.sameDayWork):""
+  }));
+  shiftRecords.forEach(x=>allRows.push({
+   id:x.id||"",transferId:x.transferId||"",date:x.date,reach:x.reach,work:normWork(x.work),
+   party:x.from,transaction:x.kind==="return"?"Return to Godown":"Shift (Out + In)",
+   other:x.kind==="return"?"Godown":x.to,qty:Number(x.qty)||0,sameDayWork:""
+  }));
+  allRows.sort((a,b)=>String(a.date).localeCompare(String(b.date))||reachCmp(a.reach,b.reach)||String(a.work).localeCompare(String(b.work))||String(a.party).localeCompare(String(b.party)));
+  if(!allRows.length){alert("No Geo Bag Issue records to export.");return}
   const rows=['<row r="1">'+headers.map((h,i)=>issueExcelCell(colName(i)+"1",h)).join("")+'</row>'];
-  sorted.forEach((x,i)=>{const r=i+2,used=records.filter(q=>q.date===x.date&&normReach(q.reach)===normReach(x.reach)&&normWork(q.work)===normWork(x.work)&&String(q.boat||"").trim().toLowerCase()===String(x.party||"").trim().toLowerCase()).reduce((n,q)=>n+(Number(q.launch)||0),0),available=x.kind==="Issue"?partyBalance(x.date,x.reach,x.work,x.party):0;
-   rows.push('<row r="'+r+'">'+issueExcelCell('A'+r,fmtDate(x.date))+issueExcelCell('B'+r,x.reach)+issueExcelCell('C'+r,normWork(x.work))+issueExcelCell('D'+r,x.party)+issueExcelCell('E'+r,x.kind)+issueExcelCell('F'+r,x.other||"")+issueExcelNumber('G'+r,x.quantity)+issueExcelNumber('H'+r,used)+issueExcelNumber('I'+r,available)+'</row>')});
+  allRows.forEach((x,i)=>{
+   const r=i+2;
+   rows.push('<row r="'+r+'">'+
+    issueExcelCell('A'+r,x.id)+issueExcelCell('B'+r,x.transferId)+
+    issueExcelCell('C'+r,x.date)+issueExcelCell('D'+r,x.reach)+
+    issueExcelCell('E'+r,x.work)+issueExcelCell('F'+r,x.party)+
+    issueExcelCell('G'+r,x.transaction)+issueExcelCell('H'+r,x.other)+
+    issueExcelNumber('I'+r,x.qty)+issueExcelCell('J'+r,x.sameDayWork)+'</row>');
+  });
   const xmlHead='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const sheet=xmlHead+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:I'+(sorted.length+1)+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'+rows.join("")+'</sheetData></worksheet>';
+  const sheet=xmlHead+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:J'+(allRows.length+1)+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'+rows.join("")+'</sheetData></worksheet>';
   const files=[
    {name:"[Content_Types].xml",text:xmlHead+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'},
    {name:"_rels/.rels",text:xmlHead+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
-   {name:"xl/workbook.xml",text:xmlHead+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Geo Bag Issue" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+   {name:"xl/workbook.xml",text:xmlHead+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Geo Bag Issue Backup" sheetId="1" r:id="rId1"/></sheets></workbook>'},
    {name:"xl/_rels/workbook.xml.rels",text:xmlHead+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
    {name:"xl/worksheets/sheet1.xml",text:sheet}
   ];
-  const u8=await makeZip(files.map(packZipFile)),name="GBissue_"+selectedDate.replace(/-/g,"")+"_"+stamp()+".xlsx";
-  if(window.Android&&Android.saveFile)Android.saveFile(toB64(u8),name,XLSX_MIME);else{const blob=new Blob([u8],{type:XLSX_MIME}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+  const u8=await makeZip(files.map(packZipFile)),name="GBissue_FULL_BACKUP_"+stamp()+".xlsx";
+  if(window.Android&&Android.saveFile)Android.saveFile(toB64(u8),name,XLSX_MIME);
+  else{const blob=new Blob([u8],{type:XLSX_MIME}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
  }catch(e){console.error(e);alert("Geo Bag Issue Excel export failed: "+(e.message||e))}
 }
 function issueImportGrid(rows){
  if(!rows||!rows.length)return [];
  const h=rows[0].map(x=>String(x||"").trim().toLowerCase());
- const ix={date:h.findIndex(x=>x.includes("date")),reach:h.findIndex(x=>x.includes("reach")),work:h.findIndex(x=>x.includes("work")),party:h.findIndex(x=>x.includes("party")||x.includes("boat")),qty:h.findIndex(x=>/bags? issued|issued|quantity|qty/.test(x)),transaction:h.findIndex(x=>x.includes("transaction")),other:h.findIndex(x=>x.includes("other party")),sameDayWork:h.findIndex(x=>x.includes("same-day work")||x.includes("same day work"))};
+ const ix={
+  id:h.findIndex(x=>x==="record id"||x==="id"),
+  transferId:h.findIndex(x=>x.includes("transfer id")),
+  date:h.findIndex(x=>x.includes("date")),
+  reach:h.findIndex(x=>x.includes("reach")),
+  work:h.findIndex(x=>x.includes("work")),
+  party:h.findIndex(x=>x.includes("party")||x.includes("boat")),
+  qty:h.findIndex(x=>/bags? issued|issued|quantity|qty/.test(x)),
+  transaction:h.findIndex(x=>x.includes("transaction")),
+  other:h.findIndex(x=>x.includes("other party")),
+  sameDayWork:h.findIndex(x=>x.includes("same-day work")||x.includes("same day work"))
+ };
  if(ix.date<0||ix.reach<0||ix.work<0||ix.party<0||ix.qty<0)return [];
- const out=[];for(let i=1;i<rows.length;i++){const r=rows[i]||[];let d=String(r[ix.date]??"").trim();if(/^\d{5}(\.\d+)?$/.test(d)){const dt=new Date(Math.round((Number(d)-25569)*864e5));d=dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0")}else d=parseDate(d);
-  const reach=normReach(r[ix.reach]),work=normWork(r[ix.work]),party=String(r[ix.party]??"").trim(),qty=num(r[ix.qty]);if(!d||!reach||!party||qty<=0)continue;const tr=ix.transaction>=0?String(r[ix.transaction]||"").trim().toLowerCase():"";if(tr.includes("return")&&ix.other>=0){out.push({kind:"return",date:d,reach,work,from:party.split(" → ")[0]||party,to:"Godown",qty});}else if(tr.includes("shift")&&ix.other>=0){const other=String(r[ix.other]||"").trim();const parts=party.split(" → ");if(other)out.push({kind:"shift",date:d,reach,work,from:parts[0]||party,to:other,qty});}else out.push({kind:"issue",date:d,reach,work,party,qty,...(ix.sameDayWork>=0?{sameDayWork:Math.max(0,num(r[ix.sameDayWork]))}:{})});}
+ const out=[];
+ for(let i=1;i<rows.length;i++){
+  const r=rows[i]||[];
+  let d=String(r[ix.date]??"").trim();
+  if(/^\d{5}(\.\d+)?$/.test(d)){
+   const dt=new Date(Math.round((Number(d)-25569)*864e5));
+   d=dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");
+  }else d=parseDate(d);
+  const reach=normReach(r[ix.reach]),work=normWork(r[ix.work]),party=String(r[ix.party]??"").trim(),qty=num(r[ix.qty]);
+  if(!d||!reach||!party||qty<=0)continue;
+  const tr=ix.transaction>=0?String(r[ix.transaction]||"").trim().toLowerCase():"";
+  const id=ix.id>=0?String(r[ix.id]||"").trim():"";
+  const transferId=ix.transferId>=0?String(r[ix.transferId]||"").trim():"";
+  if(tr.includes("return")){
+   out.push({id,kind:"return",date:d,reach,work,from:party.split(" → ")[0]||party,to:"Godown",qty});
+  }else if(tr.includes("shift")){
+   const other=ix.other>=0?String(r[ix.other]||"").trim():"";
+   const parts=party.split(" → ");
+   if(other)out.push({id,transferId,kind:"shift",date:d,reach,work,from:parts[0]||party,to:other,qty});
+  }else{
+   const sameDay=ix.sameDayWork>=0?String(r[ix.sameDayWork]??"").trim():"";
+   out.push({id,kind:"issue",date:d,reach,work,party,qty,...(sameDay!==""?{sameDayWork:Math.max(0,num(sameDay))}:{})});
+  }
+ }
  return out;
 }
 $("importIssues").addEventListener("click",()=>$("importIssueFile").click());
@@ -1051,10 +1429,40 @@ $("importIssueFile").addEventListener("change",async e=>{const file=e.target.fil
  try{if(!/\.xlsx$/i.test(file.name)){alert("Please select an .xlsx Issue Excel file.");return}if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please use a recent Android browser or app version.");return}
   const sheets=gridsFromXlsx(await unzipFiles(await readAs(file,"buf")));let incoming=[];for(const sh of sheets){const part=issueImportGrid(sh.rows);incoming.push(...part)}
   if(!incoming.length){alert("No valid Issue rows found. Required columns: Issue Date, Reach, Work Type, Party Name, Bags Issued.");return}
-  const pool=new Set();issueRecords.forEach(x=>pool.add(["issue",x.date,normReach(x.reach),normWork(x.work),String(x.party).trim().toLowerCase(),Number(x.qty)].join("|")));shiftRecords.forEach(x=>pool.add([x.kind,x.date,normReach(x.reach),normWork(x.work),String(x.from).trim().toLowerCase(),String(x.to).trim().toLowerCase(),Number(x.qty)].join("|")));
-  const fresh=[],enrichments=[];incoming.forEach(x=>{const k=x.kind==="issue"?["issue",x.date,x.reach,x.work,x.party.toLowerCase(),x.qty].join("|"):[x.kind,x.date,x.reach,x.work,x.from.toLowerCase(),x.to.toLowerCase(),x.qty].join("|");if(!pool.has(k)){fresh.push(x);pool.add(k)}else if(x.kind==="issue"&&Number.isFinite(Number(x.sameDayWork))){const old=issueRecords.find(q=>["issue",q.date,normReach(q.reach),normWork(q.work),String(q.party||"").trim().toLowerCase(),Number(q.qty)].join("|")===k);if(old&&Number(old.sameDayWork)!==Math.max(0,Number(x.sameDayWork)||0)&&!enrichments.some(v=>v.old===old)){enrichments.push({old,value:Math.max(0,Number(x.sameDayWork)||0)});}}});
-  if(!fresh.length&&!enrichments.length){alert("All "+incoming.length+" Issue rows are already imported. No duplicate records added.");return}
-  if(confirm("Import "+fresh.length+" new Issue / Shift / Return records and refresh imported work quantities on "+enrichments.length+" existing Issue records?")){enrichments.forEach(v=>v.old.sameDayWork=v.value);fresh.forEach(x=>{if(x.kind==="issue"){const {kind,...v}=x;issueRecords.push({...v,id:newId()})}else shiftRecords.push({...x,id:newId()})});saveIssues();renderIssueBalances();alert("Import complete. New records: "+fresh.length+". Existing records updated with same-day work: "+enrichments.length+".")}
+  const issueIds=new Set(issueRecords.map(x=>String(x.id||"")).filter(Boolean));
+  const shiftIds=new Set(shiftRecords.map(x=>String(x.id||"")).filter(Boolean));
+  const pool=new Set();
+  issueRecords.forEach(x=>pool.add(["issue",x.date,normReach(x.reach),normWork(x.work),String(x.party||"").trim().toLowerCase(),Number(x.qty)].join("|")));
+  shiftRecords.forEach(x=>pool.add([x.kind,x.date,normReach(x.reach),normWork(x.work),String(x.from||"").trim().toLowerCase(),String(x.to||"").trim().toLowerCase(),Number(x.qty)].join("|")));
+  const fresh=[],enrichments=[];
+  incoming.forEach(x=>{
+   const isIssue=x.kind==="issue",id=String(x.id||"");
+   if(id&&(isIssue?issueIds:shiftIds).has(id))return;
+   const k=isIssue
+    ?["issue",x.date,normReach(x.reach),normWork(x.work),String(x.party||"").trim().toLowerCase(),Number(x.qty)].join("|")
+    :[x.kind,x.date,normReach(x.reach),normWork(x.work),String(x.from||"").trim().toLowerCase(),String(x.to||"").trim().toLowerCase(),Number(x.qty)].join("|");
+   if(!id&&pool.has(k))return;
+   fresh.push(x);pool.add(k);if(id)(isIssue?issueIds:shiftIds).add(id);
+   if(isIssue&&Number.isFinite(Number(x.sameDayWork))){
+    const old=issueRecords.find(q=>["issue",q.date,normReach(q.reach),normWork(q.work),String(q.party||"").trim().toLowerCase(),Number(q.qty)].join("|")===k);
+    if(old&&Number(old.sameDayWork)!==Math.max(0,Number(x.sameDayWork)||0)&&!enrichments.some(v=>v.old===old))enrichments.push({old,value:Math.max(0,Number(x.sameDayWork)||0)});
+   }
+  });
+  if(!fresh.length&&!enrichments.length){alert("All "+incoming.length+" Issue / Shift / Return records are already imported. No duplicates added.");return}
+  if(confirm("Import "+fresh.length+" complete Issue / Shift In-Out / Return records across all dates and update "+enrichments.length+" existing work quantities?")){
+   enrichments.forEach(v=>v.old.sameDayWork=v.value);
+   fresh.forEach(x=>{
+    if(x.kind==="issue"){
+     const {kind,...v}=x;const keepId=v.id&&!issueRecords.some(q=>String(q.id||"")===String(v.id));issueRecords.push({...v,id:keepId?v.id:newId()});
+    }else{
+     const keepId=x.id&&!shiftRecords.some(q=>String(q.id||"")===String(x.id));const v={...x,id:keepId?x.id:newId()};
+     if(v.kind==="shift"&&!v.transferId)v.transferId=v.id;
+     shiftRecords.push(v);shiftIds.add(String(v.id||""));
+    }
+   });
+   saveIssues();renderIssueBalances();
+   alert("Import complete. Restored "+fresh.length+" records across all original dates, including Issues, Shift In/Out links and Returns. Existing records updated: "+enrichments.length+".");
+  }
  }catch(err){console.error(err);alert("Could not read this Issue Excel file: "+(err.message||err))}finally{busyOff()}
 });
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
