@@ -529,6 +529,25 @@ input{padding:9px}
   white-space:nowrap!important;
 }
 
+
+/* Separate compact date-wise Daily Issue Summary; existing Issue Register remains unchanged. */
+.daily-issue-summary{margin:8px 0 10px;padding:7px;border:1px solid #cbdcd2;border-radius:10px;background:#f7faf8}
+.daily-issue-summary h2{margin:1px 0 6px;font-size:14px;color:#145b37}
+.daily-issue-day{margin:5px 0;border:1px solid #cbd8d0;border-radius:8px;overflow:hidden;background:#fff}
+.daily-issue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:#edf5f0;color:#174c35;padding:8px 9px;text-align:left;font-size:12px;font-weight:800}
+.daily-issue-head-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.daily-issue-date{font-size:12px;font-weight:900}
+.daily-issue-totals{font-size:10px;line-height:1.35;color:#000!important;font-weight:800;overflow-wrap:anywhere}
+.daily-issue-balance{white-space:nowrap;color:#000!important;font-size:11px;font-weight:900}
+.daily-issue-detail{padding:5px 7px 7px}
+.daily-issue-party{padding:6px 2px;border-top:1px solid #e0e9e3}
+.daily-issue-party:first-child{border-top:0}
+.daily-issue-party-name{font-size:12px;font-weight:900;color:#168044;overflow-wrap:anywhere}
+.daily-issue-party-meta{font-size:10px;color:#53665a;margin:1px 0 3px}
+.daily-issue-values{display:flex;flex-wrap:wrap;gap:4px 9px;font-size:10px;color:#273b30}
+.daily-issue-values b{color:#000!important;font-size:11px;font-weight:900}
+.daily-issue-empty{padding:7px;color:#687a72;font-size:11px}
+@media(max-width:600px){.daily-issue-summary{padding:6px;margin:6px 0 8px}.daily-issue-head{padding:7px 8px}.daily-issue-date{font-size:11px}.daily-issue-totals{font-size:9px}.daily-issue-party-name{font-size:12px}}
 </style></head>
 <body>
 <header><h1>Geo Bag Register(WRD,Jorhat)</h1><small>Offline geo-bag work register</small></header>
@@ -572,6 +591,10 @@ input{padding:9px}
  <button type="button" class="issue-toggle" id="issueToggle" aria-expanded="false">＋ Geo Bag Issue (Optional)</button>
  <div id="issuePanel" hidden>
   <div class="issue-panel-head"><strong>Geo Bag Issue</strong><button type="button" class="issue-panel-close" id="issueClose" aria-label="Close Geo Bag Issue">✕ Close</button></div>
+  <section class="daily-issue-summary" id="dailyIssueSummary">
+   <h2>Today's Issue Summary</h2>
+   <div id="dailyIssueDays"><div class="daily-issue-empty">No issue records for today.</div></div>
+  </section>
   <p class="note">Record bags issued to a party. Shift In and Shift Out are linked automatically; Return sends bags back to Godown. <b>Daily-only balance:</b> Issue, Shift In, Shift Out, Return and actual work are matched only for the same date. Nothing carries forward to another day.</p>
   <form id="issueForm" class="issue-form" novalidate>
    <div class="field"><label for="issueDate">Issue Date *</label><input id="issueDate" type="date" required></div>
@@ -703,7 +726,38 @@ window.openPartyIssueHistory=(reach,work,party,source)=>{
  requestAnimationFrame(()=>{box.scrollIntoView({behavior:"smooth",block:"nearest"});first.scrollIntoView({behavior:"smooth",block:"nearest"});});
 };
 
+let dailyIssueExpanded=false;
+function renderDailyIssueSummary(){
+ const host=$("dailyIssueDays");if(!host)return;
+ // The slide-window summary is deliberately limited to the active issue date.
+ // Older dates remain available through the existing View History feature.
+ const date=$("issueDate")?.value||today();
+ const d={date,issued:0,shiftIn:0,shiftOut:0,returned:0,parties:new Map()};
+ const ensureParty=(reach,work,party)=>{
+  const nr=normReach(reach),nw=normWork(work),name=String(party||"").trim(),key=[nr,nw,name.toLowerCase()].join("||");
+  let g=d.parties.get(key);if(!g){g={reach:nr,work:nw,party:name,issued:0,shiftIn:0,shiftOut:0,returned:0};d.parties.set(key,g);}return g;
+ };
+ issueRecords.forEach(x=>{if(x.date!==date)return;const g=ensureParty(x.reach,x.work,x.party),q=Number(x.qty)||0;d.issued+=q;g.issued+=q;});
+ shiftRecords.forEach(t=>{if(t.date!==date)return;const q=Number(t.qty)||0,from=ensureParty(t.reach,t.work,t.from);if(t.kind==="return"){d.returned+=q;from.returned+=q;}else{d.shiftOut+=q;from.shiftOut+=q;const to=ensureParty(t.reach,t.work,t.to);to.shiftIn+=q;d.shiftIn+=q;}});
+ const balance=d.issued+d.shiftIn-d.shiftOut-d.returned;
+ const parties=[...d.parties.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.party,b.party));
+ const detail=parties.map(g=>{const net=g.issued+g.shiftIn-g.shiftOut-g.returned;return `<div class="daily-issue-party"><div class="daily-issue-party-name">${escape(g.party||"—")}</div><div class="daily-issue-party-meta">${escape(g.reach)} · ${escape(g.work)}</div><div class="daily-issue-values"><span>Issue <b>${g.issued}</b></span><span>In <b>${g.shiftIn}</b></span><span>Out <b>${g.shiftOut}</b></span><span>Return <b>${g.returned}</b></span><span>Balance <b>${net}</b></span></div></div>`;}).join("");
+ const hasRecords=parties.length>0;
+ host.innerHTML=`<div class="daily-issue-day"><button type="button" class="daily-issue-head" data-issue-today="1" aria-expanded="${dailyIssueExpanded}"><span class="daily-issue-head-main"><span class="daily-issue-date">${escape(fmtDate(date))}</span><span class="daily-issue-totals">Issue ${d.issued} · In ${d.shiftIn} · Out ${d.shiftOut} · Return ${d.returned}</span></span><span class="daily-issue-balance">Balance ${balance} ${dailyIssueExpanded?"−":"＋"}</span></button>${dailyIssueExpanded?`<div class="daily-issue-detail">${hasRecords?detail:'<div class="daily-issue-empty">No issue records for today.</div>'}</div>`:""}</div>`;
+}
+$("dailyIssueDays")?.addEventListener("click",e=>{if(!e.target.closest("[data-issue-today]"))return;dailyIssueExpanded=!dailyIssueExpanded;renderDailyIssueSummary();});
+// Collapse only after a click outside the summary. A scroll gesture inside the
+// expanded summary does not create an outside click, so its details stay open.
+document.addEventListener("click",e=>{
+ const summary=$("dailyIssueSummary");
+ // Run in capture phase, before the summary button redraws its own contents.
+ // This ensures the opening tap is still recognised as an inside-summary tap.
+ if(!dailyIssueExpanded||!summary||e.composedPath().includes(summary)||summary.contains(e.target))return;
+ dailyIssueExpanded=false;
+ renderDailyIssueSummary();
+},true);
 function renderIssueBalances(){
+ renderDailyIssueSummary();
  const host=$("issueBalances");if(!host)return;
  const selectedDate=$("issueDate")?.value||today();
  const dayIssues=issueRecords.filter(x=>x.date===selectedDate);
@@ -1038,7 +1092,7 @@ function allEntriesPartyMarkup(items,selectedWork=""){
  return workOrder.filter(w=>byWork.has(w)).map(work=>{
   const parties=byWork.get(work);
   const partyHtml=[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>{
-   const trips=p.trips.slice().sort((a,b)=>reachCmp(a.reach,b.reach)||chKey(a.chainage)-chKey(b.chainage)||String(a.id).localeCompare(String(b.id)));
+   const trips=p.trips.slice();
    return `<div class="all-party-card"><div class="all-party-head"><span class="daily-party-name">${escape(name)}</span><b>Total: ${p.total}</b></div>${trips.map((r,i)=>{const id=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"");return `<div class="all-trip-row"><div class="all-trip-info"><b>Trip ${i+1}: <span class="all-trip-quantity">${Number(r.launch)||0}</span> bags</b><span>${escape(r.work)} · ${escape(r.reach)}</span><span>Chainage: ${escape(r.chainage||"—")}</span></div><div class="all-trip-actions"><button class="secondary" type="button" onclick="editEntry('${id}')">Edit</button><button class="danger" type="button" onclick="deleteEntry('${id}')">Delete</button></div></div>`}).join("")}</div>`;
   }).join("");
   return `${selectedWork?"":`<div class="all-work-heading">${escape(work)}</div>`}${partyHtml}`;
@@ -1174,7 +1228,7 @@ $("issuePartyList").addEventListener("click",e=>{const row=e.target.closest(".dd
 
 
 function fillIssueReach(){const el=$("issueReach");if(!el)return;const cur=el.value||$("reach").value||DEFAULT_REACHES[0];el.innerHTML=allReaches().map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join("");el.value=allReaches().includes(cur)?cur:DEFAULT_REACHES[0]}
-function setIssuePanel(open){const panel=$("issuePanel");if(open){panel.hidden=false;requestAnimationFrame(()=>panel.classList.add("is-open"));fillIssueReach();$("issueDate").value=today();$("issueWork").value=$("work").value||"Launching";$("issueParty").value=$("boat").value||"";renderIssueBalances()}else{panel.classList.remove("is-open");setTimeout(()=>{if(!panel.classList.contains("is-open"))panel.hidden=true},340)}$("issueToggle").setAttribute("aria-expanded",String(open));$("issueToggle").textContent=open?"− Close Geo Bag Issue":"＋ Geo Bag Issue (Optional)"}
+function setIssuePanel(open){const panel=$("issuePanel");if(open){dailyIssueExpanded=false;panel.hidden=false;requestAnimationFrame(()=>panel.classList.add("is-open"));fillIssueReach();$("issueDate").value=today();$("issueWork").value=$("work").value||"Launching";$("issueParty").value=$("boat").value||"";renderIssueBalances()}else{dailyIssueExpanded=false;renderDailyIssueSummary();panel.classList.remove("is-open");setTimeout(()=>{if(!panel.classList.contains("is-open"))panel.hidden=true},340)}$("issueToggle").setAttribute("aria-expanded",String(open));$("issueToggle").textContent=open?"− Close Geo Bag Issue":"＋ Geo Bag Issue (Optional)"}
 $("issueToggle").addEventListener("click",()=>setIssuePanel($("issuePanel").hidden));$("issueClose").addEventListener("click",()=>setIssuePanel(false));
 // Reliable horizontal touch gestures: right swipe on main app opens issue panel; left swipe on panel closes it.
 (()=>{
