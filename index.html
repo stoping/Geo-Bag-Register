@@ -209,7 +209,7 @@ input{padding:9px}
 .issue-action-card .edit-party-combo .ddlist{left:0;right:0;width:100%;max-height:150px;}
 .issue-action-card .issue-action-buttons{grid-template-columns:repeat(2,minmax(0,1fr));}
 .issue-direction{display:inline-flex;align-items:center;justify-content:center;min-width:0;margin:0 2px;padding:1px 4px;border-radius:999px;font-size:8px;font-weight:900;letter-spacing:.15px;line-height:1.15;vertical-align:middle;}
-.issue-direction.in{background:#d9f4e2;color:#126b38;border:1px solid #9bd4ae;}
+.issue-direction.in{background:#e1efff;color:#155c9a;border:1px solid #a9c9ef;}
 .issue-direction.out{background:#e1efff;color:#155c9a;border:1px solid #a9c9ef;}
 .issue-direction.return{background:#fff0d2;color:#925300;border:1px solid #edce8c;}
 .issue-history-party-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px;}
@@ -545,6 +545,7 @@ input{padding:9px}
 .daily-issue-values b.balance-negative{color:#dc2626!important}
 .daily-issue-values b.balance-zero{color:#168044!important}
 .daily-issue-values .daily-difference{font-weight:900}
+.zero-check{display:inline-block;margin-left:3px;color:#168044!important;font-weight:900;font-size:12px;line-height:1}
 .daily-issue-detail{padding:5px 7px 7px}
 .daily-issue-party{padding:6px 2px;border-top:1px solid #e0e9e3}
 .daily-issue-party:first-child{border-top:0}
@@ -754,14 +755,16 @@ function renderDailyIssueSummary(){
  const balance=d.issued+d.shiftIn-d.shiftOut-d.returned;
  const balanceClass=n=>n<0?"balance-negative":n>0?"balance-positive":"balance-zero";
  const parties=[...d.parties.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.party,b.party));
- const hasNegativePartyDifference=parties.some(g=>(g.issued+g.shiftIn-g.shiftOut-g.returned-g.actual)<0);
- const overallBalanceClass=hasNegativePartyDifference?"balance-negative":balanceClass(balance);
+ const partyDifferences=parties.map(g=>g.issued+g.shiftIn-g.shiftOut-g.returned-g.actual);
+ const hasNegativePartyDifference=partyDifferences.some(v=>v<0);
+ const allPartyDifferencesZero=parties.length>0&&partyDifferences.every(v=>v===0);
+ const overallBalanceClass=hasNegativePartyDifference?"balance-negative":allPartyDifferencesZero?"balance-zero":balanceClass(balance);
  const detail=parties.map(g=>{
   const net=g.issued+g.shiftIn-g.shiftOut-g.returned,difference=net-g.actual;
-  return `<div class="daily-issue-party"><div class="daily-issue-party-name">${escape(g.party||"—")}</div><div class="daily-issue-party-meta">${escape(g.reach)} · ${escape(g.work)}</div><div class="daily-issue-values"><span>Issue <b>${g.issued}</b></span><span>In <b>${g.shiftIn}</b></span><span>Out <b>${g.shiftOut}</b></span><span>Return <b>${g.returned}</b></span><span>Balance <b class="${balanceClass(net)}">${net}</b></span><span>Actual Work <b>${g.actual}</b></span><span>Difference <b class="daily-difference ${balanceClass(difference)}">${difference}</b></span></div></div>`;
+  return `<div class="daily-issue-party"><div class="daily-issue-party-name">${escape(g.party||"—")}</div><div class="daily-issue-party-meta">${escape(g.reach)} · ${escape(g.work)}</div><div class="daily-issue-values"><span>Issue <b>${g.issued}</b></span><span>In <b>${g.shiftIn}</b></span><span>Out <b>${g.shiftOut}</b></span><span>Return <b>${g.returned}</b></span><span>Balance <b class="${balanceClass(net)}">${net}</b></span><span>Actual Work <b>${g.actual}</b></span><span>Difference <b class="daily-difference ${balanceClass(difference)}">${difference}${difference===0?' <span class="zero-check" aria-label="Matched">✓</span>':""}</b></span></div></div>`;
  }).join("");
  const hasRecords=parties.length>0;
- host.innerHTML=`<div class="daily-issue-day"><button type="button" class="daily-issue-head" data-issue-today="1" aria-expanded="${dailyIssueExpanded}"><span class="daily-issue-head-main"><span class="daily-issue-date">${escape(fmtDate(date))}</span><span class="daily-issue-totals">Issue ${d.issued} · In ${d.shiftIn} · Out ${d.shiftOut} · Return ${d.returned}</span></span><span class="daily-issue-balance ${overallBalanceClass}">Balance ${balance} ${dailyIssueExpanded?"−":"＋"}</span></button>${dailyIssueExpanded?`<div class="daily-issue-detail">${hasRecords?detail:'<div class="daily-issue-empty">No issue records for today.</div>'}</div>`:""}</div>`;
+ host.innerHTML=`<div class="daily-issue-day"><button type="button" class="daily-issue-head" data-issue-today="1" aria-expanded="${dailyIssueExpanded}"><span class="daily-issue-head-main"><span class="daily-issue-date">${escape(fmtDate(date))}</span><span class="daily-issue-totals">Issue ${d.issued} · In ${d.shiftIn} · Out ${d.shiftOut} · Return ${d.returned}</span></span><span class="daily-issue-balance ${overallBalanceClass}">Balance ${balance}${allPartyDifferencesZero?' <span class="zero-check" aria-label="All parties matched">✓</span>':""} ${dailyIssueExpanded?"−":"＋"}</span></button>${dailyIssueExpanded?`<div class="daily-issue-detail">${hasRecords?detail:'<div class="daily-issue-empty">No issue records for today.</div>'}</div>`:""}</div>`;
 }
 $("dailyIssueDays")?.addEventListener("click",e=>{if(!e.target.closest("[data-issue-today]"))return;dailyIssueExpanded=!dailyIssueExpanded;renderDailyIssueSummary();});
 // Collapse only after a click outside the summary. A scroll gesture inside the
