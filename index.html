@@ -181,7 +181,7 @@ input{padding:9px}
 .issue-form .wide{grid-column:1/-1}
 .issue-form input,.issue-form select{width:100%;min-width:0}
 .issue-balance{border:1px solid #d6e0da;border-radius:8px;padding:8px 9px;margin:6px 0;font-size:12px;line-height:1.5;color:#111;background:#fff}.issue-balance.mismatch{border:1px solid #d6e0da;background:#fff}.issue-balance.match{border:1px solid #b9ddc5;background:#fff}.issue-party-name{display:inline-block;color:#168044;font-size:14px;font-weight:800}.issue-count{color:#111;font-size:13px;font-weight:800}.issue-status{font-weight:800;margin:6px 0 3px;font-size:12px}.issue-status.mismatch-line{color:#c62828}.issue-status.match-line{color:#168044}.issue-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.issue-actions button{border-radius:6px;padding:5px 8px;font-size:10px}.party-history{margin-top:8px;padding:8px;border:1px solid #cbd8d2;border-radius:8px;background:#f7faf8}.party-history-row{padding:8px 2px;border-top:1px solid #dce6e1}.party-history-row:first-of-type{margin-top:5px}.party-history-row.history-issue{border-left:3px solid #1d6654;padding-left:7px}.party-history-row.history-transfer{border-left:3px solid #2b6cb0;padding-left:7px}.shift-in-btn{background:#e8f2ff;color:#17558b;border:1px solid #b6d2ef}.shift-out-btn{background:#e5f7e9;color:#176b35;border:1px solid #b8e2c3}.return-btn{background:#fff2d9;color:#9b5500;border:1px solid #f1d19a}
-.issue-balance b{color:#111}.issue-balance .issue-party-name{color:#168044}
+.issue-balance b{color:#111}.issue-balance .issue-party-name{color:#168044;font-weight:900}
 #issuePartyList .ddi{font-size:11px;padding:6px 8px}#issuePartyList .ddi small{font-size:9px}
 .issue-balance .issue-del{float:right;border:0;background:#fff0f0;color:#9d2929;border-radius:6px;padding:3px 7px;font-size:10px}
 .issue-empty{font-size:11px;color:#687a72;padding:7px 2px}
@@ -876,12 +876,12 @@ window.editShift=window.openEditShift;
 window.issueShift=(date,reach,work,party,direction,source)=>openIssueAction(date,reach,work,party,direction,source);
 window.issueReturn=(date,reach,work,party,source)=>openIssueAction(date,reach,work,party,"return",source);
 function issuePartyNames(){const raw=[...allBoats(),...issueRecords.map(x=>x.party),...shiftRecords.flatMap(x=>[x.from,x.to])].map(x=>String(x||"").trim()).filter(Boolean),seen=new Set();return raw.filter(n=>{const k=n.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).sort(byBoat)}
-function renderIssueActionSuggestions(){const inp=$("issueActionParty"),list=$("issueActionPartyList"),q=inp.value.trim().toLowerCase();const names=issuePartyNames().filter(n=>!q||n.toLowerCase().includes(q));list.innerHTML='<div class="ddt">Select a party name</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No matching party names</div>');list.hidden=false;}
+function renderIssueActionSuggestions(){const inp=$("issueActionParty"),list=$("issueActionPartyList"),q=inp.value.trim().toLowerCase();const names=issuePartyNames().filter(n=>(issueActionContext?.kind==="return"||n.trim().toLowerCase()!=="godown")&&(!q||n.toLowerCase().includes(q)));list.innerHTML='<div class="ddt">Select a party name</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No matching party names</div>');list.hidden=false;}
 $("issueActionParty").addEventListener("input",()=>{const el=$("issueActionParty");el.dataset.suggested="";el.dataset.selectedValue="";renderIssueActionSuggestions()});
 function clearIssueActionParty(e){const el=e.currentTarget,back=e.key==="Backspace"||e.inputType==="deleteContentBackward";if(el.dataset.suggested==="1"&&back){el.value="";el.dataset.suggested="";el.dataset.selectedValue="";e.preventDefault();renderIssueActionSuggestions()}}$("issueActionParty").addEventListener("keydown",clearIssueActionParty);$("issueActionParty").addEventListener("beforeinput",clearIssueActionParty);
 $("issueActionPartyDD").addEventListener("click",renderIssueActionSuggestions);
 $("issueActionPartyList").addEventListener("click",e=>{const row=e.target.closest(".ddi");if(!row||!row.dataset.v)return;const inp=$("issueActionParty");inp.value=row.dataset.v;inp.dataset.suggested="1";inp.dataset.selectedValue=row.dataset.v;$("issueActionPartyList").hidden=true});
-function renderEditPartySuggestions(inputId,listId){const inp=$(inputId),list=$(listId),q=inp.value.trim().toLowerCase(),names=issuePartyNames().filter(n=>!q||n.toLowerCase().includes(q));list.innerHTML='<div class="ddt">Select a party name</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No matching party names</div>');list.hidden=false;}
+function renderEditPartySuggestions(inputId,listId){const inp=$(inputId),list=$(listId),q=inp.value.trim().toLowerCase(),names=issuePartyNames().filter(n=>n.trim().toLowerCase()!=="godown"&&(!q||n.toLowerCase().includes(q)));list.innerHTML='<div class="ddt">Select a party name</div>'+(names.length?names.map(n=>ddRow(n,"")).join(""):'<div class="ddi none">No matching party names</div>');list.hidden=false;}
 function setupEditPartySuggestions(inputId,listId,buttonId){const inp=$(inputId),list=$(listId),btn=$(buttonId);if(!inp||!list||!btn)return;inp.addEventListener("input",()=>{inp.dataset.selectedValue="";renderEditPartySuggestions(inputId,listId)});inp.addEventListener("focus",()=>renderEditPartySuggestions(inputId,listId));btn.addEventListener("click",()=>renderEditPartySuggestions(inputId,listId));list.addEventListener("click",e=>{const row=e.target.closest(".ddi");if(!row||!row.dataset.v)return;inp.value=row.dataset.v;inp.dataset.selectedValue=row.dataset.v;list.hidden=true;});inp.addEventListener("keydown",e=>{if(e.key==="Escape")list.hidden=true;});}
 setupEditPartySuggestions("shiftEditFrom","shiftEditFromList","shiftEditFromDD");setupEditPartySuggestions("shiftEditTo","shiftEditToList","shiftEditToDD");
 
@@ -897,6 +897,7 @@ $("issueActionForm").addEventListener("submit",e=>{e.preventDefault();const c=is
   const x=shiftRecords.find(q=>q.id===c.id);if(!x)return;
   const from=(c.side==="Shift Out"||c.side==="transfer"||!c.side||x.kind==="return")?x.from:$("shiftEditFrom").value.trim(),to=(x.kind==="return"||c.side==="Shift In"||c.side==="transfer"||!c.side)?x.to:$("shiftEditTo").value.trim(),date=x.date,reach=x.reach,work=normWork(x.work);
   if(!reach||!from||!to){alert("Please complete reach, sending party and receiving party.");return}
+  if(x.kind!=="return"&&(from.trim().toLowerCase()==="godown"||to.trim().toLowerCase()==="godown")){alert("Godown cannot be selected as a transfer party.");return}
   if(x.kind!=="return"&&from.toLowerCase()===to.toLowerCase()){alert("Sending and receiving parties must be different.");return}
   Object.assign(x,{date,reach,work,from,to,qty});saveIssues();closeIssueAction();renderIssueBalances();return;
  }
@@ -905,6 +906,7 @@ $("issueActionForm").addEventListener("submit",e=>{e.preventDefault();const c=is
   const available=partyBalance(c.date,c.reach,c.work,other);if(qty>available&&!confirm("Return is greater than the available balance ("+available+"). Continue?"))return;
   shiftRecords.push({id:newId(),kind:"return",date:c.date,reach:c.reach,work:c.work,from:other,to:"Godown",qty});
  }else{
+  if(other.trim().toLowerCase()==="godown"){alert("Godown cannot be selected as a transfer party.");$("issueActionParty").focus();return}
   const from=c.kind==="out"?c.party:other,to=c.kind==="out"?other:c.party;
   if(from.toLowerCase()===to.toLowerCase()){alert("Sending and receiving parties must be different.");return}
   const available=partyBalance(c.date,c.reach,c.work,from);if(qty>available&&!confirm("This party's available balance is "+available+" bags. Record the shift anyway?"))return;
@@ -1765,4 +1767,21 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
 })();
 
 init();
-</script></body></html>
+
+
+</script>
+<style>
+/* View History only: make the other party in IN/OUT rows easier to see.
+   Bottom Transfer and Return transaction rows are intentionally untouched. */
+.party-history .party-history-compact-row.history-transfer .history-row-info .history-other .issue-party-name{
+  font-size:12px!important;
+  font-weight:800!important;
+  color:#126b3b!important;
+  line-height:1.2!important;
+}
+</style>
+</body></html>
+
+<style>
+.history-other .issue-party-name,.history-row-info .history-other .issue-party-name{font-weight:900!important;color:#168044!important}
+</style>
