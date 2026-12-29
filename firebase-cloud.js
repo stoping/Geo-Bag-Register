@@ -7,12 +7,48 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const OWNER_UID = "k6XdgvYhNSU8eTiDkpWIrr7YXCt1";
+// Anonymous account created when the owner first tested the normal app link.
+const OWNER_DEVICE_ANON_UID = "bnnkI3TheEVzMWCx274hcGgYEoh2";
 const $ = id => document.getElementById(id);
 let latestSnapshot = null;
 let syncing = Promise.resolve();
 let authReady = false;
 
 const ownerLinkMode = location.hash === "#owner" || new URLSearchParams(location.search).get("owner") === "1";
+const OWNER_DEVICE_FLAG = "gbRegisterOwnerDevice";
+if (ownerLinkMode) {
+  try { localStorage.setItem(OWNER_DEVICE_FLAG, "1"); } catch (e) {}
+}
+function isOwnerDevice() {
+  let marked = false;
+  try { marked = localStorage.getItem(OWNER_DEVICE_FLAG) === "1"; } catch (e) {}
+  return marked || (auth.currentUser && auth.currentUser.uid === OWNER_DEVICE_ANON_UID);
+}
+let boyDeviceApproved = false;
+async function registerBoyDevice(user) {
+  if (!user || !user.isAnonymous || isOwnerDevice() || user.uid === OWNER_DEVICE_ANON_UID) return false;
+  const slot = doc(db, "deviceSlots", "boy");
+  try {
+    const current = await getDoc(slot);
+    if (current.exists()) {
+      boyDeviceApproved = current.data().uid === user.uid;
+      return boyDeviceApproved;
+    }
+    await setDoc(slot, { uid: user.uid, createdAt: serverTimestamp() });
+    boyDeviceApproved = true;
+    return true;
+  } catch (e) {
+    // If another device claimed the slot first, verify whether this is that device.
+    try {
+      const current = await getDoc(slot);
+      boyDeviceApproved = current.exists() && current.data().uid === user.uid;
+      return boyDeviceApproved;
+    } catch (readError) {
+      status("Device registration is protected. Cloud upload is not enabled.", true);
+      return false;
+    }
+  }
+}
 function showOwnerPanel(show) {
   const panel = $("cloudOwnerPanel");
   if (panel) panel.style.display = show ? "block" : "none";
@@ -34,7 +70,7 @@ function snapshotForDate(date) {
 }
 async function uploadDates(dates) {
   const user = auth.currentUser;
-  if (!user || user.uid === OWNER_UID || !user.isAnonymous || !navigator.onLine || !latestSnapshot) return;
+  if (!user || user.uid === OWNER_UID || !user.isAnonymous || !navigator.onLine || !latestSnapshot || !boyDeviceApproved || isOwnerDevice()) return;
   const unique = [...new Set((dates || []).filter(Boolean))];
   for (const date of unique) {
     const payload = snapshotForDate(date);
@@ -66,6 +102,7 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   if (user.uid === OWNER_UID) {
+    boyDeviceApproved = false;
     showOwnerPanel(true);
     status("Owner account signed in. Choose a date to download.");
   } else if (user.isAnonymous) {
