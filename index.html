@@ -600,6 +600,22 @@ input{padding:9px}
 </section>
 
 
+
+<section class="cloud-section" style="margin:12px 0;padding:12px;border:1px solid #b8c9c2;border-radius:12px">
+ <strong>Cloud Backup (Firebase)</strong>
+ <p id="cloudStatus" class="note" aria-live="polite">Connecting to cloud…</p>
+ <div style="display:grid;gap:8px">
+  <input id="cloudEmail" type="email" autocomplete="username" placeholder="Owner email">
+  <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Owner password">
+  <button type="button" id="cloudLogin">Owner Sign In</button>
+  <button type="button" class="secondary" id="cloudLogout">Sign Out</button>
+  <label for="cloudDate">Download data for date</label>
+  <input id="cloudDate" type="date">
+  <button type="button" id="cloudDownload">Download Selected Date</button>
+ </div>
+ <p class="note">Daily entries and issue/return/shift records are backed up automatically when internet is available. Only the owner can download.</p>
+</section>
+
 <section class="issue-section">
  <button type="button" class="issue-toggle" id="issueToggle" aria-expanded="false">＋ Geo Bag Issue (Optional)</button>
  <div id="issuePanel" hidden>
@@ -669,7 +685,7 @@ let records=[],editing=null,ready=false,useIDB=false,idbFailed=false,idCtr=0,idx
 const ISSUE_KEY="geoBagIssueRegister_v1",SHIFT_KEY="geoBagShiftRegister_v1";let issueRecords=[],shiftRecords=[],issueEditingId=null;
 function loadIssues(){try{const a=JSON.parse(localStorage.getItem(ISSUE_KEY)||"[]");issueRecords=Array.isArray(a)?a.filter(x=>x&&x.id&&x.reach&&x.work&&x.party&&Number(x.qty)>0):[]}catch(e){issueRecords=[]}try{const b=JSON.parse(localStorage.getItem(SHIFT_KEY)||"[]");shiftRecords=Array.isArray(b)?b.filter(x=>x&&x.id&&x.from&&x.to&&Number(x.qty)>0):[]}catch(e){shiftRecords=[]}}
 let issueSaveQueue=Promise.resolve();
-function saveIssues(){let ticket=String(Date.now());try{localStorage.setItem(ISSUE_KEY,JSON.stringify(issueRecords));localStorage.setItem(SHIFT_KEY,JSON.stringify(shiftRecords));localStorage.setItem("geoBagIssuePending",ticket)}catch(e){showWarn(WARN_IDB)}if(useIDB){const issues=issueRecords.slice(),shifts=shiftRecords.slice();issueSaveQueue=issueSaveQueue.then(()=>writeStores([["issues",issues],["shifts",shifts]])).then(()=>{try{if(localStorage.getItem("geoBagIssuePending")===ticket)localStorage.removeItem("geoBagIssuePending")}catch(e){}}).catch(e=>{showWarn(WARN_IDB);console.error("Issue database save failed",e)})}}
+function saveIssues(){let ticket=String(Date.now());try{localStorage.setItem(ISSUE_KEY,JSON.stringify(issueRecords));localStorage.setItem(SHIFT_KEY,JSON.stringify(shiftRecords));localStorage.setItem("geoBagIssuePending",ticket)}catch(e){showWarn(WARN_IDB)}if(useIDB){const issues=issueRecords.slice(),shifts=shiftRecords.slice();issueSaveQueue=issueSaveQueue.then(()=>writeStores([["issues",issues],["shifts",shifts]])).then(()=>{try{if(localStorage.getItem("geoBagIssuePending")===ticket)localStorage.removeItem("geoBagIssuePending")}catch(e){}}).catch(e=>{showWarn(WARN_IDB);console.error("Issue database save failed",e)})}cloudSnapshot([...new Set([...issueRecords,...shiftRecords].map(x=>x.date).filter(Boolean))])}
 function issueKey(x){return [x.date,normReach(x.reach),normWork(x.work),String(x.party||"").trim().toLowerCase()].join("||")}
 function partyBalance(date,reach,work,party){const key=[date,normReach(reach),normWork(work)].join("||"),n=String(party||"").trim().toLowerCase();let v=issueRecords.filter(x=>issueKey(x)===[date,normReach(reach),normWork(work),n].join("||")).reduce((a,x)=>a+(Number(x.qty)||0),0);for(const t of shiftRecords){if([t.date,normReach(t.reach),normWork(t.work)].join("||")!==key)continue;if(String(t.from).trim().toLowerCase()===n)v-=Number(t.qty)||0;if(t.kind!=="return"&&String(t.to).trim().toLowerCase()===n)v+=Number(t.qty)||0;}return v}
 function issuePartyMarkup(name){return `<span class="issue-party-name">${escape(name||"")}</span>`;}
@@ -1003,7 +1019,8 @@ const dirty=new Set();let flushing=Promise.resolve();
 function mark(d){if(d)dirty.add(String(d))}
 function saveLS(){try{localStorage.setItem(KEY2,JSON.stringify(toTuples()));showWarn(idbFailed?WARN_IDB:"")}catch(e){showWarn(WARN)}}
 function flush(){flushing=flushing.then(async()=>{if(!dirty.size)return;const dates=[...dirty];dirty.clear();try{const d=await db();await new Promise((res,rej)=>{const t=d.transaction("entries","readwrite"),st=t.objectStore("entries"),ix=st.index("date");t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("entry save aborted"));dates.forEach(date=>{const q=ix.openCursor(IDBKeyRange.only(date));q.onsuccess=()=>{const c=q.result;if(c){c.delete();c.continue()}else records.filter(r=>r.date===date).forEach(r=>st.put(slim(r)))}})});showWarn("")}catch(e){idbFailed=true;useIDB=false;try{localStorage.setItem(AUTH,"1")}catch(_){}saveLS();showWarn(WARN_IDB);console.error("Entry database save failed",e)}});return flushing}
-function persist(dates){invalidate();if(useIDB){(dates||[]).forEach(mark);flush()}else saveLS();render()}
+function cloudSnapshot(dates){try{window.dispatchEvent(new CustomEvent("gb-cloud-sync",{detail:{dates:[...new Set((dates||[]).filter(Boolean))],entries:records.map(x=>({...x})),issues:issueRecords.map(x=>({...x})),shifts:shiftRecords.map(x=>({...x}))}}))}catch(e){console.warn("Cloud snapshot preparation failed",e)}}
+function persist(dates){invalidate();if(useIDB){(dates||[]).forEach(mark);flush()}else saveLS();render();cloudSnapshot(dates||[])}
 async function init(){
  let ls=[],lsAuth=false;loadIssues();
  try{lsAuth=localStorage.getItem(AUTH)==="1";const c=localStorage.getItem(KEY2);ls=c?fromTuples(JSON.parse(c)):clean(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){ls=[]}
@@ -1027,7 +1044,7 @@ async function init(){
   }
  }catch(e){useIDB=false;if(!records.length)records=ls;showWarn(WARN_IDB);console.error('Database initialization/migration failed',e)}
  try{if(!localStorage.getItem(BK)&&records.length)localStorage.setItem(BK,String(Date.now()))}catch(e){}
- ready=true;invalidate();fillReachSelects();renderReachPicker();renderReachTodayCards();closeTodayCards();fillIssueReach();if(!$('issueDate').value)$('issueDate').value=today();renderIssueBalances();render()}
+ ready=true;invalidate();fillReachSelects();renderReachPicker();renderReachTodayCards();closeTodayCards();fillIssueReach();if(!$('issueDate').value)$('issueDate').value=today();renderIssueBalances();render();cloudSnapshot([...new Set([...records,...issueRecords,...shiftRecords].map(x=>x.date).filter(Boolean))])}
 
 function bkCheck(){const el=$("bk");let last=0;try{last=+localStorage.getItem(BK)||0}catch(e){}const days=last?Math.floor((Date.now()-last)/864e5):0;
  if(records.length&&last&&days>=14){el.textContent="Backup reminder: "+records.length+" entries are stored only on this phone. Your last Excel backup was "+days+" days ago. Tap Export / Backup (Excel) and keep the file somewhere safe.";el.hidden=false}else el.hidden=true}
@@ -1658,7 +1675,8 @@ function readAs(file,how){return new Promise((res,rej)=>{const fr=new FileReader
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
  await busyOn("Reading file…");
- try{let data=[];
+ try{if(/\.json$/i.test(file.name)){const raw=JSON.parse(String(await readAs(file,"text")));if(raw&&raw.format==="GeoBagCloudBackupV1"){const date=String(raw.date||"");const incoming=Array.isArray(raw.entries)?raw.entries:[];const keys=new Set(records.map(x=>String(x.id||"")));let added=0;for(const item of incoming){if(!item||!item.date||!item.boat)continue;const id=String(item.id||"");if(id&&keys.has(id))continue;const r={...item,id:id||newId()};records.push(r);keys.add(r.id);added++}const merge=(target,items)=>{const seen=new Set(target.map(x=>String(x.id)));for(const x of Array.isArray(items)?items:[]){if(x&&x.id&&!seen.has(String(x.id))){target.push(x);seen.add(String(x.id))}}};merge(issueRecords,raw.issues);merge(shiftRecords,raw.shifts);saveIssues();persist([date]);alert("Imported "+added+" entries and cloud issue/shift records for "+date+".");return}}
+ let data=[];
   if(/\.xlsx$/i.test(file.name)||/spreadsheetml/.test(file.type)){
    if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please import a CSV backup instead.");return}
    const sheets=gridsFromXlsx(await unzipFiles(await readAs(file,"buf")));
@@ -1813,6 +1831,7 @@ init();
 
 
 </script>
+<script type="module" src="./firebase-cloud.js"></script>
 <style>
 /* View History only: make the other party in IN/OUT rows easier to see.
    Bottom Transfer and Return transaction rows are intentionally untouched. */
