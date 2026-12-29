@@ -1831,7 +1831,16 @@ init();
 
 
 </script>
-<script type="module" src="./firebase-cloud.js"></script>
+<script>
+(function(){
+  var ownerMode = location.hash === "#owner" || new URLSearchParams(location.search).get("owner") === "1";
+  if (ownerMode) {
+    var panel = document.getElementById("cloudOwnerPanel");
+    if (panel) panel.style.setProperty("display","block","important");
+  }
+})();
+</script>
+<script type="module" src="./firebase-cloud.js?v=2"></script>
 <style>
 /* View History only: make the other party in IN/OUT rows easier to see.
    Bottom Transfer and Return transaction rows are intentionally untouched. */
