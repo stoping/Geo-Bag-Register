@@ -12,11 +12,12 @@ let latestSnapshot = null;
 let syncing = Promise.resolve();
 let authReady = false;
 
+const ownerLinkMode = location.hash === "#owner" || new URLSearchParams(location.search).get("owner") === "1";
 function showOwnerPanel(show) {
   const panel = $("cloudOwnerPanel");
   if (panel) panel.style.display = show ? "block" : "none";
 }
-if (location.hash === "#owner") showOwnerPanel(true);
+if (ownerLinkMode) showOwnerPanel(true);
 
 function status(message, error = false) {
   const el = $("cloudStatus");
@@ -68,11 +69,11 @@ onAuthStateChanged(auth, async user => {
     showOwnerPanel(true);
     status("Owner account signed in. Choose a date to download.");
   } else if (user.isAnonymous) {
-    showOwnerPanel(false);
+    showOwnerPanel(ownerLinkMode);
     status("Automatic cloud backup is ready.");
     if (latestSnapshot) queueSync(latestSnapshot.dates || []);
   } else {
-    showOwnerPanel(false);
+    showOwnerPanel(ownerLinkMode);
     status("Signed in, but this account is not the registered owner.", true);
   }
 });
@@ -95,7 +96,7 @@ $("cloudLogin")?.addEventListener("click", async () => {
   } catch (e) { status("Sign-in failed: " + (e.message || "check email and password"), true); }
 });
 $("cloudLogout")?.addEventListener("click", async () => {
-  try { await signOut(auth); showOwnerPanel(false); status("Signed out. Automatic uploader will reconnect."); }
+  try { await signOut(auth); showOwnerPanel(ownerLinkMode); status("Signed out. Automatic uploader will reconnect."); }
   catch (e) { status("Could not sign out: " + e.message, true); }
 });
 $("cloudDownload")?.addEventListener("click", async () => {
