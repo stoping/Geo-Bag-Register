@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "k6XdgvYhNSU8eTiDkpWIrr7YXCt1";
+    }
+    function isBoyUploader() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "anonymous";
+    }
+    match /dailySubmissions/{date} {
+      allow get: if isOwner();
+      allow list: if false;
+      allow create: if isBoyUploader()
+        && request.resource.data.uploaderUid == request.auth.uid
+        && request.resource.data.date == date
+        && date.matches('^\\d{4}-\\d{2}-\\d{2}$');
+      allow update: if isBoyUploader()
+        && resource.data.uploaderUid == request.auth.uid
+        && request.resource.data.uploaderUid == request.auth.uid
+        && request.resource.data.date == date;
+      allow delete: if false;
+    }
+  }
+}
