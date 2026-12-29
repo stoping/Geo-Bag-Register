@@ -95,7 +95,6 @@ window.addEventListener("online", () => {
 });
 
 onAuthStateChanged(auth, async user => {
-  authReady = true;
   if (!user) {
     try { await connectBoy(); }
     catch (e) { status("Cloud backup not connected. Check internet.", true); }
@@ -107,9 +106,20 @@ onAuthStateChanged(auth, async user => {
     status("Owner account signed in. Choose a date to download.");
   } else if (user.isAnonymous) {
     showOwnerPanel(ownerLinkMode);
-    status("Automatic cloud backup is ready.");
-    if (latestSnapshot) queueSync(latestSnapshot.dates || []);
+    if (isOwnerDevice() || user.uid === OWNER_DEVICE_ANON_UID) {
+      boyDeviceApproved = false;
+      status("This is the registered owner device. Boy uploads are disabled here.");
+    } else {
+      const approved = await registerBoyDevice(user);
+      if (approved) {
+        status("Boy device registered and locked. Automatic cloud backup is ready.");
+        if (latestSnapshot) queueSync(latestSnapshot.dates || []);
+      } else {
+        status("This device is not registered for uploads. The boy device slot may already be locked.", true);
+      }
+    }
   } else {
+    boyDeviceApproved = false;
     showOwnerPanel(ownerLinkMode);
     status("Signed in, but this account is not the registered owner.", true);
   }
