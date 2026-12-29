@@ -532,6 +532,9 @@ input{padding:9px}
 
 /* Separate compact date-wise Daily Issue Summary; existing Issue Register remains unchanged. */
 .daily-issue-summary{margin:8px 0 10px;padding:7px;border:1px solid #cbdcd2;border-radius:10px;background:#f7faf8}
+.daily-issue-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 8px}
+.daily-issue-filters label{display:block;font-size:11px;font-weight:800;color:#40564a;margin-bottom:3px}
+.daily-issue-filters select,.daily-issue-filters input{width:100%;min-width:0;padding:7px 8px;border:1px solid #b8c9bd;border-radius:7px;background:#fff;color:#17251d;font-size:12px}.summary-reach-picker{margin:3px 0 0;flex-wrap:wrap;overflow:visible;gap:5px}.summary-reach-picker .reach-chip{padding:6px 10px;font-size:12px}.summary-reach-picker .reach-chip.add{background:#e6efeb;border-style:dashed}
 .daily-issue-summary h2{margin:1px 0 6px;font-size:14px;color:#145b37}
 .daily-issue-day{margin:5px 0;border:1px solid #cbd8d0;border-radius:8px;overflow:hidden;background:#fff}
 .daily-issue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:#edf5f0;color:#174c35;padding:8px 9px;text-align:left;font-size:12px;font-weight:800}
@@ -590,7 +593,6 @@ input{padding:9px}
 <div class="field" id="boatField"><label for="boat">Party Name *</label><div class="combo"><input id="boat" required placeholder="e.g. Bindaban" autocomplete="off"><button type="button" class="dd" id="boatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="boatList" hidden></div></div></div>
 <div class="field"><label for="launch">Quantity (Nos) *</label><input id="launch" type="number" inputmode="numeric" min="0" step="1" required placeholder="0"></div>
 <div class="field" id="chainageField"><label for="chainage">Chainage *</label><div class="combo"><input id="chainage" required placeholder="e.g. 30+60" autocomplete="off"><button type="button" class="dd" id="chainDD" aria-label="Previous chainage">▼</button><div class="ddlist" id="chainList" hidden></div></div></div>
-<div class="field wide"><div class="info" id="info"></div></div>
 <div class="field wide save-field"><button class="primary" type="submit" id="saveBtn">Save Entry</button></div>
 </form>
 <div class="actions"><button class="secondary" id="cancelEdit" hidden>Cancel Edit</button><button class="secondary" id="exportBtn">Export / Backup (Excel)</button><button class="secondary" id="importBtn">Import (Excel / CSV)</button><input type="file" id="importFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
@@ -604,13 +606,17 @@ input{padding:9px}
   <div class="issue-panel-head"><strong>Geo Bag Issue</strong><button type="button" class="issue-panel-close" id="issueClose" aria-label="Close Geo Bag Issue">✕ Close</button></div>
   <section class="daily-issue-summary" id="dailyIssueSummary">
    <h2>Today's Issue Summary</h2>
+   <div class="daily-issue-filters">
+    <div><label for="issueDate">Select Date</label><input id="issueDate" type="date" required></div>
+    <div class="summary-reach-control"><label>Select Reach</label><select id="summaryIssueReach" hidden aria-hidden="true" tabindex="-1"></select><div class="reach-picker summary-reach-picker" id="summaryIssueReachPicker" aria-label="Select issue reach"></div></div>
+    <div><label for="summaryIssueWork">Select Work</label><select id="summaryIssueWork"></select></div>
+   </div>
    <div id="dailyIssueDays"><div class="daily-issue-empty">No issue records for today.</div></div>
   </section>
   <p class="note">Record bags issued to a party. Shift In and Shift Out are linked automatically; Return sends bags back to Godown. <b>Daily-only balance:</b> Issue, Shift In, Shift Out, Return and actual work are matched only for the same date. Nothing carries forward to another day.</p>
   <form id="issueForm" class="issue-form" novalidate>
-   <div class="field"><label for="issueDate">Issue Date *</label><input id="issueDate" type="date" required></div>
-   <div class="field"><label for="issueReach">Reach *</label><select id="issueReach" required></select></div>
-   <div class="field"><label for="issueWork">Work Type *</label><select id="issueWork" required><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div>
+   <div class="field" hidden><label for="issueReach">Reach *</label><select id="issueReach"></select></div>
+   <div class="field" hidden><label for="issueWork">Work Type *</label><select id="issueWork" required><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div>
    <div class="field"><label for="issueParty">Party Name *</label><div class="combo"><input id="issueParty" required placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="issuePartyDD" aria-label="Previous party names">▼</button><div class="ddlist" id="issuePartyList" hidden></div></div></div>
    <div class="field wide"><label for="issueQty">Bags Issued (Nos) *</label><input id="issueQty" type="number" min="1" step="1" inputmode="numeric" required placeholder="Enter quantity"></div>
    <div class="field wide"><button class="primary" type="submit">Save Bag Issue</button></div>
@@ -636,14 +642,14 @@ input{padding:9px}
 </section>
 <div class="acc"><button class="acchead" id="hdDaily" type="button"><span>Daily Totals</span><span id="arrowDaily">▶</span></button>
 <div class="accbody" id="bodyDaily" hidden>
-<div class="filters3"><div class="field"><label for="dDate">Filter date</label><input id="dDate" type="date"></div><div class="field"><label for="dDateTo">Up to date (for a range)</label><input id="dDateTo" type="date"></div><div class="field"><label for="dBoat">Filter party name</label><div class="combo filter-combo"><input id="dBoat" placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="dBoatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="dBoatList" hidden></div></div></div><div class="field"><label for="dReach">Filter reach</label><select id="dReach"><option value="">All reaches</option></select></div><div class="field"><label for="dWork">Filter work</label><select id="dWork"><option value="">All works</option><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div><div class="field wide"><label>Filter chainage in metres (any value, no limit)</label><div class="chrow filter-chain-row"><div class="combo filter-combo"><input id="dChF" type="number" inputmode="decimal" min="0" step="any" placeholder="From (m)"><button type="button" class="dd" id="dChFDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="dChFList" hidden></div></div><span>to</span><div class="combo filter-combo"><input id="dChT" type="number" inputmode="decimal" min="0" step="any" placeholder="To (m)"><button type="button" class="dd" id="dChTDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="dChTList" hidden></div></div></div></div></div>
+<div class="note">Showing entries for the selected reach.</div><div class="filters3"><div class="field"><label for="dDate">Filter date</label><input id="dDate" type="date"></div><div class="field"><label for="dDateTo">Up to date (for a range)</label><input id="dDateTo" type="date"></div><div class="field"><label for="dBoat">Filter party name</label><div class="combo filter-combo"><input id="dBoat" placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="dBoatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="dBoatList" hidden></div></div></div><div class="field"><label for="dWork">Filter work</label><select id="dWork"><option value="">All works</option><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div><div class="field wide"><label>Filter chainage in metres (any value, no limit)</label><div class="chrow filter-chain-row"><div class="combo filter-combo"><input id="dChF" type="number" inputmode="decimal" min="0" step="any" placeholder="From (m)"><button type="button" class="dd" id="dChFDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="dChFList" hidden></div></div><span>to</span><div class="combo filter-combo"><input id="dChT" type="number" inputmode="decimal" min="0" step="any" placeholder="To (m)"><button type="button" class="dd" id="dChTDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="dChTList" hidden></div></div></div></div></div>
 <div class="fbtns"><button class="secondary" type="button" id="dClear">Clear filters</button></div>
 <div id="listDaily"></div>
 <div class="actions"><button class="secondary" id="exportDaily" type="button">Export Day-wise Totals (Excel)</button></div>
 </div></div>
 <div class="acc"><button class="acchead" id="hdAll" type="button"><span>All Entries</span><span id="arrowAll">▶</span></button>
 <div class="accbody" id="bodyAll" hidden>
-<div class="filters3"><div class="field"><label for="aDate">Filter date</label><input id="aDate" type="date"></div><div class="field"><label for="aDateTo">Up to date (for a range)</label><input id="aDateTo" type="date"></div><div class="field"><label for="aBoat">Filter party name</label><div class="combo filter-combo"><input id="aBoat" placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="aBoatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="aBoatList" hidden></div></div></div><div class="field"><label for="aReach">Filter reach</label><select id="aReach"><option value="">All reaches</option></select></div><div class="field"><label for="aWork">Filter work</label><select id="aWork"><option value="">All works</option><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div><div class="field wide"><label>Filter chainage in metres (any value, no limit)</label><div class="chrow filter-chain-row"><div class="combo filter-combo"><input id="aChF" type="number" inputmode="decimal" min="0" step="any" placeholder="From (m)"><button type="button" class="dd" id="aChFDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="aChFList" hidden></div></div><span>to</span><div class="combo filter-combo"><input id="aChT" type="number" inputmode="decimal" min="0" step="any" placeholder="To (m)"><button type="button" class="dd" id="aChTDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="aChTList" hidden></div></div></div></div></div>
+<div class="note">Showing entries for the selected reach.</div><div class="filters3"><div class="field"><label for="aDate">Filter date</label><input id="aDate" type="date"></div><div class="field"><label for="aDateTo">Up to date (for a range)</label><input id="aDateTo" type="date"></div><div class="field"><label for="aBoat">Filter party name</label><div class="combo filter-combo"><input id="aBoat" placeholder="Party name" autocomplete="off"><button type="button" class="dd" id="aBoatDD" aria-label="Previous party names">▼</button><div class="ddlist" id="aBoatList" hidden></div></div></div><div class="field"><label for="aWork">Filter work</label><select id="aWork"><option value="">All works</option><option>Launching</option><option>Toe key</option><option>Slope pitching</option></select></div><div class="field wide"><label>Filter chainage in metres (any value, no limit)</label><div class="chrow filter-chain-row"><div class="combo filter-combo"><input id="aChF" type="number" inputmode="decimal" min="0" step="any" placeholder="From (m)"><button type="button" class="dd" id="aChFDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="aChFList" hidden></div></div><span>to</span><div class="combo filter-combo"><input id="aChT" type="number" inputmode="decimal" min="0" step="any" placeholder="To (m)"><button type="button" class="dd" id="aChTDD" aria-label="Previous chainage values">▼</button><div class="ddlist" id="aChTList" hidden></div></div></div></div></div>
 <div class="fbtns"><button class="secondary" type="button" id="aClear">Clear filters</button></div>
 <div id="listAll"></div>
 <div class="actions"><button class="secondary" id="exportAll" type="button">Export Entries (Excel)</button></div>
@@ -740,21 +746,24 @@ window.openPartyIssueHistory=(reach,work,party,source)=>{
 let dailyIssueExpanded=false;
 function renderDailyIssueSummary(){
  const host=$("dailyIssueDays");if(!host)return;
- // The slide-window summary is deliberately limited to the active issue date.
- // Older dates remain available through the existing View History feature.
+ const reachSelect=$("summaryIssueReach"),workSelect=$("summaryIssueWork");
+ if(reachSelect){const current=reachSelect.value||$("issueReach")?.value||$("reach")?.value||DEFAULT_REACHES[0];reachSelect.innerHTML=allReaches().map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join("");reachSelect.value=allReaches().includes(current)?current:DEFAULT_REACHES[0];renderSummaryIssueReachPicker();}
+ if(workSelect){const current=workSelect.value||$("work")?.value||WORKS[0];workSelect.innerHTML=WORKS.map(w=>`<option value="${escape(w)}">${escape(w)}</option>`).join("");workSelect.value=WORKS.includes(normWork(current))?normWork(current):WORKS[0];}
+ const selectedReach=reachSelect?.value||DEFAULT_REACHES[0],selectedWork=normWork(workSelect?.value||WORKS[0]);
  const date=$("issueDate")?.value||today();
+ const hiddenReach=$("issueReach"),hiddenWork=$("issueWork");if(hiddenReach)hiddenReach.value=selectedReach;if(hiddenWork)hiddenWork.value=selectedWork;
  const d={date,issued:0,shiftIn:0,shiftOut:0,returned:0,parties:new Map()};
+ const inScope=x=>x.date===date&&normReach(x.reach)===normReach(selectedReach)&&normWork(x.work)===selectedWork;
  const ensureParty=(reach,work,party)=>{
   const nr=normReach(reach),nw=normWork(work),name=String(party||"").trim(),key=[nr,nw,name.toLowerCase()].join("||");
   let g=d.parties.get(key);if(!g){g={reach:nr,work:nw,party:name,issued:0,shiftIn:0,shiftOut:0,returned:0,actual:0};d.parties.set(key,g);}return g;
  };
- issueRecords.forEach(x=>{if(x.date!==date)return;const g=ensureParty(x.reach,x.work,x.party),q=Number(x.qty)||0;d.issued+=q;g.issued+=q;});
- shiftRecords.forEach(t=>{if(t.date!==date)return;const q=Number(t.qty)||0,from=ensureParty(t.reach,t.work,t.from);if(t.kind==="return"){d.returned+=q;from.returned+=q;}else{d.shiftOut+=q;from.shiftOut+=q;const to=ensureParty(t.reach,t.work,t.to);to.shiftIn+=q;d.shiftIn+=q;}});
- // Match completed work to the same date + reach + work type + party.
- records.forEach(r=>{if(r.date!==date)return;const g=ensureParty(r.reach,r.work,r.boat);g.actual+=Number(r.launch)||0;});
+ issueRecords.forEach(x=>{if(!inScope(x))return;const g=ensureParty(x.reach,x.work,x.party),q=Number(x.qty)||0;d.issued+=q;g.issued+=q;});
+ shiftRecords.forEach(t=>{if(!inScope(t))return;const q=Number(t.qty)||0,from=ensureParty(t.reach,t.work,t.from);if(t.kind==="return"){d.returned+=q;from.returned+=q;}else{d.shiftOut+=q;from.shiftOut+=q;const to=ensureParty(t.reach,t.work,t.to);to.shiftIn+=q;d.shiftIn+=q;}});
+ records.forEach(r=>{if(!inScope(r))return;const g=ensureParty(r.reach,r.work,r.boat);g.actual+=Number(r.launch)||0;});
  const balance=d.issued+d.shiftIn-d.shiftOut-d.returned;
  const balanceClass=n=>n<0?"balance-negative":n>0?"balance-positive":"balance-zero";
- const parties=[...d.parties.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||WORKS.indexOf(a.work)-WORKS.indexOf(b.work)||byBoat(a.party,b.party));
+ const parties=[...d.parties.values()].sort((a,b)=>byBoat(a.party,b.party));
  const partyDifferences=parties.map(g=>g.issued+g.shiftIn-g.shiftOut-g.returned-g.actual);
  const hasNegativePartyDifference=partyDifferences.some(v=>v<0);
  const allPartyDifferencesZero=parties.length>0&&partyDifferences.every(v=>v===0);
@@ -764,8 +773,19 @@ function renderDailyIssueSummary(){
   return `<div class="daily-issue-party"><div class="daily-issue-party-name">${escape(g.party||"—")}</div><div class="daily-issue-party-meta">${escape(g.reach)} · ${escape(g.work)}</div><div class="daily-issue-values"><span>Issue <b>${g.issued}</b></span><span>In <b>${g.shiftIn}</b></span><span>Out <b>${g.shiftOut}</b></span><span>Return <b>${g.returned}</b></span><span>Balance <b class="${balanceClass(net)}">${net}</b></span><span>Actual Work <b>${g.actual}</b></span><span>Difference <b class="daily-difference ${balanceClass(difference)}">${difference}${difference===0?' <span class="zero-check" aria-label="Matched">✓</span>':""}</b></span></div></div>`;
  }).join("");
  const hasRecords=parties.length>0;
- host.innerHTML=`<div class="daily-issue-day"><button type="button" class="daily-issue-head" data-issue-today="1" aria-expanded="${dailyIssueExpanded}"><span class="daily-issue-head-main"><span class="daily-issue-date">${escape(fmtDate(date))}</span><span class="daily-issue-totals">Issue ${d.issued} · In ${d.shiftIn} · Out ${d.shiftOut} · Return ${d.returned}</span></span><span class="daily-issue-balance ${overallBalanceClass}">Balance ${balance}${allPartyDifferencesZero?' <span class="zero-check" aria-label="All parties matched">✓</span>':""} ${dailyIssueExpanded?"−":"＋"}</span></button>${dailyIssueExpanded?`<div class="daily-issue-detail">${hasRecords?detail:'<div class="daily-issue-empty">No issue records for today.</div>'}</div>`:""}</div>`;
+ host.innerHTML=`<div class="daily-issue-day"><button type="button" class="daily-issue-head" data-issue-today="1" aria-expanded="${dailyIssueExpanded}"><span class="daily-issue-head-main"><span class="daily-issue-date">${escape(fmtDate(date))} · ${escape(selectedReach)} · ${escape(selectedWork)}</span><span class="daily-issue-totals">Issue ${d.issued} · In ${d.shiftIn} · Out ${d.shiftOut} · Return ${d.returned}</span></span><span class="daily-issue-balance ${overallBalanceClass}">Balance ${balance}${allPartyDifferencesZero?' <span class="zero-check" aria-label="All parties matched">✓</span>':""} ${dailyIssueExpanded?"−":"＋"}</span></button>${dailyIssueExpanded?`<div class="daily-issue-detail">${hasRecords?detail:'<div class="daily-issue-empty">No issue records for this reach and work on this date.</div>'}</div>`:""}</div>`;
 }
+$("summaryIssueReach")?.addEventListener("change",()=>{dailyIssueExpanded=false;renderIssueBalances()});
+function renderSummaryIssueReachPicker(){
+ const host=$("summaryIssueReachPicker"),sel=$("summaryIssueReach");if(!host||!sel)return;
+ const selected=sel.value||DEFAULT_REACHES[0];
+ host.innerHTML=allReaches().map(r=>'<button type="button" class="reach-chip '+(r===selected?'active':'')+'" data-summary-reach="'+escape(r)+'" aria-pressed="'+(r===selected)+'">'+escape(DEFAULT_REACHES.includes(r)?String.fromCharCode(65+DEFAULT_REACHES.indexOf(r)):r)+'</button>').join('')+'<button type="button" class="reach-chip add" id="addSummaryReachChip">＋ Add</button>'+(DEFAULT_REACHES.includes(selected)?'':'<button type="button" class="reach-chip" id="deleteSummaryReachChip" style="color:#a12b22">Delete</button>');
+ host.querySelectorAll('[data-summary-reach]').forEach(b=>b.addEventListener('click',()=>{sel.value=b.getAttribute('data-summary-reach');dailyIssueExpanded=false;renderIssueBalances()}));
+ $("addSummaryReachChip")?.addEventListener('click',()=>{const n=prompt('Enter new reach name:');if(n&&n.trim()){const v=normReach(n);saveExtraReach(v);fillReachSelects();fillIssueReach();sel.innerHTML=allReaches().map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join('');sel.value=v;dailyIssueExpanded=false;renderIssueBalances()}});
+ $("deleteSummaryReachChip")?.addEventListener('click',()=>{const v=sel.value;if(!v||DEFAULT_REACHES.includes(v))return;if(!confirm('Remove this additional reach from the selection list? Existing entries will be kept in records and Excel exports.'))return;try{localStorage.setItem('geoBagDeletedReaches',JSON.stringify([...new Set([...deletedExtraReaches(),v])]))}catch(e){}fillReachSelects();fillIssueReach();sel.value=DEFAULT_REACHES[0];dailyIssueExpanded=false;renderIssueBalances()});
+}
+$("summaryIssueWork")?.addEventListener("change",()=>{dailyIssueExpanded=false;renderIssueBalances()});
+
 $("dailyIssueDays")?.addEventListener("click",e=>{if(!e.target.closest("[data-issue-today]"))return;dailyIssueExpanded=!dailyIssueExpanded;renderDailyIssueSummary();});
 // Collapse only after a click outside the summary. A scroll gesture inside the
 // expanded summary does not create an outside click, so its details stay open.
@@ -781,9 +801,12 @@ function renderIssueBalances(){
  renderDailyIssueSummary();
  const host=$("issueBalances");if(!host)return;
  const selectedDate=$("issueDate")?.value||today();
- const dayIssues=issueRecords.filter(x=>x.date===selectedDate);
- const dayShifts=shiftRecords.filter(x=>x.date===selectedDate);
- const dayWork=records.filter(r=>r.date===selectedDate);
+ const selectedReach=$("summaryIssueReach")?.value||$("reach")?.value||DEFAULT_REACHES[0];
+ const selectedWork=normWork($("summaryIssueWork")?.value||WORKS[0]);
+ const inScope=x=>x.date===selectedDate&&normReach(x.reach)===normReach(selectedReach)&&normWork(x.work)===selectedWork;
+ const dayIssues=issueRecords.filter(inScope);
+ const dayShifts=shiftRecords.filter(inScope);
+ const dayWork=records.filter(inScope);
  if(!dayIssues.length&&!dayShifts.length&&!dayWork.length){host.innerHTML='<div class="issue-empty">No Issue, transfer, return or main-register work records for this date.</div>';return;}
  const normParty=v=>String(v||"").trim().toLowerCase();
  const groups=new Map();
@@ -852,7 +875,7 @@ function adjustIssueActionViewport(){
 }
 
 if(window.visualViewport){visualViewport.addEventListener("resize",adjustIssueActionViewport);visualViewport.addEventListener("scroll",adjustIssueActionViewport)}window.addEventListener("resize",adjustIssueActionViewport,{passive:true});window.addEventListener("orientationchange",()=>setTimeout(adjustIssueActionViewport,80));const issuePanelForPopup=$("issuePanel");if(issuePanelForPopup){issuePanelForPopup.addEventListener("scroll",()=>{if(!$("issueActionModal").hidden)adjustIssueActionViewport()},{passive:true});} window.addEventListener("scroll",()=>{if(!$("issueActionModal").hidden)adjustIssueActionViewport()},{passive:true});
-$("issueDate").addEventListener("change",renderIssueBalances);
+$("issueDate").addEventListener("change",()=>{dailyIssueExpanded=false;renderIssueBalances();});
 function closeIssueAction(){["shiftEditReach","shiftEditWork"].forEach(id=>{const el=$(id);if(el)el.disabled=false;});["shiftEditFrom","shiftEditTo"].forEach(id=>{const el=$(id);if(el){el.readOnly=false;el.classList.remove("party-frozen");}});["shiftEditFromDD","shiftEditToDD"].forEach(id=>{const el=$(id);if(el)el.hidden=false;});const m=$("issueActionModal");if(m){m.hidden=true;m.style.height="";m.style.top="";}$("issueShiftEditFields").hidden=true;$("shiftEditFrom").closest(".combo").parentElement.hidden=false;$("shiftEditTo").closest(".combo").parentElement.hidden=false;$("issueActionPartyWrap").hidden=false;issueActionContext=null;const l=$("issueActionPartyList");if(l)l.hidden=true;["shiftEditFromList","shiftEditToList"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});}
 function openIssueAction(date,reach,work,party,kind,source){
  const anchor=source||[...document.querySelectorAll(".issue-balance[data-party-key]")].find(el=>el.dataset.partyKey===String(party||"").trim().toLowerCase()&&el.dataset.reach===reach&&el.dataset.work===work)||null;
@@ -917,7 +940,7 @@ $("issueActionForm").addEventListener("submit",e=>{e.preventDefault();const c=is
 window.deleteShift=id=>{if(!confirm("Delete this shift/return transaction? Both Shift In and Shift Out will update together."))return;shiftRecords=shiftRecords.filter(t=>t.id!==id);saveIssues();renderIssueBalances()};
 window.editIssue=id=>window.openEditIssue(id);
 window.deleteIssue=id=>{if(!confirm("Delete this geo-bag issue record?"))return;issueRecords=issueRecords.filter(x=>x.id!==id);if(issueEditingId===id)cancelIssueEdit();saveIssues();renderIssueBalances()};
-function cancelIssueEdit(){issueEditingId=null;$("issueForm").reset();$("issueDate").value=today();const b=$("issueForm").querySelector('button[type="submit"]');if(b)b.textContent="Save Bag Issue";}
+function cancelIssueEdit(){issueEditingId=null;$("issueForm").reset();const b=$("issueForm").querySelector('button[type="submit"]');if(b)b.textContent="Save Bag Issue";}
 
 function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function normCh(s){return String(s||"").replace(/\s+/g,"")}
@@ -943,10 +966,9 @@ function fillReachSelects(){
  const current=$("reach").value||localStorage.getItem("geoBagLastReach")||DEFAULT_REACHES[0],opts=allReaches();
  $("reach").innerHTML=opts.map(x=>'<option value="'+escape(x)+'">'+escape(x)+'</option>').join("")+'<option value="__add__">+ Add new reach…</option>';
  $("reach").value=opts.includes(current)?current:DEFAULT_REACHES[0];
- ["d","a"].forEach(p=>{const el=$(p+"Reach"),v=el.value;el.innerHTML='<option value="">All reaches</option>'+opts.map(x=>'<option value="'+escape(x)+'">'+escape(x)+'</option>').join("");el.value=opts.includes(v)?v:""});
  renderReachPicker();
 }
-function renderReachPicker(){const host=$("reachPicker");if(!host)return;const selected=$("reach").value||DEFAULT_REACHES[0];host.innerHTML=allReaches().map((r,i)=>'<button type="button" class="reach-chip '+(r===selected?'active':'')+'" data-reach="'+escape(r)+'" aria-pressed="'+(r===selected)+'">'+escape(DEFAULT_REACHES.includes(r)?String.fromCharCode(65+DEFAULT_REACHES.indexOf(r)):r)+'</button>').join('')+'<button type="button" class="reach-chip add" id="addReachChip">＋ Add</button>'+(DEFAULT_REACHES.includes(selected)?'':'<button type="button" class="reach-chip" id="deleteReach" style="color:#a12b22">Delete</button>');host.querySelectorAll('[data-reach]').forEach(b=>b.addEventListener('click',()=>{const r=b.getAttribute('data-reach');$("reach").value=r;try{localStorage.setItem("geoBagLastReach",r)}catch(e){}renderReachPicker();renderReachTodayCards();updateInfo()}));$("addReachChip").addEventListener('click',()=>{const n=prompt('Enter new reach name:');if(n&&n.trim()){const v=normReach(n);saveExtraReach(v);fillReachSelects();$("reach").value=v;renderReachPicker();renderReachTodayCards();updateInfo()}});const del=$("deleteReach");if(del)del.addEventListener('click',()=>{const v=$("reach").value;if(!v||DEFAULT_REACHES.includes(v))return;if(!confirm('Remove this additional reach from the selection list? Existing entries will be kept in records and Excel exports.'))return;try{localStorage.setItem('geoBagDeletedReaches',JSON.stringify([...new Set([...deletedExtraReaches(),v])]))}catch(e){}$("reach").value=DEFAULT_REACHES[0];fillReachSelects();fillIssueReach();renderReachTodayCards();updateInfo()});
+function renderReachPicker(){const host=$("reachPicker");if(!host)return;const selected=$("reach").value||DEFAULT_REACHES[0];host.innerHTML=allReaches().map((r,i)=>'<button type="button" class="reach-chip '+(r===selected?'active':'')+'" data-reach="'+escape(r)+'" aria-pressed="'+(r===selected)+'">'+escape(DEFAULT_REACHES.includes(r)?String.fromCharCode(65+DEFAULT_REACHES.indexOf(r)):r)+'</button>').join('')+'<button type="button" class="reach-chip add" id="addReachChip">＋ Add</button>'+(DEFAULT_REACHES.includes(selected)?'':'<button type="button" class="reach-chip" id="deleteReach" style="color:#a12b22">Delete</button>');host.querySelectorAll('[data-reach]').forEach(b=>b.addEventListener('click',()=>{const r=b.getAttribute('data-reach');$("reach").value=r;try{localStorage.setItem("geoBagLastReach",r)}catch(e){}renderReachPicker();renderReachTodayCards();renderDaily();renderAll();updateCards();updateInfo()}));$("addReachChip").addEventListener('click',()=>{const n=prompt('Enter new reach name:');if(n&&n.trim()){const v=normReach(n);saveExtraReach(v);fillReachSelects();$("reach").value=v;renderReachPicker();renderReachTodayCards();renderDaily();renderAll();updateCards();updateInfo()}});const del=$("deleteReach");if(del)del.addEventListener('click',()=>{const v=$("reach").value;if(!v||DEFAULT_REACHES.includes(v))return;if(!confirm('Remove this additional reach from the selection list? Existing entries will be kept in records and Excel exports.'))return;try{localStorage.setItem('geoBagDeletedReaches',JSON.stringify([...new Set([...deletedExtraReaches(),v])]))}catch(e){}$("reach").value=DEFAULT_REACHES[0];fillReachSelects();fillIssueReach();renderReachTodayCards();renderDaily();renderAll();updateCards();updateInfo()});
 }
 const chCache=new Map();
 function parseCh(s){const k=String(s||"");let v=chCache.get(k);if(v!==undefined)return v;const m=normCh(k).match(/^(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)$/);v=m?{a:Math.min(+m[1],+m[2]),b:Math.max(+m[1],+m[2])}:null;if(chCache.size>5000)chCache.clear();chCache.set(k,v);return v}
@@ -1005,7 +1027,7 @@ async function init(){
   }
  }catch(e){useIDB=false;if(!records.length)records=ls;showWarn(WARN_IDB);console.error('Database initialization/migration failed',e)}
  try{if(!localStorage.getItem(BK)&&records.length)localStorage.setItem(BK,String(Date.now()))}catch(e){}
- ready=true;invalidate();fillReachSelects();renderReachPicker();renderReachTodayCards();closeTodayCards();fillIssueReach();renderIssueBalances();render()}
+ ready=true;invalidate();fillReachSelects();renderReachPicker();renderReachTodayCards();closeTodayCards();fillIssueReach();if(!$('issueDate').value)$('issueDate').value=today();renderIssueBalances();render()}
 
 function bkCheck(){const el=$("bk");let last=0;try{last=+localStorage.getItem(BK)||0}catch(e){}const days=last?Math.floor((Date.now()-last)/864e5):0;
  if(records.length&&last&&days>=14){el.textContent="Backup reminder: "+records.length+" entries are stored only on this phone. Your last Excel backup was "+days+" days ago. Tap Export / Backup (Excel) and keep the file somewhere safe.";el.hidden=false}else el.hidden=true}
@@ -1016,19 +1038,17 @@ window.addEventListener("error",e=>{try{showWarn("Something went wrong ("+(e.mes
 
 function groups(list){const cached=groupCache.get(list);if(cached)return cached;const g={};list.forEach(r=>{const d=g[r.date]||(g[r.date]={total:0,works:{},reaches:{},boats:{},items:[]});d.total+=r.launch;d.works[r.work]=(d.works[r.work]||0)+r.launch;const rk=r.reach;const rr=d.reaches[rk]||(d.reaches[rk]={name:rk,works:{},total:0});rr.total+=r.launch;rr.works[r.work]=(rr.works[r.work]||0)+r.launch;const k=r.work+"|"+r.boat.toLowerCase();const b=d.boats[k]||(d.boats[k]={name:r.boat,work:r.work,total:0});b.total+=r.launch;d.items.push(r)});groupCache.set(list,g);return g}
 function totalFor(date,boat,skip,work){let t=0;const k=boat?boat.trim().toLowerCase():null;for(const r of dayItems(date)){if(r.id===skip)continue;if((k===null||r.boat.toLowerCase()===k)&&(!work||r.work===work))t+=r.launch}return t}
-function updateInfo(){const d=$("date").value,b=$("boat").value.trim(),cur=num($("launch").value),w=$("work").value||"Launching",reach=$("reach").value||DEFAULT_REACHES[0];if(!d){$("info").textContent="Choose a date.";return}
- let all=0,byReach=0,byBoat=0;for(const r of dayItems(d)){if(r.id===editing)continue;if(r.work===w){all+=r.launch;if(r.reach===reach)byReach+=r.launch;if(b&&r.boat.toLowerCase()===b.toLowerCase())byBoat+=r.launch}}
- $("info").innerHTML=escape(w)+" on this date (all reaches): <b>"+(all+cur)+"</b> &nbsp;|&nbsp; "+escape(reach)+": <b>"+(byReach+cur)+"</b>"+(b?" &nbsp;|&nbsp; "+escape(b)+": <b>"+(byBoat+cur)+"</b>":"")}
-function filt(p){const fd=$(p+"Date").value,fb=$(p+"Boat").value.trim().toLowerCase(),fr=$(p+"Reach").value,fw=$(p+"Work").value,cf=$(p+"ChF").value,ct=$(p+"ChT").value;
+function updateInfo(){}
+function filt(p){const fd=$(p+"Date").value,fb=$(p+"Boat").value.trim().toLowerCase(),selectedReach=$("reach").value||DEFAULT_REACHES[0],fw=$(p+"Work").value,cf=$(p+"ChF").value,ct=$(p+"ChT").value;
  const td=$(p+"DateTo").value;let list;
  if(fd&&!td)list=dayItems(fd);
  else if(fd||td){const sw=fd&&td&&fd>td,lo=sw?td:fd,hi=sw?fd:td;list=records.filter(r=>(!lo||r.date>=lo)&&(!hi||r.date<=hi))}
  else list=records;
- if(fb)list=list.filter(r=>r.boat.toLowerCase().includes(fb));if(fr)list=list.filter(r=>r.reach===fr);if(fw)list=list.filter(r=>r.work===fw);
+ list=list.filter(r=>normReach(r.reach)===normReach(selectedReach));if(fb)list=list.filter(r=>r.boat.toLowerCase().includes(fb));if(fw)list=list.filter(r=>r.work===fw);
  if(cf!==""||ct!==""){let lo=cf===""?null:Number(cf),hi=ct===""?null:Number(ct);if(lo!==null&&hi!==null&&lo>hi){const t=lo;lo=hi;hi=t}
   list=list.filter(r=>{const c=parseCh(r.chainage);return !!c&&(lo===null||c.a>=lo)&&(hi===null||c.b<=hi)})}
  return list}
-function filterActive(p){return !!($(p+"Date").value||$(p+"DateTo").value||$(p+"Boat").value.trim()||$(p+"Reach").value||$(p+"Work").value||$(p+"ChF").value!==""||$(p+"ChT").value!=="")}
+function filterActive(p){return !!($(p+"Date").value||$(p+"DateTo").value||$(p+"Boat").value.trim()||$(p+"Work").value||$(p+"ChF").value!==""||$(p+"ChT").value!=="")}
 function fillChainSelects(){fillReachSelects();const pts=new Set();records.forEach(r=>{const c=parseCh(r.chainage);if(c){pts.add(c.a);pts.add(c.b)}});
  let arr=[...pts].sort((x,y)=>x-y);if(arr.length>3000)arr=arr.slice(0,3000);
  $("chDL").innerHTML=arr.length<=1500?arr.map(v=>'<option value="'+v+'">').join(""):"";
@@ -1069,9 +1089,9 @@ function dayDetails(d,selectedWork=""){
  }).join("")}</div>`;
 }
 let pgD=31,pgA=7,lastF="d";
-function filterDesc(p){const a=[],d=$(p+"Date").value,t=$(p+"DateTo").value,b=$(p+"Boat").value.trim(),reach=$(p+"Reach").value,work=$(p+"Work").value,f=$(p+"ChF").value,c=$(p+"ChT").value;
+function filterDesc(p){const a=[],d=$(p+"Date").value,t=$(p+"DateTo").value,b=$(p+"Boat").value.trim(),work=$(p+"Work").value,f=$(p+"ChF").value,c=$(p+"ChT").value;
  if(d&&t)a.push(fmtDate(d)+" to "+fmtDate(t));else if(d)a.push(fmtDate(d));else if(t)a.push("up to "+fmtDate(t));
- if(b)a.push("party "+b);if(reach)a.push("reach "+reach);if(work)a.push("work "+work);if(f!==""||c!=="")a.push("chainage "+(f===""?"start":f)+" to "+(c===""?"end":c)+" m");return a.join(", ")}
+ if(b)a.push("party "+b);if(work)a.push("work "+work);if(f!==""||c!=="")a.push("chainage "+(f===""?"start":f)+" to "+(c===""?"end":c)+" m");return a.join(", ")}
 function workTotals(list){const o={};WORKS.forEach(w=>o[w]=0);list.forEach(r=>o[r.work]=(o[r.work]||0)+r.launch);return o}
 function workNote(o,exclude){return WORKS.filter(w=>w!==exclude).map(w=>w+" "+(o[w]||0)).join(" · ")}
 function totalForAll(w){let t=0;for(const r of records)if(r.work===w)t+=r.launch;return t}
@@ -1125,6 +1145,9 @@ function renderAll(more){if(!more)pgA=7;
  const selectedWork=$("aWork").value||"",list=filt("a"),g=groups(list),dates=Object.keys(g).sort().reverse(),show=dates.slice(0,pgA);
  $("listAll").innerHTML=dates.length?summaryHTML(list,filterActive("a"),g,selectedWork)+show.map(date=>{const d=g[date];return `<div class="day">${dayHead(date,d,selectedWork)}<div class="day-content" hidden>${dayDetails(d,selectedWork)}<div class="all-party-list">${allEntriesPartyMarkup(d.items,selectedWork)}</div></div></div>`}).join("")+moreBtn("A",dates.length-show.length):'<div class="empty">No entries found.</div>'}
 
+$("work")?.addEventListener("change",()=>{fillIssueReach();if($("issuePanel")&&!$("issuePanel").hidden)renderIssueBalances();});
+$("reach")?.addEventListener("change",()=>{fillIssueReach();});
+
 function render(){
  renderReachTodayCards();
  if($("issuePanel")&&!$("issuePanel").hidden)renderIssueBalances();
@@ -1153,9 +1176,9 @@ function refreshFilterResults(p){
  $(listId).querySelectorAll(".day").forEach(day=>{const head=day.querySelector(".dayhead"),content=day.querySelector(".day-content"),date=head?.querySelector("span:first-child")?.textContent||"";if(oldOpen.has(date)&&content){content.hidden=false;head.setAttribute("aria-expanded","true");const mark=head.querySelector("span:last-child");if(mark)mark.textContent=mark.textContent.replace(/[＋−]/g,"").trim()+"　−"}});
  updateCards();
 }
-function clearFilterSet(p){closeFilterDD();["Date","DateTo","Boat","Reach","Work","ChF","ChT"].forEach(k=>{const el=$(p+k);if(el){el.value="";if(k==="Boat")el.dataset.suggested=""}});refreshFilterResults(p);updateCards()}
+function clearFilterSet(p){closeFilterDD();["Date","DateTo","Boat","Work","ChF","ChT"].forEach(k=>{const el=$(p+k);if(el){el.value="";if(k==="Boat")el.dataset.suggested=""}});refreshFilterResults(p);updateCards()}
 ["d","a"].forEach(p=>{
- ["Date","DateTo","Boat","Reach","Work","ChF","ChT"].forEach(k=>{const el=$(p+k);if(!el)return;el.addEventListener("input",()=>refreshFilterResults(p));el.addEventListener("change",()=>refreshFilterResults(p));});
+ ["Date","DateTo","Boat","Work","ChF","ChT"].forEach(k=>{const el=$(p+k);if(!el)return;el.addEventListener("input",()=>refreshFilterResults(p));el.addEventListener("change",()=>refreshFilterResults(p));});
  $(p+"Clear").addEventListener("click",()=>clearFilterSet(p));
 });
 
@@ -1239,7 +1262,7 @@ $("cancelEdit").onclick=resetForm;
 ["date","boat","launch","reach","work"].forEach(id=>{$(id).addEventListener("input",updateInfo);$(id).addEventListener("change",updateInfo)});
  $("reach").addEventListener("change",()=>{if($("reach").value==="__add__"){const n=prompt("Enter new reach name:");if(n&&n.trim()){const v=normReach(n);saveExtraReach(v);fillReachSelects();$("reach").value=v}else $("reach").value=DEFAULT_REACHES[0]}updateInfo()});
 
- $("reach").addEventListener("change",()=>{renderReachPicker();renderReachTodayCards()});
+ $("reach").addEventListener("change",()=>{renderReachPicker();renderReachTodayCards();renderDaily();renderAll();updateCards()});
 ["reach","work","boat"].forEach(id=>$(id).addEventListener("change",()=>{if(!editing){$("chainage").value="";loadChainMemory()}}));
 $("chainage").addEventListener("change",saveChainMemory);$("chainage").addEventListener("blur",saveChainMemory);$("boat").addEventListener("change",()=>{if(!editing){$("chainage").value="";loadChainMemory()}});
 
@@ -1250,8 +1273,28 @@ $("issuePartyList").addEventListener("click",e=>{const row=e.target.closest(".dd
 
 
 
-function fillIssueReach(){const el=$("issueReach");if(!el)return;const cur=el.value||$("reach").value||DEFAULT_REACHES[0];el.innerHTML=allReaches().map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join("");el.value=allReaches().includes(cur)?cur:DEFAULT_REACHES[0]}
-function setIssuePanel(open){const panel=$("issuePanel");if(open){dailyIssueExpanded=false;panel.hidden=false;requestAnimationFrame(()=>panel.classList.add("is-open"));fillIssueReach();$("issueDate").value=today();$("issueWork").value=$("work").value||"Launching";$("issueParty").value=$("boat").value||"";renderIssueBalances()}else{dailyIssueExpanded=false;renderDailyIssueSummary();panel.classList.remove("is-open");setTimeout(()=>{if(!panel.classList.contains("is-open"))panel.hidden=true},340)}$("issueToggle").setAttribute("aria-expanded",String(open));$("issueToggle").textContent=open?"− Close Geo Bag Issue":"＋ Geo Bag Issue (Optional)"}
+function fillIssueReach(){const el=$("issueReach");if(!el)return;const cur=$("reach")?.value||DEFAULT_REACHES[0];el.innerHTML=allReaches().map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join("");el.value=allReaches().includes(cur)?cur:DEFAULT_REACHES[0];const w=$("issueWork"),mainWork=$("work")?.value||WORKS[0];if(w)w.value=normWork(mainWork)}
+function syncIssueSelectionsFromMain(){
+ const mainDate=$("date")?.value||today();
+ const mainReach=$("reach")?.value||DEFAULT_REACHES[0];
+ const mainWork=normWork($("work")?.value||WORKS[0]);
+ const dateEl=$("issueDate"),reachEl=$("summaryIssueReach"),workEl=$("summaryIssueWork");
+ if(dateEl)dateEl.value=mainDate;
+ if(reachEl){
+  const reaches=allReaches();
+  reachEl.innerHTML=reaches.map(r=>`<option value="${escape(r)}">${escape(r)}</option>`).join("");
+  reachEl.value=reaches.includes(mainReach)?mainReach:DEFAULT_REACHES[0];
+  renderSummaryIssueReachPicker();
+ }
+ if(workEl){
+  workEl.innerHTML=WORKS.map(w=>`<option value="${escape(w)}">${escape(w)}</option>`).join("");
+  workEl.value=WORKS.includes(mainWork)?mainWork:WORKS[0];
+ }
+ const hiddenReach=$("issueReach"),hiddenWork=$("issueWork");
+ if(hiddenReach)hiddenReach.value=reachEl?.value||mainReach;
+ if(hiddenWork)hiddenWork.value=workEl?.value||mainWork;
+}
+function setIssuePanel(open){const panel=$("issuePanel");if(open){dailyIssueExpanded=false;panel.hidden=false;requestAnimationFrame(()=>panel.classList.add("is-open"));fillIssueReach();syncIssueSelectionsFromMain();$("issueParty").value=$("boat").value||"";renderIssueBalances()}else{dailyIssueExpanded=false;renderDailyIssueSummary();panel.classList.remove("is-open");setTimeout(()=>{if(!panel.classList.contains("is-open"))panel.hidden=true},340)}$("issueToggle").setAttribute("aria-expanded",String(open));$("issueToggle").textContent=open?"− Close Geo Bag Issue":"＋ Geo Bag Issue (Optional)"}
 $("issueToggle").addEventListener("click",()=>setIssuePanel($("issuePanel").hidden));$("issueClose").addEventListener("click",()=>setIssuePanel(false));
 // Reliable horizontal touch gestures: right swipe on main app opens issue panel; left swipe on panel closes it.
 (()=>{
@@ -1277,7 +1320,7 @@ $("issueToggle").addEventListener("click",()=>setIssuePanel($("issuePanel").hidd
  document.addEventListener("pointerup",e=>{if(!pactive)return;pactive=false;const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(porigin==="main"&&dx>0&&!opened())setIssuePanel(true);else if(porigin==="panel"&&dx<0&&opened())setIssuePanel(false)},{capture:true,passive:true});
  document.addEventListener("pointercancel",()=>pactive=false,{capture:true,passive:true});
 })();
-$("issueForm").addEventListener("submit",e=>{e.preventDefault();const x={id:issueEditingId||newId(),kind:"issue",date:$("issueDate").value,reach:$("issueReach").value,work:normWork($("issueWork").value),party:$("issueParty").value.trim(),qty:num($("issueQty").value)};if(!x.date||!x.reach||!x.party||x.qty<1){alert("Please enter issue date, reach, work type, party name and quantity.");return}if(issueEditingId){const i=issueRecords.findIndex(q=>q.id===issueEditingId);if(i>=0)issueRecords[i]=x;else issueRecords.push(x)}else issueRecords.push(x);saveIssues();cancelIssueEdit();renderIssueBalances()});
+$("issueForm").addEventListener("submit",e=>{e.preventDefault();const x={id:issueEditingId||newId(),kind:"issue",date:$("issueDate").value,reach:$("summaryIssueReach").value,work:normWork($("summaryIssueWork").value),party:$("issueParty").value.trim(),qty:num($("issueQty").value)};if(!x.date||!x.reach||!x.party||x.qty<1){alert("Please enter issue date, reach, work type, party name and quantity.");return}if(issueEditingId){const i=issueRecords.findIndex(q=>q.id===issueEditingId);if(i>=0)issueRecords[i]=x;else issueRecords.push(x)}else issueRecords.push(x);saveIssues();cancelIssueEdit();renderIssueBalances()});
 $("exportIssues").addEventListener("click",()=>exportIssueXlsx());
 
 function toCSV(rows){return rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n")}
@@ -1544,8 +1587,8 @@ $("importIssueFile").addEventListener("change",async e=>{const file=e.target.fil
 });
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
 function exportFiltered(p,merged,base){const list=filt(p);if(!list.length){alert("No entries match the current filter.");return}
- const work=$(p+"Work").value,reach=$(p+"Reach").value;
- const singleWork=work&&reach?work:null;
+ const work=$(p+"Work").value;
+ const singleWork=work||null;
  let name=base;
  if(work){const label=work==="Slope pitching"?"Pitching":work;name="GBregister "+label+(p==="d"?" daily":" entries")}
  else name=p==="d"?"GBregister daily":"GBregister Entries";
