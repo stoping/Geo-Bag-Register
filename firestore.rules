@@ -5,10 +5,28 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.uid == "k6XdgvYhNSU8eTiDkpWIrr7YXCt1";
     }
-    function isBoyUploader() {
+    function isAnonymous() {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == "anonymous";
     }
+    function isBoyUploader() {
+      return isAnonymous()
+        && request.auth.uid != "bnnkI3TheEVzMWCx274hcGgYEoh2"
+        && exists(/databases/$(database)/documents/deviceSlots/boy)
+        && get(/databases/$(database)/documents/deviceSlots/boy).data.uid == request.auth.uid;
+    }
+
+    match /deviceSlots/{slotId} {
+      allow get: if request.auth != null && slotId == "boy";
+      allow list: if false;
+      allow create: if slotId == "boy"
+        && isAnonymous()
+        && request.auth.uid != "bnnkI3TheEVzMWCx274hcGgYEoh2"
+        && request.resource.data.keys().hasOnly(["uid", "createdAt"])
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
     match /dailySubmissions/{date} {
       allow get: if isOwner();
       allow list: if false;
