@@ -1481,16 +1481,16 @@ function issueExcelCell(ref,value){
  return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+v+'</t></is></c>';
 }
 function issueExcelNumber(ref,value){return '<c r="'+ref+'"><v>'+String(Number(value)||0)+'</v></c>'}
-async function exportIssueXlsx(){
+async function exportIssueXlsx(issueSource=issueRecords,shiftSource=shiftRecords,fileName=null){
  try{
   const headers=["Record ID","Transfer ID","Date","Reach","Work Type","Party Name","Transaction","Other Party / Godown","Quantity","Same-day Work"];
   const allRows=[];
-  issueRecords.forEach(x=>allRows.push({
+  (issueSource||[]).forEach(x=>allRows.push({
    id:x.id||"",transferId:"",date:x.date,reach:x.reach,work:normWork(x.work),
    party:x.party,transaction:"Issue",other:"",qty:Number(x.qty)||0,
    sameDayWork:Number.isFinite(Number(x.sameDayWork))?Number(x.sameDayWork):""
   }));
-  shiftRecords.forEach(x=>allRows.push({
+  (shiftSource||[]).forEach(x=>allRows.push({
    id:x.id||"",transferId:x.transferId||"",date:x.date,reach:x.reach,work:normWork(x.work),
    party:x.from,transaction:x.kind==="return"?"Return to Godown":"Shift (Out + In)",
    other:x.kind==="return"?"Godown":x.to,qty:Number(x.qty)||0,sameDayWork:""
@@ -1516,11 +1516,12 @@ async function exportIssueXlsx(){
    {name:"xl/_rels/workbook.xml.rels",text:xmlHead+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
    {name:"xl/worksheets/sheet1.xml",text:sheet}
   ];
-  const u8=await makeZip(files.map(packZipFile)),name="GBissue_FULL_BACKUP_"+stamp()+".xlsx";
+  const u8=await makeZip(files.map(packZipFile)),name=fileName||("GBissue_FULL_BACKUP_"+stamp()+".xlsx");
   if(window.Android&&Android.saveFile)Android.saveFile(toB64(u8),name,XLSX_MIME);
   else{const blob=new Blob([u8],{type:XLSX_MIME}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
  }catch(e){console.error(e);alert("Geo Bag Issue Excel export failed: "+(e.message||e))}
 }
+window.exportCloudIssueXlsx=async function(backup){return exportIssueXlsx(backup.issues||[],backup.shifts||[],"GBissue-cloud-"+backup.date+".xlsx")};
 function issueImportGrid(rows){
  if(!rows||!rows.length)return [];
  const h=rows[0].map(x=>String(x||"").trim().toLowerCase());
