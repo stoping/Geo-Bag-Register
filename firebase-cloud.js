@@ -195,6 +195,10 @@ $("cloudDownload")?.addEventListener("click", async () => {
       status("Excel export is still loading. Please wait a moment and try again.", true); return;
     }
     await window.exportCloudBackupXlsx(backup);
-    status("Prepared Excel download for " + date + ": " + backup.entries.length + " entries.");
+    if ((backup.issues.length || backup.shifts.length) && typeof window.exportCloudIssueXlsx === "function") {
+      await window.exportCloudIssueXlsx(backup);
+    }
+    status("Downloaded separate Excel files for " + date + ": " + backup.entries.length + " bag entries" +
+      ((backup.issues.length || backup.shifts.length) ? " and issue/return/shift records." : ". No issue/return/shift records for this date."));
   } catch (e) { status("Download failed: " + (e.message || "check internet"), true); }
 });
