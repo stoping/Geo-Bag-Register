@@ -1,0 +1,25 @@
+name: Deploy Owner Register to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - firebase-cloud-sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Owner Register
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GEO_BAG_REGISTER }}
+          channelId: live
+          projectId: geo-bag-register
