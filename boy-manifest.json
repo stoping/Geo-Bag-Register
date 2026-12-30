@@ -1,0 +1,26 @@
+{
+  "id": "./?app=boy",
+  "name": "Geo Bag Register - Boy",
+  "short_name": "Boy Register",
+  "description": "Daily Geo Bag Register entry",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f4",
+  "theme_color": "#123e35",
+  "icons": [
+    {
+      "src": "./boy-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./boy-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
