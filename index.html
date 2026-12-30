@@ -1367,6 +1367,8 @@ const XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.she
 const XML_HEAD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 function xe(s){s=String(s==null?"":s);return /[&<>"]/.test(s)?s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"):s}
 function colName(i){return String.fromCharCode(65+i)}
+function partyLabel(value){return String(value??"").normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/g," ").trim()}
+function partyKey(value){return partyLabel(value).toLocaleLowerCase("en-IN")}
 let ssCount=0,ssValues=[],ssMap=new Map();
 function sCell(ref,st,t,omitRef){const v=String(t??"");let i=ssMap.get(v);if(i===undefined){i=ssValues.length;ssMap.set(v,i);ssValues.push(v)}ssCount++;return '<c'+(omitRef?'':' r="'+ref+'"')+' s="'+st+'" t="s"><v>'+i+'</v></c>'}
 function sharedStringsXML(){return XML_HEAD+'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="'+ssCount+'" uniqueCount="'+ssValues.length+'">'+ssValues.map(v=>'<si><t xml:space="preserve">'+xe(v)+'</t></si>').join("")+'</sst>'}
@@ -1378,7 +1380,7 @@ function workModel(merged,srcList,work){
  for(const x of (srcList||records))if(x.work===work){let a=byDate.get(x.date);if(!a)byDate.set(x.date,a=[]);a.push(x)}
  const dates=[...byDate.keys()].sort();
  return dates.map(date=>{const items=byDate.get(date);let list;
-  if(merged){const m=new Map();items.forEach(x=>{const k=x.reach+"|"+x.boat.toLowerCase();const q=m.get(k)||{reach:x.reach,boat:x.boat,qty:0};q.qty+=x.launch;m.set(k,q)});list=[...m.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||byBoat(a.boat,b.boat)).map(x=>[x.reach,x.boat,x.qty,""])}
+  if(merged){const m=new Map();items.forEach(x=>{const k=x.reach+"|"+partyKey(x.boat);const q=m.get(k)||{reach:x.reach,boat:partyLabel(x.boat),qty:0};q.qty+=x.launch;m.set(k,q)});list=[...m.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||byBoat(a.boat,b.boat)).map(x=>[x.reach,x.boat,x.qty,""])}
   else list=items.map((x,i)=>({x,i})).sort((a,b)=>reachCmp(a.x.reach,b.x.reach)||byBoat(a.x.boat,b.x.boat)||chKey(a.x.chainage)-chKey(b.x.chainage)||a.i-b.i).map(o=>[o.x.reach,o.x.boat,o.x.launch,o.x.chainage]);
   return{date,total:items.reduce((a,x)=>a+x.launch,0),list}
  });
@@ -1387,10 +1389,10 @@ function prepareWorkbook(srcList,merged){
  const source=srcList||records,byWork={},reachTotals={},boatTotals={},stats={},reachSet=new Set(DEFAULT_REACHES),totalsByReach=new Map(),workTotalsAll={},lastBy={};
  WORKS.forEach(w=>{byWork[w]=new Map();reachTotals[w]=new Map();boatTotals[w]=new Map();stats[w]={days:new Set(),entries:0,pairs:new Set()};workTotalsAll[w]=0});
  for(const x of source){const w=x.work,days=byWork[w];if(!days)continue;let d=days.get(x.date);if(!d)days.set(x.date,d={items:[],total:0,merged:new Map()});d.items.push(x);d.total+=x.launch;
-  reachSet.add(x.reach);reachTotals[w].set(x.reach,(reachTotals[w].get(x.reach)||0)+x.launch);boatTotals[w].set(x.boat,(boatTotals[w].get(x.boat)||0)+x.launch);
+  reachSet.add(x.reach);reachTotals[w].set(x.reach,(reachTotals[w].get(x.reach)||0)+x.launch);const pk=partyKey(x.boat);let pt=boatTotals[w].get(pk);if(!pt)boatTotals[w].set(pk,pt={boat:partyLabel(x.boat),qty:0});pt.qty+=x.launch;
   let rt=totalsByReach.get(x.reach);if(!rt)totalsByReach.set(x.reach,rt={});rt[w]=(rt[w]||0)+x.launch;workTotalsAll[w]+=x.launch;
-  const st=stats[w];st.days.add(x.date);st.entries++;st.pairs.add(x.date+"|"+x.reach+"|"+x.boat.toLowerCase());
-  if(merged){const k=x.reach+"|"+x.boat.toLowerCase();let q=d.merged.get(k);if(!q)d.merged.set(k,q={reach:x.reach,boat:x.boat,qty:0});q.qty+=x.launch}
+  const st=stats[w];st.days.add(x.date);st.entries++;st.pairs.add(x.date+"|"+x.reach+"|"+partyKey(x.boat));
+  if(merged){const k=x.reach+"|"+partyKey(x.boat);let q=d.merged.get(k);if(!q)d.merged.set(k,q={reach:x.reach,boat:partyLabel(x.boat),qty:0});q.qty+=x.launch}
  }
  const models={};WORKS.forEach(w=>{const days=byWork[w];models[w]=[...days.keys()].sort().map(date=>{const d=days.get(date);let list;
    if(merged)list=[...d.merged.values()].sort((a,b)=>reachCmp(a.reach,b.reach)||byBoat(a.boat,b.boat)).map(x=>[x.reach,x.boat,x.qty,""]);
@@ -1412,8 +1414,8 @@ function sheetXML(merged,srcList,work,prepared){
   r+=2;rows.push('<row r="'+r+'">'+sCell("A"+r,1,"")+sCell("B"+r,1,"REACH-WISE TOTAL")+sCell("C"+r,1,"")+sCell("D"+r,1,"Quantity (Nos)")+(merged?"":sCell("E"+r,1,""))+'</row>');
   reaches.forEach(n=>{r++;const v=reachTotals.get(n)||0;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+sCell("B"+r,4,n)+eCell("C"+r,4)+fCell("D"+r,5,'SUMPRODUCT(($B$2:$B$'+lastData+'=B'+r+')*$D$2:$D$'+lastData+')',v)+(merged?"":eCell("E"+r,6))+'</row>')});
   r+=2;rows.push('<row r="'+r+'">'+sCell("A"+r,1,"")+sCell("B"+r,1,"PARTY-WISE TOTAL")+sCell("C"+r,1,"Party Name")+sCell("D"+r,1,"Quantity (Nos)")+(merged?"":sCell("E"+r,1,""))+'</row>');
-  const boats=[...boatTotals.keys()].sort(byBoat);
-  boats.forEach(b=>{r++;const v=boatTotals.get(b)||0;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+eCell("B"+r,4)+sCell("C"+r,4,b)+fCell("D"+r,5,'SUMPRODUCT(($C$2:$C$'+lastData+'=C'+r+')*$D$2:$D$'+lastData+')',v)+(merged?"":eCell("E"+r,6))+'</row>')});
+  const boats=[...boatTotals.values()].sort((a,b)=>byBoat(a.boat,b.boat));
+  boats.forEach(item=>{r++;const b=item.boat,v=item.qty;rows.push('<row r="'+r+'">'+eCell("A"+r,4)+eCell("B"+r,4)+sCell("C"+r,4,b)+fCell("D"+r,5,'SUMPRODUCT(($C$2:$C$'+lastData+'=C'+r+')*$D$2:$D$'+lastData+')',v)+(merged?"":eCell("E"+r,6))+'</row>')});
  }
  const lastCol=merged?"D":"E";
  return XML_HEAD+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+lastCol+r+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="30" customWidth="1"/><col min="3" max="3" width="24" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/>'+(merged?"":'<col min="5" max="5" width="14" customWidth="1"/>')+'</cols><sheetData>'+rows.join("")+'</sheetData><pageMargins left="0.75" right="0.75" top="1" bottom="1" header="0.5" footer="0.5"/></worksheet>';
