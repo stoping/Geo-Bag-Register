@@ -1,9 +1,9 @@
 {
-  "id": "./?owner=1",
+  "id": "./owner-entry.html",
   "name": "Geo Bag Register - Owner",
   "short_name": "Owner Register",
   "description": "Owner cloud backup and data download",
-  "start_url": "./?owner=1",
+  "start_url": "./owner-entry.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
