@@ -191,11 +191,10 @@ $("cloudDownload")?.addEventListener("click", async () => {
       issues: Array.isArray(data.issues) ? data.issues : [],
       shifts: Array.isArray(data.shifts) ? data.shifts : []
     };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "GBregister-cloud-" + date + ".json"; a.click();
-    URL.revokeObjectURL(url);
-    status("Downloaded " + date + ": " + backup.entries.length + " entries.");
+    if (typeof window.exportCloudBackupXlsx !== "function") {
+      status("Excel export is still loading. Please wait a moment and try again.", true); return;
+    }
+    await window.exportCloudBackupXlsx(backup);
+    status("Prepared Excel download for " + date + ": " + backup.entries.length + " entries.");
   } catch (e) { status("Download failed: " + (e.message || "check internet"), true); }
 });
