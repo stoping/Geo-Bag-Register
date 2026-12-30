@@ -71,12 +71,40 @@ function snapshotForDate(date) {
 async function uploadDates(dates) {
   const user = auth.currentUser;
   if (!user || user.uid === OWNER_UID || !user.isAnonymous || !navigator.onLine || !latestSnapshot || !boyDeviceApproved || isOwnerDevice()) return;
-  const unique = [...new Set((dates || []).filter(Boolean))];
+
+  // Build the upload list from every saved record in the full snapshot.
+  // This prevents older dates being skipped if the event's dates list is incomplete.
+  const allDates = [
+    ...(dates || []),
+    ...(latestSnapshot.entries || []).map(x => x.date),
+    ...(latestSnapshot.issues || []).map(x => x.date),
+    ...(latestSnapshot.shifts || []).map(x => x.date)
+  ];
+  const unique = [...new Set(allDates.filter(d => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(d || ""))))].sort();
+  if (!unique.length) {
+    status("Cloud backup connected. No dated records found on this device.");
+    return;
+  }
+
+  let uploaded = 0;
+  const failed = [];
+  status("Cloud backup: uploading " + unique.length + " saved dates…");
   for (const date of unique) {
     const payload = snapshotForDate(date);
-    await setDoc(doc(db, "dailySubmissions", date), {
-      ...payload, uploaderUid: user.uid, updatedAt: serverTimestamp()
-    });
+    try {
+      await setDoc(doc(db, "dailySubmissions", date), {
+        ...payload, uploaderUid: user.uid, updatedAt: serverTimestamp()
+      });
+      uploaded++;
+    } catch (e) {
+      console.error("Cloud upload failed for " + date, e);
+      failed.push(date + " (" + (e.code || e.message || "error") + ")");
+    }
+  }
+  if (failed.length) {
+    status("Cloud backup: " + uploaded + "/" + unique.length + " dates uploaded. Failed: " + failed.slice(0, 3).join(", "), true);
+  } else {
+    status("Cloud backup complete: " + uploaded + " dates uploaded, from " + unique[0] + " to " + unique[unique.length - 1] + ".");
   }
 }
 function queueSync(dates) {
