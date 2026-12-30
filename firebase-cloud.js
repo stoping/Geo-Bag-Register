@@ -80,7 +80,7 @@ async function uploadDates(dates) {
     ...(latestSnapshot.issues || []).map(x => x.date),
     ...(latestSnapshot.shifts || []).map(x => x.date)
   ];
-  const unique = [...new Set(allDates.filter(d => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(d || ""))))].sort();
+  const unique = [...new Set(allDates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))))].sort();
   if (!unique.length) {
     status("Cloud backup connected. No dated records found on this device.");
     return;
@@ -201,4 +201,53 @@ $("cloudDownload")?.addEventListener("click", async () => {
     status("Downloaded separate Excel files for " + date + ": " + backup.entries.length + " bag entries" +
       ((backup.issues.length || backup.shifts.length) ? " and issue/return/shift records." : ". No issue/return/shift records for this date."));
   } catch (e) { status("Download failed: " + (e.message || "check internet"), true); }
+});
+
+$("cloudDownloadAll")?.addEventListener("click", async () => {
+  if (!auth.currentUser || auth.currentUser.uid !== OWNER_UID) {
+    status("Only the owner account can download. Sign in first.", true); return;
+  }
+  const localToday = new Date();
+  const endDate = localToday.getFullYear() + "-" + String(localToday.getMonth()+1).padStart(2,"0") + "-" + String(localToday.getDate()).padStart(2,"0");
+  const startDate = "2026-11-20";
+  const dates = [];
+  const cursor = new Date(startDate + "T00:00:00Z");
+  const end = new Date(endDate + "T00:00:00Z");
+  while (cursor <= end) {
+    dates.push(cursor.toISOString().slice(0,10));
+    cursor.setUTCDate(cursor.getUTCDate()+1);
+  }
+  try {
+    const all = { format:"GeoBagCloudBackupV1", date:startDate+"-to-"+endDate, entries:[], issues:[], shifts:[] };
+    const missing = [];
+    let found = 0;
+    status("Checking " + dates.length + " dates from " + startDate + "…");
+    for (let i=0; i<dates.length; i++) {
+      const date = dates[i];
+      const snap = await getDoc(doc(db, "dailySubmissions", date));
+      if (!snap.exists()) { missing.push(date); continue; }
+      const data = snap.data();
+      found++;
+      if (Array.isArray(data.entries)) all.entries.push(...data.entries);
+      if (Array.isArray(data.issues)) all.issues.push(...data.issues);
+      if (Array.isArray(data.shifts)) all.shifts.push(...data.shifts);
+      if ((i+1)%5===0 || i===dates.length-1) status("Checking cloud dates: " + (i+1) + "/" + dates.length + "…");
+    }
+    if (!found) {
+      status("No cloud data found from " + startDate + " to " + endDate + ".", true); return;
+    }
+    if (typeof window.exportCloudBackupXlsx !== "function") {
+      status("Excel export is still loading. Please wait and try again.", true); return;
+    }
+    await window.exportCloudBackupXlsx(all);
+    if ((all.issues.length || all.shifts.length) && typeof window.exportCloudIssueXlsx === "function") {
+      await window.exportCloudIssueXlsx(all);
+    }
+    status("All data downloaded: " + found + " dates found; " + all.entries.length + " bag entries; " +
+      all.issues.length + " issue records; " + all.shifts.length + " return/shift records. " +
+      missing.length + " dates had no cloud document.");
+  } catch (e) {
+    console.error("Full cloud download failed", e);
+    status("Full download failed: " + (e.message || "check internet and try again"), true);
+  }
 });
