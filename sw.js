@@ -3,7 +3,7 @@
    Online: always loads the newest files (so updates arrive at once).
    Weak or no signal: after 3 seconds it opens the saved copy instead of waiting.
    Change the version number below only if you ever need to force-clear the saved copy. */
-const CACHE = "geobag-v10";
+const CACHE = "geobag-v11";
 const FILES = ["./", "./index.html", "./boy-manifest.json", "./owner-manifest.json", "./owner-entry.html", "./boy-icon.svg", "./owner-icon.svg"];
 
 self.addEventListener("install", e => {
