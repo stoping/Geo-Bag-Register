@@ -934,19 +934,19 @@ $("issueActionForm").addEventListener("submit",e=>{e.preventDefault();const c=is
  }
  if(c.kind==="editShift"){
   const x=shiftRecords.find(q=>q.id===c.id);if(!x)return;
-  const from=(c.side==="Shift Out"||c.side==="transfer"||!c.side||x.kind==="return")?x.from:$("shiftEditFrom").value.trim(),to=(x.kind==="return"||c.side==="Shift In"||c.side==="transfer"||!c.side)?x.to:$("shiftEditTo").value.trim(),date=x.date,reach=x.reach,work=normWork(x.work);
+  const from=canonicalPartyName((c.side==="Shift Out"||c.side==="transfer"||!c.side||x.kind==="return")?x.from:$("shiftEditFrom").value),to=canonicalPartyName((x.kind==="return"||c.side==="Shift In"||c.side==="transfer"||!c.side)?x.to:$("shiftEditTo").value),date=x.date,reach=x.reach,work=normWork(x.work);
   if(!reach||!from||!to){alert("Please complete reach, sending party and receiving party.");return}
   if(x.kind!=="return"&&(from.trim().toLowerCase()==="godown"||to.trim().toLowerCase()==="godown")){alert("Godown cannot be selected as a transfer party.");return}
   if(x.kind!=="return"&&from.toLowerCase()===to.toLowerCase()){alert("Sending and receiving parties must be different.");return}
   Object.assign(x,{date,reach,work,from,to,qty});saveIssues();closeIssueAction();renderIssueBalances();return;
  }
- const other=$("issueActionParty").value.trim();if(!other){alert("Select a Party Name.");$("issueActionParty").focus();return}
+ const other=canonicalPartyName($("issueActionParty").value);if(!other){alert("Select a Party Name.");$("issueActionParty").focus();return}
  if(c.kind==="return"){
   const available=partyBalance(c.date,c.reach,c.work,other);if(qty>available&&!confirm("Return is greater than the available balance ("+available+"). Continue?"))return;
   shiftRecords.push({id:newId(),kind:"return",date:c.date,reach:c.reach,work:c.work,from:other,to:"Godown",qty});
  }else{
   if(other.trim().toLowerCase()==="godown"){alert("Godown cannot be selected as a transfer party.");$("issueActionParty").focus();return}
-  const from=c.kind==="out"?c.party:other,to=c.kind==="out"?other:c.party;
+  const from=canonicalPartyName(c.kind==="out"?c.party:other),to=canonicalPartyName(c.kind==="out"?other:c.party);
   if(from.toLowerCase()===to.toLowerCase()){alert("Sending and receiving parties must be different.");return}
   const available=partyBalance(c.date,c.reach,c.work,from);if(qty>available&&!confirm("This party's available balance is "+available+" bags. Record the shift anyway?"))return;
   const transferId=newId();shiftRecords.push({id:transferId,transferId,kind:"shift",date:c.date,reach:c.reach,work:c.work,from,to,qty});
@@ -992,7 +992,7 @@ function chKey(s){const c=parseCh(s);return c?c.a*1e9+c.b:Infinity}
 function num(v){return Math.max(0,Math.floor(Number(v)||0))}
 function escape(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newId(){return Date.now().toString(36)+(++idCtr).toString(36)+Math.random().toString(36).slice(2,6)}
-function clean(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.date&&r.boat).map(r=>({id:r.id||newId(),date:String(r.date),boat:String(r.boat).trim(),launch:num(r.launch),chainage:normCh(r.chainage),reach:normReach(r.reach),work:normWork(r.work)}))}
+function clean(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.date&&r.boat).map(r=>({id:r.id||newId(),date:String(r.date),boat:canonicalPartyName(r.boat),launch:num(r.launch),chainage:normCh(r.chainage),reach:normReach(r.reach),work:normWork(r.work)}))}
 function toTuples(){return records.map(r=>[r.date,r.boat,r.launch,r.chainage,r.reach,r.work])}
 function fromTuples(a){return clean((Array.isArray(a)?a:[]).map(t=>({date:t[0],boat:t[1],launch:t[2],chainage:t[3],reach:t[4],work:t[5]})))}
 let groupCache=new WeakMap();function invalidate(){idx=null;groupCache=new WeakMap()}
@@ -1259,7 +1259,7 @@ document.addEventListener("click",e=>{
 
 function missing(r,launchRaw){const m=[];if(!r.date)m.push("Date");if(!r.boat)m.push("Party Name");if(String(launchRaw).trim()==="")m.push("Quantity (Nos)");if(!r.chainage)m.push("Chainage");return m}
 $("entryForm").addEventListener("submit",e=>{
- e.preventDefault();if(!ready){alert("Still loading saved entries. Please try again in a moment.");return}let r={date:$("date").value,boat:$("boat").value.trim(),launch:num($("launch").value),chainage:$("chainage").value.trim(),reach:normReach($("reach").value),work:normWork($("work").value)};
+ e.preventDefault();if(!ready){alert("Still loading saved entries. Please try again in a moment.");return}let r={date:$("date").value,boat:canonicalPartyName($("boat").value),launch:num($("launch").value),chainage:$("chainage").value.trim(),reach:normReach($("reach").value),work:normWork($("work").value)};
  r.chainage=normCh(r.chainage);
  const m=missing(r,$("launch").value);
  if(m.length){alert("Please fill all required fields. Missing: "+m.join(", "));return}
@@ -1337,7 +1337,7 @@ $("issueToggle").addEventListener("click",()=>setIssuePanel($("issuePanel").hidd
  document.addEventListener("pointerup",e=>{if(!pactive)return;pactive=false;const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(porigin==="main"&&dx>0&&!opened())setIssuePanel(true);else if(porigin==="panel"&&dx<0&&opened())setIssuePanel(false)},{capture:true,passive:true});
  document.addEventListener("pointercancel",()=>pactive=false,{capture:true,passive:true});
 })();
-$("issueForm").addEventListener("submit",e=>{e.preventDefault();const x={id:issueEditingId||newId(),kind:"issue",date:$("issueDate").value,reach:$("summaryIssueReach").value,work:normWork($("summaryIssueWork").value),party:$("issueParty").value.trim(),qty:num($("issueQty").value)};if(!x.date||!x.reach||!x.party||x.qty<1){alert("Please enter issue date, reach, work type, party name and quantity.");return}if(issueEditingId){const i=issueRecords.findIndex(q=>q.id===issueEditingId);if(i>=0)issueRecords[i]=x;else issueRecords.push(x)}else issueRecords.push(x);saveIssues();cancelIssueEdit();renderIssueBalances()});
+$("issueForm").addEventListener("submit",e=>{e.preventDefault();const x={id:issueEditingId||newId(),kind:"issue",date:$("issueDate").value,reach:$("summaryIssueReach").value,work:normWork($("summaryIssueWork").value),party:canonicalPartyName($("issueParty").value),qty:num($("issueQty").value)};if(!x.date||!x.reach||!x.party||x.qty<1){alert("Please enter issue date, reach, work type, party name and quantity.");return}if(issueEditingId){const i=issueRecords.findIndex(q=>q.id===issueEditingId);if(i>=0)issueRecords[i]=x;else issueRecords.push(x)}else issueRecords.push(x);saveIssues();cancelIssueEdit();renderIssueBalances()});
 $("exportIssues").addEventListener("click",()=>exportIssueXlsx());
 
 function toCSV(rows){return rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n")}
@@ -1665,7 +1665,7 @@ function importGrid(rows,sheetName){
   let d=String(r[di]||"").trim();
   if(/^\d{5}(\.\d+)?$/.test(d)){const t=new Date(Math.round((parseFloat(d)-25569)*864e5));d=t.getUTCFullYear()+"-"+String(t.getUTCMonth()+1).padStart(2,"0")+"-"+String(t.getUTCDate()).padStart(2,"0")}
   if(d)last=parseDate(d);
-  const boat=String(r[bi]||"").trim();
+  const boat=canonicalPartyName(r[bi]);
   if(!boat||/^(day|grand|all)\s*total$/i.test(boat)||!last)continue;
   const reach=ri>=0&&String(r[ri]||"").trim()?normReach(r[ri]):DEFAULT_REACHES[0];
   const work=wi>=0&&String(r[wi]||"").trim()?normWork(r[wi]):sheetWork;
