@@ -1445,11 +1445,11 @@ async function makeZip(jobs){
  let cs=0;cen.forEach(c=>cs+=c.length);
  const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,packed.length,true);end.setUint16(10,packed.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
  const all=parts.concat(cen,[new Uint8Array(end.buffer)]);let n=0;all.forEach(p=>n+=p.length);const out=new Uint8Array(n);let o=0;all.forEach(p=>{out.set(p,o);o+=p.length});return out}
-function buildXlsx(merged,srcList,singleWork){
+function buildXlsx(merged,srcList,singleWork,cloudBackup){
  ssCount=0;ssValues=[];ssMap=new Map();
  const prepared=prepareWorkbook(srcList||records,merged);
  const sheetWorks=singleWork?[singleWork]:WORKS;
- const sheetNames=singleWork?[singleWork]:[...WORKS,"Reach Summary"];
+ const sheetNames=singleWork?[singleWork]:[...WORKS,"Reach Summary",...(cloudBackup?["Cloud Data"]:[])];
  const sheetCount=sheetNames.length;
  const files=[
   {name:"[Content_Types].xml",text:XML_HEAD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+sheetNames.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'},
@@ -1460,10 +1460,12 @@ function buildXlsx(merged,srcList,singleWork){
  ];
  sheetWorks.forEach((w,i)=>files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:sheetXML(merged,srcList,w,prepared)}));
  if(!singleWork)files.push({name:"xl/worksheets/sheet4.xml",text:reachSummaryXML(srcList,merged,prepared)});
+ if(cloudBackup){const cell=sCell("A1",0,JSON.stringify(cloudBackup));files.push({name:"xl/worksheets/sheet5.xml",text:XML_HEAD+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">'+cell+'</row></sheetData></worksheet>'})}
  files.push({name:"xl/sharedStrings.xml",text:""});
  const jobs=files.map(packZipFile);jobs[jobs.length-1]=packZipFile({name:"xl/sharedStrings.xml",text:sharedStringsXML()});
  return makeZip(jobs);
 }
+window.exportCloudBackupXlsx=async function(backup){const u8=await buildXlsx(false,backup.entries||[],null,backup);const name="GBregister-cloud-"+backup.date+".xlsx";if(window.Android&&Android.saveFile){Android.saveFile(toB64(u8),name,XLSX_MIME);return}const blob=new Blob([u8],{type:XLSX_MIME});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
 function toB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function saveXlsx(merged,name,srcList,singleWork){
  const csvName=name.replace(/\.xlsx$/,".csv");
