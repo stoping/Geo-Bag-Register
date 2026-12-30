@@ -1671,7 +1671,7 @@ function importGrid(rows,sheetName){
  return out;
 }
 const MASTER_PARTY_NAMES=["01(Bindaban)","02(Jayanta,Mukti)","03(Jayanta,Dilip)","04(Jan)","05(Prasanta Pegu)","06(Bhoiring)","07(Bipul)","08(Rajmohan Pegu)","09(Prem Parik)","10(Nipen)","11(Bhabesh)","12(Jyoti)"];
-function canonicalPartyName(value){const name=String(value??"").trim();const m=name.match(/^\\s*0?(1[0-2]|[1-9])\\s*(?:[([{.:-]|$)/);if(!m)return name;return MASTER_PARTY_NAMES[Number(m[1])-1]||name}
+function canonicalPartyName(value){const name=String(value??"").trim();const m=name.match(/^\s*0?(1[0-2]|[1-9])\s*(?:[([{.:-]|$)/);if(!m)return name;return MASTER_PARTY_NAMES[Number(m[1])-1]||name}
 function normalizeImportedParties(entries,issues,shifts){(entries||[]).forEach(x=>{if(x&&x.boat)x.boat=canonicalPartyName(x.boat)});(issues||[]).forEach(x=>{if(x&&x.party)x.party=canonicalPartyName(x.party)});(shifts||[]).forEach(x=>{if(!x)return;if(x.from&&String(x.from).toLowerCase()!=="godown")x.from=canonicalPartyName(x.from);if(x.to&&String(x.to).toLowerCase()!=="godown")x.to=canonicalPartyName(x.to)});return entries}
 function importRows(text){return importGrid(parseCSV(text))}
 function readAs(file,how){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);how==="buf"?fr.readAsArrayBuffer(file):fr.readAsText(file)})}
