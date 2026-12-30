@@ -1671,14 +1671,29 @@ function importGrid(rows,sheetName){
  return out;
 }
 const MASTER_PARTY_NAMES=["01(Bindaban)","02(Jayanta,Mukti)","03(Jayanta,Dilip)","04(Jan)","05(Prasanta Pegu)","06(Bhoiring)","07(Bipul)","08(Rajmohan Pegu)","09(Prem Parik)","10(Nipen)","11(Bhabesh)","12(Jyoti)"];
-function canonicalPartyName(value){const name=String(value??"").trim();const m=name.match(/^\s*0?(1[0-2]|[1-9])\s*(?:[([{.:-]|$)/);if(!m)return name;return MASTER_PARTY_NAMES[Number(m[1])-1]||name}
+function partyNameKey(value){return String(value??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
+function partyNameDistance(a,b){const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=0;i<=a.length;i++)d[i][0]=i;for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function titlePartyWords(value){return String(value??"").trim().toLowerCase().replace(/[a-z][a-z']*/g,w=>w.charAt(0).toUpperCase()+w.slice(1))}
+function canonicalPartyName(value){
+ const original=String(value??"").trim();if(!original)return original;
+ let number=null,party="";
+ let m=original.match(/^0?(\d{1,2})\s*[([{.:-]?\s*(.*?)\s*[)\]}]?$/);
+ if(m&&m[2].trim()){number=Number(m[1]);party=m[2].trim()}
+ else{m=original.match(/^(.+?)\s*[([{.:-]?\s*0?(\d{1,2})\s*[)\]}]?$/);if(m){party=m[1].trim();number=Number(m[2])}}
+ if(number!==null&&number>=1&&number<=12)return MASTER_PARTY_NAMES[number-1];
+ if(number!==null&&number>=13&&party)return number+"("+titlePartyWords(party)+")";
+ const key=partyNameKey(original);if(!key)return original;
+ let best=-1,second=-1,bestName="";
+ MASTER_PARTY_NAMES.forEach(master=>{const masterName=master.slice(master.indexOf("(")+1,-1),candidate=partyNameKey(masterName);const score=1-partyNameDistance(key,candidate)/Math.max(key.length,candidate.length,1);if(score>best){second=best;best=score;bestName=master}else if(score>second)second=score});
+ return best>=0.82&&best-second>=0.06?bestName:original;
+}
 function normalizeImportedParties(entries,issues,shifts){(entries||[]).forEach(x=>{if(x&&x.boat)x.boat=canonicalPartyName(x.boat)});(issues||[]).forEach(x=>{if(x&&x.party)x.party=canonicalPartyName(x.party)});(shifts||[]).forEach(x=>{if(!x)return;if(x.from&&String(x.from).toLowerCase()!=="godown")x.from=canonicalPartyName(x.from);if(x.to&&String(x.to).toLowerCase()!=="godown")x.to=canonicalPartyName(x.to)});return entries}
 function importRows(text){return importGrid(parseCSV(text))}
 function readAs(file,how){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);how==="buf"?fr.readAsArrayBuffer(file):fr.readAsText(file)})}
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
  await busyOn("Reading file…");
- try{if(/\.json$/i.test(file.name)){const raw=JSON.parse(String(await readAs(file,"text")));if(raw&&raw.format==="GeoBagCloudBackupV1"){const date=String(raw.date||"");const incoming=Array.isArray(raw.entries)?raw.entries:[];normalizeImportedParties(incoming,raw.issues,raw.shifts);const keys=new Set(records.map(x=>String(x.id||"")));let added=0;for(const item of incoming){if(!item||!item.date||!item.boat)continue;const id=String(item.id||"");if(id&&keys.has(id))continue;const r={...item,id:id||newId()};records.push(r);keys.add(r.id);added++}const merge=(target,items)=>{const seen=new Set(target.map(x=>String(x.id)));for(const x of Array.isArray(items)?items:[]){if(x&&x.id&&!seen.has(String(x.id))){target.push(x);seen.add(String(x.id))}}};merge(issueRecords,raw.issues);merge(shiftRecords,raw.shifts);saveIssues();persist([date]);alert("Imported "+added+" entries and cloud issue/shift records for "+date+".");return}}
+ try{if(/\.json$/i.test(file.name)){const raw=JSON.parse(String(await readAs(file,"text")));if(raw&&raw.format==="GeoBagCloudBackupV1"){const date=String(raw.date||"");const incoming=Array.isArray(raw.entries)?raw.entries:[];normalizeImportedParties(records,issueRecords,shiftRecords);normalizeImportedParties(incoming,raw.issues,raw.shifts);const keys=new Set(records.map(x=>String(x.id||"")));let added=0;for(const item of incoming){if(!item||!item.date||!item.boat)continue;const id=String(item.id||"");if(id&&keys.has(id))continue;const r={...item,id:id||newId()};records.push(r);keys.add(r.id);added++}const merge=(target,items)=>{const seen=new Set(target.map(x=>String(x.id)));for(const x of Array.isArray(items)?items:[]){if(x&&x.id&&!seen.has(String(x.id))){target.push(x);seen.add(String(x.id))}}};merge(issueRecords,raw.issues);merge(shiftRecords,raw.shifts);saveIssues();persist([date]);alert("Imported "+added+" entries and cloud issue/shift records for "+date+".");return}}
  let data=[];
   if(/\.xlsx$/i.test(file.name)||/spreadsheetml/.test(file.type)){
    if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please import a CSV backup instead.");return}
@@ -1686,11 +1701,11 @@ $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="
    for(const sh of sheets){const part=importGrid(sh.rows,sh.name);if(part)for(const item of part)data.push(item)}
   }else data=importRows(String(await readAs(file,"text")));
   if(!data||!data.length){alert("No valid entries found. Please choose an Export / Backup file.");return}
-  const pool=new Map();records.forEach(r=>{const k=r.date+"|"+r.reach+"|"+r.work+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage;pool.set(k,(pool.get(k)||0)+1)});
+  normalizeImportedParties(records,issueRecords,shiftRecords);const pool=new Map();records.forEach(r=>{const k=r.date+"|"+r.reach+"|"+r.work+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage;pool.set(k,(pool.get(k)||0)+1)});
   normalizeImportedParties(data);data.forEach(r=>{r.chainage=normCh(r.chainage);r.reach=normReach(r.reach);r.work=normWork(r.work)});
   const fresh=[];for(const r of data){const k=r.date+"|"+r.reach+"|"+r.work+"|"+r.boat.toLowerCase()+"|"+r.launch+"|"+r.chainage,c=pool.get(k)||0;if(c>0)pool.set(k,c-1);else fresh.push(r)}
   const skipped=data.length-fresh.length;
-  if(!fresh.length){alert("All "+data.length+" entries in this file are already in the app. Nothing imported.");return}
+  if(!fresh.length){persist([...new Set(records.map(r=>r.date).filter(Boolean))]);saveIssues();alert("All "+data.length+" entries in this file are already in the app. Existing party names were standardised where matched.");return}
   if(confirm("Import "+fresh.length+" new entries"+(skipped?" ("+skipped+" identical entries already in the app will be skipped)":"")+"? Your app has "+records.length+" entries now.")){for(const r of fresh){r.id=newId();records.push(r)}persist(fresh.map(r=>r.date));alert("Imported "+fresh.length+" entries.")}
  }catch(err){console.error(err);alert("Could not read this file.")}finally{busyOff()}};
 
