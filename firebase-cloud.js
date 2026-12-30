@@ -51,7 +51,8 @@ async function registerBoyDevice(user) {
 }
 function showOwnerPanel(show) {
   const panel = $("cloudOwnerPanel");
-  if (panel) panel.style.display = show ? "block" : "none";
+  // The panel is visible only on the explicit owner link, regardless of sign-in state.
+  if (panel) panel.style.setProperty("display", ownerLinkMode && show ? "block" : "none", "important");
 }
 if (ownerLinkMode) showOwnerPanel(true);
 
