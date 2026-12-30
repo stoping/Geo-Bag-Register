@@ -1871,10 +1871,8 @@ init();
 <script>
 (function(){
   var ownerMode = location.hash === "#owner" || new URLSearchParams(location.search).get("owner") === "1";
-  if (ownerMode) {
-    var panel = document.getElementById("cloudOwnerPanel");
-    if (panel) panel.style.setProperty("display","block","important");
-  }
+  var panel = document.getElementById("cloudOwnerPanel");
+  if (panel) panel.style.setProperty("display", ownerMode ? "block" : "none", "important");
 })();
 </script>
 <script type="module" src="./firebase-cloud.js?v=6"></script>
