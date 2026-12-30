@@ -1,0 +1,26 @@
+{
+  "id": "./?owner=1",
+  "name": "Geo Bag Register - Owner",
+  "short_name": "Owner Register",
+  "description": "Owner cloud backup and data download",
+  "start_url": "./?owner=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f4",
+  "theme_color": "#123e35",
+  "icons": [
+    {
+      "src": "./owner-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./owner-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
