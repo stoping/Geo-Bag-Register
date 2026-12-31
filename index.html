@@ -602,7 +602,7 @@ input{padding:9px}
 <div class="field" id="chainageField"><label for="chainage">Chainage *</label><div class="combo"><input id="chainage" required placeholder="e.g. 30+60" autocomplete="off"><button type="button" class="dd" id="chainDD" aria-label="Previous chainage">▼</button><div class="ddlist" id="chainList" hidden></div></div></div>
 <div class="field wide save-field"><button class="primary" type="submit" id="saveBtn">Save Entry</button></div>
 </form>
-<div class="actions"><button class="secondary" id="cancelEdit" hidden>Cancel Edit</button><button class="secondary" id="exportBtn">Export / Backup (Excel)</button><button class="secondary" id="importBtn">Import (Excel / CSV)</button><input type="file" id="importFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+<div class="actions"><button class="secondary" id="cancelEdit" hidden>Cancel Edit</button><button class="secondary" id="exportBtn">Export / Backup (Excel)</button><button class="secondary" id="importBtn">Import (Excel / CSV)</button><button type="button" class="secondary" id="cleanupDupBtn" style="display:none">Remove Duplicate Records</button><input type="file" id="importFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
 <p class="note">You can add work entries any time during the day. Fill Reach, Work, Date, Party Name, Quantity and Chainage. Daily totals are added automatically; tap Daily Totals or All Entries below to open them. Entries are stored on this phone, so export an Excel backup regularly.</p>
 </section>
 
@@ -1720,6 +1720,31 @@ function cloudEntryKey(x){return JSON.stringify([String(x.date||""),normReach(x.
 function cloudIssueKey(x){return JSON.stringify([String(x.date||""),normReach(x.reach),normWork(x.work),canonicalPartyName(x.party||"").toLowerCase(),num(x.qty),String(x.kind||"issue").toLowerCase()])}
 function cloudShiftKey(x){return JSON.stringify([String(x.date||""),normReach(x.reach),normWork(x.work),String(x.kind||"shift").toLowerCase(),canonicalPartyName(x.from||"").toLowerCase(),canonicalPartyName(x.to||"").toLowerCase(),num(x.qty),String(x.transferId||"")])}
 
+const cleanupDupBtn=$("cleanupDupBtn");
+if(cleanupDupBtn&&(new URLSearchParams(location.search).get("owner")==="1"||location.hash==="#owner")){
+ cleanupDupBtn.style.display="";
+ cleanupDupBtn.onclick=async()=>{
+  if(!confirm("This will remove exact repeated records from the Owner app only. A full backup will be saved inside this app first. Continue?"))return;
+  cleanupDupBtn.disabled=true;await busyOn("Checking and backing up records…");
+  try{
+   const backupKey="gb-pre-duplicate-cleanup-"+Date.now();
+   const backup={createdAt:new Date().toISOString(),entries:records.map(x=>({...x})),issues:issueRecords.map(x=>({...x})),shifts:shiftRecords.map(x=>({...x}))};
+   const d=await db();
+   await new Promise((resolve,reject)=>{const tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(backup,backupKey);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Backup failed"));});
+   const unique=(rows,keyOf)=>{const seen=new Set(),out=[];for(const row of rows){const key=keyOf(row);if(seen.has(key))continue;seen.add(key);out.push(row)}return out};
+   const entryKey=x=>JSON.stringify([String(x.date||""),normReach(x.reach),normWork(x.work),canonicalPartyName(x.boat||"").toLowerCase(),num(x.launch),normCh(x.chainage)]);
+   const issueKeyForCleanup=x=>JSON.stringify([String(x.kind||"issue").toLowerCase(),String(x.date||""),normReach(x.reach),normWork(x.work),canonicalPartyName(x.party||"").toLowerCase(),num(x.qty)]);
+   const shiftKeyForCleanup=x=>JSON.stringify([String(x.kind||"shift").toLowerCase(),String(x.date||""),normReach(x.reach),normWork(x.work),canonicalPartyName(x.from||"").toLowerCase(),canonicalPartyName(x.to||"").toLowerCase(),num(x.qty),String(x.transferId||"")]);
+   const before=[records.length,issueRecords.length,shiftRecords.length];
+   records=unique(records,entryKey);issueRecords=unique(issueRecords,issueKeyForCleanup);shiftRecords=unique(shiftRecords,shiftKeyForCleanup);
+   const removed=[before[0]-records.length,before[1]-issueRecords.length,before[2]-shiftRecords.length];
+   saveIssues();persist([...new Set(records.map(x=>x.date).filter(Boolean))]);
+   await Promise.all([flushing,issueSaveQueue]);
+   alert("Cleanup finished. Removed "+removed[0]+" duplicate entries, "+removed[1]+" duplicate issue rows and "+removed[2]+" duplicate return/shift rows. Your backup is saved in this app.");
+  }catch(err){console.error(err);alert("Cleanup could not finish. Your records were not intentionally cleared. Please stop and tell me.");}
+  finally{cleanupDupBtn.disabled=false;await busyOff();}
+ };
+}
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
  await busyOn("Reading file…");
