@@ -28,7 +28,7 @@ async function uploadAll() {
   const user = auth.currentUser;
   if (!approved || !user || user.uid === OWNER_UID || !user.isAnonymous || !navigator.onLine || !latest) return;
   const rows = [...(latest.entries || []), ...(latest.issues || []), ...(latest.shifts || [])];
-  const dates = [...new Set(rows.map(x => String(x.date || "")).filter(x => /^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort();
+  const dates = [...new Set(rows.map(x => String(x.date || "")).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
   for (const date of dates) {
     const payload = {
       date,
