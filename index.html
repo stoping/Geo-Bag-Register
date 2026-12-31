@@ -1106,11 +1106,11 @@ function dayDetails(d,selectedWork=""){
  const works=selectedWork?[selectedWork]:WORKS;
  return `<div class="daily-work-sections">${works.map(work=>{
   const rows=d.items.filter(r=>r.work===work),total=rows.reduce((n,r)=>n+(Number(r.launch)||0),0);
-  const reaches=new Map(),parties=new Map();
-  rows.forEach(r=>{const rk=r.reach||"—";reaches.set(rk,(reaches.get(rk)||0)+(Number(r.launch)||0));const key=String(r.boat||"").trim();parties.set(key,(parties.get(key)||0)+(Number(r.launch)||0))});
+  const reaches=new Map(),partiesByReach=new Map();
+  rows.forEach(r=>{const rk=normReach(r.reach||"—"),name=String(r.boat||"").trim();reaches.set(rk,(reaches.get(rk)||0)+(Number(r.launch)||0));let parties=partiesByReach.get(rk);if(!parties)partiesByReach.set(rk,parties=new Map());parties.set(name,(parties.get(name)||0)+(Number(r.launch)||0))});
   const reachHtml=[...reaches.entries()].sort((a,b)=>reachCmp(a[0],b[0])).map(([name,value])=>`<span>${escape(name)}: <b>${value}</b></span>`).join(" &nbsp;|&nbsp; ")||"No entries";
-  const partyHtml=[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,value])=>`<span class="daily-party-name">${escape(name)}</span>: <b>${value}</b>`).join(" &nbsp;|&nbsp; ")||"No entries";
-  return `<section class="daily-work-section"><div class="daily-work-title"><b>${escape(work)}</b><b>Total: ${total}</b></div><div class="daily-work-detail"><div><b>Reach-wise:</b> ${reachHtml}</div><div><b>Party-wise:</b> ${partyHtml}</div></div></section>`;
+  const partyHtml=[...partiesByReach.entries()].sort((a,b)=>reachCmp(a[0],b[0])).map(([reach,parties])=>`<div><b>${escape(reach)}:</b> ${[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,value])=>`<span class="daily-party-name">${escape(name)}</span>: <b>${value}</b>`).join(" &nbsp;|&nbsp; ")}</div>`).join("")||"No entries";
+  return `<section class="daily-work-section"><div class="daily-work-title"><b>${escape(work)}</b><b>Total: ${total}</b></div><div class="daily-work-detail"><div><b>Reach-wise:</b> ${reachHtml}</div><div><b>Party-wise by Reach:</b> ${partyHtml}</div></div></section>`;
  }).join("")}</div>`;
 }
 let pgD=31,pgA=7,lastF="d";
@@ -1155,15 +1155,17 @@ function renderDaily(more){if(!more)pgD=31;
 function allEntriesPartyMarkup(items,selectedWork=""){
  const source=selectedWork?items.filter(r=>r.work===selectedWork):items;
  const byWork=new Map();
- source.forEach(r=>{let group=byWork.get(r.work);if(!group)byWork.set(r.work,group=new Map());const key=String(r.boat||"").trim();let p=group.get(key);if(!p)group.set(key,p={total:0,trips:[]});p.total+=Number(r.launch)||0;p.trips.push(r)});
+ source.forEach(r=>{let reaches=byWork.get(r.work);if(!reaches)byWork.set(r.work,reaches=new Map());const reach=normReach(r.reach||"—");let parties=reaches.get(reach);if(!parties)reaches.set(reach,parties=new Map());const key=String(r.boat||"").trim();let p=parties.get(key);if(!p)parties.set(key,p={total:0,trips:[]});p.total+=Number(r.launch)||0;p.trips.push(r)});
  const workOrder=selectedWork?[selectedWork]:WORKS;
  return workOrder.filter(w=>byWork.has(w)).map(work=>{
-  const parties=byWork.get(work);
-  const partyHtml=[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>{
-   const trips=p.trips.slice();
-   return `<div class="all-party-card"><div class="all-party-head"><span class="daily-party-name">${escape(name)}</span><b>Total: ${p.total}</b></div>${trips.map((r,i)=>{const id=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"");return `<div class="all-trip-row"><div class="all-trip-info"><b>Trip ${i+1}: <span class="all-trip-quantity">${Number(r.launch)||0}</span> bags</b><span>${escape(r.work)} · ${escape(r.reach)}</span><span>Chainage: ${escape(r.chainage||"—")}</span></div><div class="all-trip-actions"><button class="secondary" type="button" onclick="editEntry('${id}')">Edit</button><button class="danger" type="button" onclick="deleteEntry('${id}')">Delete</button></div></div>`}).join("")}</div>`;
+  const reachHtml=[...byWork.get(work).entries()].sort((a,b)=>reachCmp(a[0],b[0])).map(([reach,parties])=>{
+   const partyHtml=[...parties.entries()].sort((a,b)=>byBoat(a[0],b[0])).map(([name,p])=>{
+    const trips=p.trips.slice();
+    return `<div class="all-party-card"><div class="all-party-head"><span class="daily-party-name">${escape(name)}</span><b>Total: ${p.total}</b></div>${trips.map((r,i)=>{const id=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"");return `<div class="all-trip-row"><div class="all-trip-info"><b>Trip ${i+1}: <span class="all-trip-quantity">${Number(r.launch)||0}</span> bags</b><span>${escape(r.work)} · ${escape(reach)}</span><span>Chainage: ${escape(r.chainage||"—")}</span></div><div class="all-trip-actions"><button class="secondary" type="button" onclick="editEntry('${id}')">Edit</button><button class="danger" type="button" onclick="deleteEntry('${id}')">Delete</button></div></div>`}).join("")}</div>`;
+   }).join("");
+   return `<div class="all-work-heading">${escape(reach)}</div>${partyHtml}`;
   }).join("");
-  return `${selectedWork?"":`<div class="all-work-heading">${escape(work)}</div>`}${partyHtml}`;
+  return `${selectedWork?"":`<div class="all-work-heading">${escape(work)}</div>`}${reachHtml}`;
  }).join("")||'<div class="empty">No entries for this work/date.</div>';
 }
 function renderAll(more){if(!more)pgA=7;
