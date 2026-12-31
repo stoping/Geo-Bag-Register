@@ -10,7 +10,7 @@ const OWNER_UID = "k6XdgvYhNSU8eTiDkpWIrr7YXCt1";
 // Anonymous account created when the owner first tested the normal app link.
 const OWNER_DEVICE_ANON_UID = "bnnkI3TheEVzMWCx274hcGgYEoh2";
 const $ = id => document.getElementById(id);
-let latestSnapshot = null;
+let latestSnapshot = window.__gbCloudLatestSnapshot || null;
 let syncing = Promise.resolve();
 let authReady = false;
 
