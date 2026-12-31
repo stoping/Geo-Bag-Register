@@ -51,6 +51,7 @@ function schedule(snapshot) {
 }
 window.addEventListener("gb-cloud-sync", event => schedule(event.detail || null));
 window.addEventListener("online", () => schedule());
+window.dispatchEvent(new Event("gb-cloud-sync-request"));
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
