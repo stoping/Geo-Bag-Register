@@ -1703,10 +1703,27 @@ function canonicalPartyName(value){
 function normalizeImportedParties(entries,issues,shifts){(entries||[]).forEach(x=>{if(x&&x.boat)x.boat=canonicalPartyName(x.boat)});(issues||[]).forEach(x=>{if(x&&x.party)x.party=canonicalPartyName(x.party)});(shifts||[]).forEach(x=>{if(!x)return;if(x.from&&String(x.from).toLowerCase()!=="godown")x.from=canonicalPartyName(x.from);if(x.to&&String(x.to).toLowerCase()!=="godown")x.to=canonicalPartyName(x.to)});return entries}
 function importRows(text){return importGrid(parseCSV(text))}
 function readAs(file,how){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);how==="buf"?fr.readAsArrayBuffer(file):fr.readAsText(file)})}
+function mergeCloudRows(target,incoming,keyOf){
+ const ids=new Set(target.map(x=>String(x&&x.id||"")).filter(Boolean)),counts=new Map();
+ for(const x of target){const k=keyOf(x);counts.set(k,(counts.get(k)||0)+1)}
+ let added=0;
+ for(const item of Array.isArray(incoming)?incoming:[]){
+  if(!item||typeof item!=="object")continue;
+  const id=String(item.id||"");if(id&&ids.has(id))continue;
+  const k=keyOf(item),count=counts.get(k)||0;
+  if(count>0){counts.set(k,count-1);continue}
+  const row={...item,id:id||newId()};target.push(row);if(id)ids.add(id);added++;
+ }
+ return added;
+}
+function cloudEntryKey(x){return JSON.stringify([String(x.date||""),normReach(x.reach),normWork(x.work),canonicalPartyName(x.boat||"").toLowerCase(),num(x.launch),normCh(x.chainage)])}
+function cloudIssueKey(x){return JSON.stringify([String(x.date||""),normReach(x.reach),normWork(x.work),canonicalPartyName(x.party||"").toLowerCase(),num(x.qty),String(x.kind||"issue").toLowerCase()])}
+function cloudShiftKey(x){return JSON.stringify([String(x.date||""),normReach(x.reach),normWork(x.work),String(x.kind||"shift").toLowerCase(),canonicalPartyName(x.from||"").toLowerCase(),canonicalPartyName(x.to||"").toLowerCase(),num(x.qty),String(x.transferId||"")])}
+
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
  await busyOn("Reading file…");
- try{if(/\.json$/i.test(file.name)){const raw=JSON.parse(String(await readAs(file,"text")));if(raw&&raw.format==="GeoBagCloudBackupV1"){const date=String(raw.date||"");const incoming=Array.isArray(raw.entries)?raw.entries:[];normalizeImportedParties(records,issueRecords,shiftRecords);normalizeImportedParties(incoming,raw.issues,raw.shifts);const keys=new Set(records.map(x=>String(x.id||"")));let added=0;for(const item of incoming){if(!item||!item.date||!item.boat)continue;const id=String(item.id||"");if(id&&keys.has(id))continue;const r={...item,id:id||newId()};records.push(r);keys.add(r.id);added++}const merge=(target,items)=>{const seen=new Set(target.map(x=>String(x.id)));for(const x of Array.isArray(items)?items:[]){if(x&&x.id&&!seen.has(String(x.id))){target.push(x);seen.add(String(x.id))}}};merge(issueRecords,raw.issues);merge(shiftRecords,raw.shifts);saveIssues();persist([...new Set([...records.map(r=>r.date),date].filter(Boolean))]);alert("Imported "+added+" entries and cloud issue/shift records for "+date+".");return}}
+ try{if(/\.json$/i.test(file.name)){const raw=JSON.parse(String(await readAs(file,"text")));if(raw&&raw.format==="GeoBagCloudBackupV1"){const date=String(raw.date||"");const incoming=Array.isArray(raw.entries)?raw.entries:[];normalizeImportedParties(records,issueRecords,shiftRecords);normalizeImportedParties(incoming,raw.issues,raw.shifts);const added=mergeCloudRows(records,incoming.filter(x=>x&&x.date&&x.boat),cloudEntryKey);mergeCloudRows(issueRecords,raw.issues,cloudIssueKey);mergeCloudRows(shiftRecords,raw.shifts,cloudShiftKey);saveIssues();persist([...new Set([...records.map(r=>r.date),date].filter(Boolean))]);alert("Imported "+added+" entries and cloud issue/shift records for "+date+".");return}}
  let data=[];
   if(/\.xlsx$/i.test(file.name)||/spreadsheetml/.test(file.type)){
    if(typeof DecompressionStream==="undefined"){alert("This phone cannot read Excel files here. Please import a CSV backup instead.");return}
@@ -1717,10 +1734,7 @@ $("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="
     if(raw&&raw.format==="GeoBagCloudBackupV1"){
      const date=String(raw.date||"");const incoming=Array.isArray(raw.entries)?raw.entries:[];
      normalizeImportedParties(records,issueRecords,shiftRecords);normalizeImportedParties(incoming,raw.issues,raw.shifts);
-     const keys=new Set(records.map(x=>String(x.id||"")));let added=0;
-     for(const item of incoming){if(!item||!item.date||!item.boat)continue;const id=String(item.id||"");if(id&&keys.has(id))continue;const r={...item,id:id||newId()};records.push(r);keys.add(r.id);added++}
-     const merge=(target,items)=>{const seen=new Set(target.map(x=>String(x.id)));for(const x of Array.isArray(items)?items:[]){if(x&&x.id&&!seen.has(String(x.id))){target.push(x);seen.add(String(x.id))}}};
-     merge(issueRecords,raw.issues);merge(shiftRecords,raw.shifts);saveIssues();persist([...new Set([...records.map(r=>r.date),date].filter(Boolean))]);
+     const added=mergeCloudRows(records,incoming.filter(x=>x&&x.date&&x.boat),cloudEntryKey);mergeCloudRows(issueRecords,raw.issues,cloudIssueKey);mergeCloudRows(shiftRecords,raw.shifts,cloudShiftKey);saveIssues();persist([...new Set([...records.map(r=>r.date),date].filter(Boolean))]);
      alert("Imported "+added+" entries and cloud issue/shift records for "+date+".");return;
     }
    }
