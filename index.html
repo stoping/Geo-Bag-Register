@@ -616,10 +616,11 @@ input{padding:9px}
   <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Owner password">
   <button type="button" id="cloudLogin">Owner Sign In</button>
   <button type="button" class="secondary" id="cloudLogout">Sign Out</button>
-  <label for="cloudDate">Download data for date</label>
-  <input id="cloudDate" type="date">
-  <button type="button" id="cloudDownload">Download Selected Date</button>
-  <button type="button" class="primary" id="cloudDownloadAll">Download All (20 Nov 2026 to Today)</button>
+  <label for="cloudFromDate">From date</label>
+  <input id="cloudFromDate" type="date">
+  <label for="cloudToDate">To date</label>
+  <input id="cloudToDate" type="date">
+  <button type="button" class="primary" id="cloudDownloadRange">Download Selected Date Range</button>
  </div>
  <p class="note">Daily entries and issue/return/shift records are backed up automatically when internet is available. Only the owner can download.</p>
 </section>
