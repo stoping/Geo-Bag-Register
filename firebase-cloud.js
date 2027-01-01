@@ -175,42 +175,18 @@ $("cloudLogout")?.addEventListener("click", async () => {
   try { await signOut(auth); showOwnerPanel(ownerLinkMode); status("Signed out. Automatic uploader will reconnect."); }
   catch (e) { status("Could not sign out: " + e.message, true); }
 });
-$("cloudDownload")?.addEventListener("click", async () => {
-  const date = $("cloudDate").value;
-  if (!date) { status("Select a date first.", true); return; }
+$("cloudDownloadRange")?.addEventListener("click", async () => {
   if (!auth.currentUser || auth.currentUser.uid !== OWNER_UID) {
     status("Only the owner account can download. Sign in first.", true); return;
   }
-  try {
-    status("Checking cloud data…");
-    const snap = await getDoc(doc(db, "dailySubmissions", date));
-    if (!snap.exists()) { status("No cloud data found for " + date + ".", true); return; }
-    const data = snap.data();
-    const backup = {
-      format: "GeoBagCloudBackupV1", date,
-      entries: Array.isArray(data.entries) ? data.entries : [],
-      issues: Array.isArray(data.issues) ? data.issues : [],
-      shifts: Array.isArray(data.shifts) ? data.shifts : []
-    };
-    if (typeof window.exportCloudBackupXlsx !== "function") {
-      status("Excel export is still loading. Please wait a moment and try again.", true); return;
-    }
-    await window.exportCloudBackupXlsx(backup);
-    if ((backup.issues.length || backup.shifts.length) && typeof window.exportCloudIssueXlsx === "function") {
-      await window.exportCloudIssueXlsx(backup);
-    }
-    status("Downloaded separate Excel files for " + date + ": " + backup.entries.length + " bag entries" +
-      ((backup.issues.length || backup.shifts.length) ? " and issue/return/shift records." : ". No issue/return/shift records for this date."));
-  } catch (e) { status("Download failed: " + (e.message || "check internet"), true); }
-});
-
-$("cloudDownloadAll")?.addEventListener("click", async () => {
-  if (!auth.currentUser || auth.currentUser.uid !== OWNER_UID) {
-    status("Only the owner account can download. Sign in first.", true); return;
+  const startDate = $("cloudFromDate")?.value || "";
+  const endDate = $("cloudToDate")?.value || "";
+  if (!startDate || !endDate) {
+    status("Select both From date and To date.", true); return;
   }
-  const localToday = new Date();
-  const endDate = localToday.getFullYear() + "-" + String(localToday.getMonth()+1).padStart(2,"0") + "-" + String(localToday.getDate()).padStart(2,"0");
-  const startDate = "2026-11-20";
+  if (startDate > endDate) {
+    status("From date must be on or before To date.", true); return;
+  }
   const dates = [];
   const cursor = new Date(startDate + "T00:00:00Z");
   const end = new Date(endDate + "T00:00:00Z");
@@ -222,7 +198,7 @@ $("cloudDownloadAll")?.addEventListener("click", async () => {
     const all = { format:"GeoBagCloudBackupV1", date:startDate+"-to-"+endDate, entries:[], issues:[], shifts:[] };
     const missing = [];
     let found = 0;
-    status("Checking " + dates.length + " dates from " + startDate + "…");
+    status("Checking " + dates.length + " dates from " + startDate + " to " + endDate + "…");
     for (let i=0; i<dates.length; i++) {
       const date = dates[i];
       const snap = await getDoc(doc(db, "dailySubmissions", date));
@@ -244,11 +220,11 @@ $("cloudDownloadAll")?.addEventListener("click", async () => {
     if ((all.issues.length || all.shifts.length) && typeof window.exportCloudIssueXlsx === "function") {
       await window.exportCloudIssueXlsx(all);
     }
-    status("All data downloaded: " + found + " dates found; " + all.entries.length + " bag entries; " +
+    status("Selected period downloaded: " + found + " dates found; " + all.entries.length + " bag entries; " +
       all.issues.length + " issue records; " + all.shifts.length + " return/shift records. " +
       missing.length + " dates had no cloud document.");
   } catch (e) {
-    console.error("Full cloud download failed", e);
-    status("Full download failed: " + (e.message || "check internet and try again"), true);
+    console.error("Cloud date-range download failed", e);
+    status("Download failed: " + (e.message || "check internet and try again"), true);
   }
 });
